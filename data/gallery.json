@@ -1,0 +1,34 @@
+[
+  {
+    "id": "01",
+    "title": "Lavender Portrait",
+    "medium": "",
+    "badge": "PIXEL ART",
+    "image": "assets/gallery/pixel-portrait.png",
+    "link": ""
+  },
+  {
+    "id": "02",
+    "title": "Low-Poly Character",
+    "medium": "",
+    "badge": "3D MODEL",
+    "image": "assets/gallery/lowpoly-model.png",
+    "link": ""
+  },
+  {
+    "id": "03",
+    "title": "Treasure Chest",
+    "medium": "",
+    "badge": "VECTOR",
+    "image": "assets/gallery/vector-chest.png",
+    "link": ""
+  },
+  {
+    "id": "04",
+    "title": "Reze",
+    "medium": "",
+    "badge": "2D ILLUST",
+    "image": "assets/gallery/illust-character.png",
+    "link": ""
+  }
+]

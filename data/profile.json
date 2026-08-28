@@ -1,0 +1,83 @@
+{
+  "name": "Sebastian Abe Santoso",
+  "nameItalic": "Abe",
+  "roleLead": "Student of Information Technology · Aspiring Game Developer · AI/ML Enthusiast",
+  "quote": "Weaving technical code, game engine architecture, and creative visual spaces into immersive interactive realms.",
+  "avatar": "assets/images/pasfoto.png",
+  "statusText": "AVAILABLE FOR ROLES",
+  "stats": {
+    "nim": "2410817210002",
+    "discipline": "Teknologi Informasi",
+    "location": "Banjarmasin, ID",
+    "class": "Learner"
+  },
+  "credentials": [
+    {
+      "type": "MICROSOFT CERTIFICATION",
+      "year": "July 5, 2025 - July 6, 2027",
+      "title": "AI ENGINEER",
+      "image": "assets/images/ai-engineer.png",
+      "description": "Validated expertise in core artificial intelligence principles, cognitive services, model deployment, and intelligent system workflows.",
+      "link": "https://learn.microsoft.com/api/credentials/share/en-us/SebastianAbe-4918/D030BFC60DF7D9AA?sharingId=2B964C5478947C59",
+      "linkText": "Lihat & Verifikasi Kredensial"
+    },
+    {
+      "type": "NATIONAL COMPETITION",
+      "year": "2026",
+      "title": "PIDI 4.0 x DIGDAYA - National Top 480",
+      "image": "",
+      "description": "National digital transformation and industrial readiness initiative. Represented via the Daily Grind educational bakery simulation game.",
+      "link": "",
+      "linkText": ""
+    },
+    {
+      "type": "NATIONAL COMPETITION",
+      "year": "2025",
+      "title": "TOP 10 GAMESEED",
+      "image": "",
+      "description": "National Game Development Competition Finalist for R*BERT (Wasaka Games).",
+      "link": "",
+      "linkText": ""
+    },
+    {
+      "type": "NATIONAL COMPETITION",
+      "year": "2025",
+      "title": "TOP 40 GIMERSIA",
+      "image": "",
+      "description": "National Game Development Competition Finalist for A Match Made in Dungeon (Wasaka Games).",
+      "link": "",
+      "linkText": ""
+    }
+  ],
+  "skills": {
+    "technical": [
+      "Kotlin",
+      "Godot Engine",
+      "PHP",
+      "Git / GitHub",
+      "Python",
+      "Java",
+      "NLP / AI Systems"
+    ],
+    "creative": [
+      "Blender 3D",
+      "Pixel Art",
+      "2D Illustration",
+      "Level Design",
+      "UI / UX Design"
+    ],
+    "offMenu": [
+      "Hackathons",
+      "Game Jams",
+      "Baking Tiramisu",
+      "Reading Comics",
+      "Continuous Learning"
+    ]
+  },
+  "terminalNote": {
+    "id": "LOG_NOTE #847",
+    "text": "Ready to collaborate on innovative game projects, software engineering challenges, and interactive digital experiences.",
+    "location": "BANJARMASIN, ID",
+    "timezone": "UTC+8"
+  }
+}

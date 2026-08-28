@@ -1,180 +1,558 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-
-  <title>Profil - Sebastian's Portfolio</title>
-
-  <link rel="stylesheet" href="styles.css" />
+  <title>Sebastian Abe Santoso — Portfolio & Resume Dossier</title>
+  
+  <!-- Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500;1,600&family=IBM+Plex+Mono:wght@300;400;500;600&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <link rel="stylesheet" href="styles.css?v=2.3" />
 </head>
-
 <body>
-  <nav>
-    <a href="profil.html" class="logo">Sebastian's Portfolio</a>
-    <a href="profil.html" class="active">Profil</a>
-  </nav>
 
-  <main class="profile-wrap">
-    <section class="profile-head">
-      <img
-        src="assets/images/pasfoto.png"
-        alt="Foto Profil Sebastian Abe Santoso"
-      />
+  <!-- Background SVG Filters & Noise -->
+  <svg width="0" height="0" style="position: absolute; pointer-events: none;">
+    <filter id="noiseFilter">
+      <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="3" stitchTiles="stitch" />
+      <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 0.05 0" />
+    </filter>
+  </svg>
 
-      <div>
-        <h1>Sebastian Abe Santoso</h1>
-        <p>2410817210002 · Teknologi Informasi</p>
-        <p>sebastian.abe.santoso@gmail.com · Banjarmasin, Indonesia</p>
-      </div>
-    </section>
+  <!-- Editorial Top Navigation -->
+  <header class="top-nav">
+    <a href="#dossier" class="brand-tag">
+      <span class="brand-icon">✦</span>
+      <span class="brand-name">Sebastian Abe</span>
+      <span class="brand-sub">/ Portfolio</span>
+    </a>
 
-    <section class="profile-grid">
-      <div>
-        <p class="section-label">Hobi</p>
+    <nav class="nav-links" aria-label="Main Navigation">
+      <a href="#dossier" class="nav-link">
+        <span class="nav-title">Dossier</span>
+        <span class="nav-code">01</span>
+      </a>
+      <a href="#records" class="nav-link">
+        <span class="nav-title">Projects</span>
+        <span class="nav-code">02</span>
+      </a>
+      <a href="#credentials" class="nav-link">
+        <span class="nav-title">Credentials</span>
+        <span class="nav-code">03</span>
+      </a>
+      <a href="#gallery" class="nav-link">
+        <span class="nav-title">Exhibition</span>
+        <span class="nav-code">04</span>
+      </a>
+      <a href="#contact" class="nav-link">
+        <span class="nav-title">Connect</span>
+        <span class="nav-code">05</span>
+      </a>
+    </nav>
 
-        <ul class="plain">
-          <li>Creating & Playing Games</li>
-          <li>Reading Comics</li>
-          <li>Baking</li>
-          <li>Learning</li>
-        </ul>
-      </div>
+    <div class="nav-actions">
+      <a href="mailto:sebastian.abe.santoso@gmail.com" class="contact-pill">
+        <span class="pulse-dot"></span> Get In Touch &rarr;
+      </a>
+    </div>
+  </header>
 
-      <div>
-        <p class="section-label">Skills</p>
+  <!-- MAIN WRAPPER: THE LIGHT TABLE ARCHIVES -->
+  <main class="archives-light-table" id="dossier">
+    
+    <!-- Light Table Blueprint & Camera Telemetry Overlay -->
+    <div class="lt-bracket-tr"></div>
+    <div class="lt-bracket-bl"></div>
+    <div class="lt-compass"></div>
+    <div class="lt-watermark">Archives</div>
+    <div class="lt-crosshair crosshair-1"></div>
+    <div class="lt-crosshair crosshair-2"></div>
+    <div class="lt-crosshair crosshair-3"></div>
+    <div class="lt-barcode"></div>
+    
+    <div class="lt-timecode" id="live-timecode">REC • 02:14:32:05</div>
+    
+    <div class="lt-decor-text">
+      PROJECT.ARCHIVES<br/>
+      STATUS: OPERATIONAL
+    </div>
 
-        <div class="tags">
-          <span class="tag">Beginner Artist (3D, 2D, Pixel)</span>
-          <span class="tag">Programmer (Kotlin, HTML, PHP, CSS, etc.)</span>
-          <span class="tag">Miscellaneous (I can make tiramisu)</span>
-        </div>
-      </div>
+    <div class="lovable-edge-text">OPERATOR . SEBASTIAN.ABE</div>
 
-      <div class="span-2">
-        <p class="section-label">Projects</p>
-
-        <div class="card-row">
-          <article class="card">
-            <img
-              src="assets/images/AMMID.png"
-              alt="A Match Made in Dungeon"
-            />
-
-            <div class="card-body">
-              <h3>A Match Made in Dungeon</h3>
-              <a
-                href="https://wasakagames.itch.io/a-match-made-in-dungeon"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Lihat Project →
-              </a>
+    <!-- Main Content Inner Container -->
+    <div class="content-container">
+      
+      <!-- ==================== DOSSIER / HERO SECTION ==================== -->
+      <section class="dossier-hero">
+        <div class="dossier-grid">
+          
+          <!-- Profile Avatar Column -->
+          <div class="dossier-avatar-col">
+            <div class="avatar-lens-frame">
+              <img 
+                src="assets/images/pasfoto.png" 
+                alt="Sebastian Abe Santoso Pasfoto" 
+                class="avatar-img"
+                id="dossier-avatar"
+              />
+              <div class="lens-ring"></div>
+              <div class="lens-cross"></div>
             </div>
-          </article>
-
-          <article class="card">
-            <img
-              src="assets/images/Rbert.png"
-              alt="R*bert"
-            />
-
-            <div class="card-body">
-              <h3>R*bert</h3>
-              <a
-                href="https://wasakagames.itch.io/rhythm-qubert"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Lihat Project →
-              </a>
+            <div class="avatar-badge">
+              <span class="status-indicator"></span>
+              <span class="status-text" id="dossier-status-text">AVAILABLE FOR ROLES</span>
             </div>
-          </article>
+          </div>
 
-          <article class="card">
-            <img
-              src="assets/images/personal-space.png"
-              alt="Personal Space"
-            />
-
-            <div class="card-body">
-              <h3>Personal Space</h3>
-              <a
-                href="https://itch.io/jam/gimjam-2026/rate/4238982"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Lihat Project →
-              </a>
+          <!-- Profile Info Column -->
+          <div class="dossier-info-col">
+            <div class="system-tag">
+              <span class="tag-symbol">◆</span>
+              <span class="tag-text">EXHIBIT 01 · CHARACTER DOSSIER</span>
+              <span class="tag-line"></span>
             </div>
-          </article>
-        </div>
-      </div>
 
-      <div>
-        <p class="section-label">Credentials</p>
+            <h1 class="hero-name" id="dossier-name">
+              Sebastian <span class="serif-italic">Abe</span> Santoso
+            </h1>
 
-        <div class="cred-row">
-          <article class="cred">
-            <img
-              src="assets/images/ai-engineer.png"
-              alt="AI Engineer Credential"
-            />
+            <p class="hero-role-lead" id="dossier-role-lead">
+              Student of Information Technology &middot; Aspiring Game Developer &middot; AI/ML Enthusiast
+            </p>
 
-            <div class="cred-info">
-              <span>AI Engineer</span>
-              <a
-                href="https://learn.microsoft.com/api/credentials/share/en-us/SebastianAbe-4918/D030BFC60DF7D9AA?sharingId=2B964C5478947C59"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Lihat →
-              </a>
+            <blockquote class="hero-quote" id="dossier-quote">
+              "Weaving technical code, game engine architecture, and creative visual spaces into immersive interactive realms."
+            </blockquote>
+
+            <!-- Telemetry Stats Table -->
+            <div class="stats-dossier">
+              <div class="stat-cell">
+                <span class="stat-label">ID / NIM</span>
+                <span class="stat-value" id="stat-nim">2410817210002</span>
+              </div>
+              <div class="stat-cell">
+                <span class="stat-label">DISCIPLINE</span>
+                <span class="stat-value" id="stat-discipline">Teknologi Informasi</span>
+              </div>
+              <div class="stat-cell">
+                <span class="stat-label">LOCATION</span>
+                <span class="stat-value" id="stat-location">Banjarmasin, ID</span>
+              </div>
+              <div class="stat-cell">
+                <span class="stat-label">CLASS</span>
+                <span class="stat-value serif-italic" id="stat-class">Learner</span>
+              </div>
             </div>
-          </article>
+
+          </div>
+
         </div>
-      </div>
+      </section>
 
-      <div>
-        <p class="section-label">Social Media</p>
+      <!-- ==================== THE VAULT / RECORDS SECTION ==================== -->
+      <section class="records-section" id="records">
+        
+        <!-- Section Header -->
+        <header class="section-top-bar">
+          <div class="bar-left">
+            <span class="vault-tag">#02 . THE VAULT</span>
+            <h2 class="section-title">PROJECT <span class="serif-italic">RECORDS</span></h2>
+          </div>
+          
+          <div class="bar-right">
+            <!-- Filter Controls -->
+            <div class="filter-group" role="tablist" aria-label="Project Categories">
+              <button class="filter-btn active" data-filter="all" role="tab" aria-selected="true">
+                ALL <span class="count-badge" id="count-all">03</span>
+              </button>
+              <button class="filter-btn" data-filter="technical" role="tab" aria-selected="false">
+                TECHNICAL <span class="count-badge" id="count-technical">00</span>
+              </button>
+              <button class="filter-btn" data-filter="creative" role="tab" aria-selected="false">
+                CREATIVE <span class="count-badge" id="count-creative">03</span>
+              </button>
+            </div>
+          </div>
+        </header>
 
-        <div class="social-row">
-          <a
-            href="https://www.instagram.com/sebastian.483_/"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="social-btn"
-          >
-            <img src="assets/images/instagram.png" alt="Instagram icon" />
-            Instagram
-          </a>
+        <!-- Two Column Content Grid -->
+        <div class="records-layout">
+          
+          <!-- LEFT COLUMN: PROJECTS SHOWCASE -->
+          <div class="projects-column">
+            <div class="column-subtitle">// CURATED PROJECTS</div>
 
-          <a
-            href="https://github.com/SebastianAbeSantoso"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="social-btn"
-          >
-            <img src="assets/images/github.png" alt="GitHub icon" />
-            GitHub
-          </a>
+            <div class="project-cards-stack" id="projects-stack">
+              
+              <!-- Project 1: A Match Made in Dungeon -->
+              <article class="project-entry-card" data-category="creative">
+                <div class="card-image-wrap">
+                  <img 
+                    src="assets/images/AMMID.png" 
+                    alt="A Match Made in Dungeon Game Screenshot" 
+                    class="card-img"
+                    loading="lazy"
+                    draggable="false"
+                  />
+                  <div class="card-category-stamp">GAME JAM</div>
+                </div>
 
-          <a
-            href="https://www.linkedin.com/in/sebastian-abe-santoso-b34663330/"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="social-btn"
-          >
-            <img src="assets/images/linkedin.png" alt="LinkedIn icon" />
-            LinkedIn
-          </a>
+                <div class="card-detail-wrap">
+                  <div class="card-meta-line">
+                    <span class="entry-index">01</span>
+                    <span class="entry-year">2025</span>
+                    <span class="entry-type-pill">GODOT ENGINE · ROLE: ARTIST</span>
+                  </div>
+
+                  <h3 class="entry-title">A MATCH MADE IN DUNGEON</h3>
+
+                  <p class="entry-desc">
+                    A cozy dungeon-crawler where matchmaking is the core mechanic. Served as lead artist, creating all pixel art assets, character animations, UI designs, and dungeon environments.
+                  </p>
+
+                  <div class="entry-tags-row">
+                    <span class="tech-pill award-pill">TOP 10</span>
+                    <span class="tech-pill">GODOT</span>
+                    <span class="tech-pill">PIXEL ART</span>
+                  </div>
+
+                  <div class="entry-action-row">
+                    <a 
+                      href="https://wasakagames.itch.io/a-match-made-in-dungeon" 
+                      target="_blank" 
+                      rel="noopener noreferrer" 
+                      class="project-direct-btn"
+                      aria-label="Lihat Project A Match Made in Dungeon di Itch.io"
+                    >
+                      <span>Lihat Project</span>
+                      <span class="btn-arrow">&rarr;</span>
+                    </a>
+                    <span class="external-domain">wasakagames.itch.io</span>
+                  </div>
+                </div>
+              </article>
+
+              <!-- Project 2: R*bert -->
+              <article class="project-entry-card" data-category="creative">
+                <div class="card-image-wrap">
+                  <img 
+                    src="assets/images/Rbert.png" 
+                    alt="R*bert Narrative Rhythm Game Screenshot" 
+                    class="card-img"
+                    loading="lazy"
+                    draggable="false"
+                  />
+                  <div class="card-category-stamp">GAME JAM</div>
+                </div>
+
+                <div class="card-detail-wrap">
+                  <div class="card-meta-line">
+                    <span class="entry-index">02</span>
+                    <span class="entry-year">2025</span>
+                    <span class="entry-type-pill">GODOT ENGINE</span>
+                  </div>
+
+                  <h3 class="entry-title">R*BERT</h3>
+
+                  <p class="entry-desc">
+                    An experimental rhythm-infused narrative sketch exploring dynamic dialogue branches and music sync. Built with custom state controllers and reactive event triggers. Do not trust R*bert.
+                  </p>
+
+                  <div class="entry-tags-row">
+                    <span class="tech-pill award-pill">TOP 40</span>
+                    <span class="tech-pill">GODOT</span>
+                    <span class="tech-pill">MUSIC</span>
+                    <span class="tech-pill">RHYTHM LOGIC</span>
+                  </div>
+
+                  <div class="entry-action-row">
+                    <a 
+                      href="https://wasakagames.itch.io/rhythm-qubert" 
+                      target="_blank" 
+                      rel="noopener noreferrer" 
+                      class="project-direct-btn"
+                      aria-label="Lihat Project R*bert di Itch.io"
+                    >
+                      <span>Lihat Project</span>
+                      <span class="btn-arrow">&rarr;</span>
+                    </a>
+                    <span class="external-domain">wasakagames.itch.io</span>
+                  </div>
+                </div>
+              </article>
+
+              <!-- Project 3: Personal Space -->
+              <article class="project-entry-card" data-category="creative">
+                <div class="card-image-wrap">
+                  <img 
+                    src="assets/images/personal-space.png" 
+                    alt="Personal Space 3D Isometric Room Study" 
+                    class="card-img"
+                    loading="lazy"
+                    draggable="false"
+                  />
+                  <div class="card-category-stamp">GAME JAM</div>
+                </div>
+
+                <div class="card-detail-wrap">
+                  <div class="card-meta-line">
+                    <span class="entry-index">03</span>
+                    <span class="entry-year">2024</span>
+                    <span class="entry-type-pill">GODOT ENGINE</span>
+                  </div>
+
+                  <h3 class="entry-title">PERSONAL SPACE</h3>
+
+                  <p class="entry-desc">
+                    A quiet isometric interactive room crafted for GimJam 2026. Centered on interior spatial composition, vector aesthetics, moody lighting, and contemplative ambience.
+                  </p>
+
+                  <div class="entry-tags-row">
+                    <span class="tech-pill">GODOT</span>
+                    <span class="tech-pill">VECTOR</span>
+                    <span class="tech-pill">ISOMETRIC</span>
+                  </div>
+
+                  <div class="entry-action-row">
+                    <a 
+                      href="https://itch.io/jam/gimjam-2026/rate/4238982" 
+                      target="_blank" 
+                      rel="noopener noreferrer" 
+                      class="project-direct-btn"
+                      aria-label="Lihat Project Personal Space di Itch.io"
+                    >
+                      <span>Lihat Project</span>
+                      <span class="btn-arrow">&rarr;</span>
+                    </a>
+                    <span class="external-domain">itch.io/jam/gimjam</span>
+                  </div>
+                </div>
+            </div>
+
+            <!-- Load More Controls -->
+            <div class="load-more-container" id="load-more-container">
+              <div class="load-more-line"></div>
+              <button class="load-more-btn" id="load-more-btn" type="button" aria-label="Load more project records">
+                <span class="load-more-icon">↓</span>
+                <span class="load-more-text">LOAD MORE RECORDS (+5)</span>
+                <span class="load-more-count" id="load-more-count">(5 of 13)</span>
+              </button>
+              <div class="load-more-line"></div>
+            </div>
+          </div>
+
+          <!-- RIGHT COLUMN: CREDENTIALS, SKILLS & OFF-MENU -->
+          <aside class="sidebar-column">
+            
+            <!-- Credentials Card -->
+            <div class="sidebar-block" id="credentials">
+              <div class="column-subtitle">// CREDENTIALS & CERTIFICATIONS</div>
+              <div id="credentials-container">
+                <div class="credential-card">
+                  <div class="cred-banner">
+                    <img 
+                      src="assets/images/ai-engineer.png" 
+                      alt="AI Engineer Credential Badge" 
+                      class="cred-badge-img"
+                      draggable="false"
+                    />
+                    <div class="cred-header-meta">
+                      <span class="cred-type">MICROSOFT CERTIFICATION</span>
+                      <span class="cred-year">July 5, 2025 - July 6, 2027</span>
+                    </div>
+                  </div>
+
+                  <h3 class="cred-title">AI ENGINEER</h3>
+                  <p class="cred-desc">
+                    Validated expertise in core artificial intelligence principles, cognitive services, model deployment, and intelligent system workflows.
+                  </p>
+
+                  <a 
+                    href="https://learn.microsoft.com/api/credentials/share/en-us/SebastianAbe-4918/D030BFC60DF7D9AA?sharingId=2B964C5478947C59" 
+                    target="_blank" 
+                    rel="noopener noreferrer" 
+                    class="cred-verify-link"
+                  >
+                    <span>Lihat & Verifikasi Kredensial</span>
+                    <span class="btn-arrow">&rarr;</span>
+                  </a>
+                </div>
+              </div>
+            </div>
+
+            <!-- Skills Matrix -->
+            <div class="sidebar-block">
+              <div class="column-subtitle">// CAPABILITIES & CRAFT</div>
+              
+              <div class="skills-matrix">
+                <!-- Technical Stack -->
+                <div class="skill-category">
+                  <span class="skill-cat-label">TECHNICAL</span>
+                  <div class="skill-tags" id="skills-technical">
+                    <span class="matrix-pill">Kotlin</span>
+                    <span class="matrix-pill">GDScript</span>
+                    <span class="matrix-pill">Godot Engine</span>
+                    <span class="matrix-pill">PHP</span>
+                    <span class="matrix-pill">Git / GitHub</span>
+                    <span class="matrix-pill">Python</span>
+                  </div>
+                </div>
+
+                <!-- Creative & Design -->
+                <div class="skill-category">
+                  <span class="skill-cat-label">CREATIVE</span>
+                  <div class="skill-tags" id="skills-creative">
+                    <span class="matrix-pill">Blender 3D</span>
+                    <span class="matrix-pill">Pixel Art</span>
+                    <span class="matrix-pill">2D Illustration</span>
+                    <span class="matrix-pill">Level Design</span>
+                  </div>
+                </div>
+
+                <!-- Persona / Hobbies -->
+                <div class="skill-category">
+                  <span class="skill-cat-label">OFF-MENU & PURSUITS</span>
+                  <div class="skill-tags" id="skills-offmenu">
+                    <span class="matrix-pill highlight">Hackathons</span>
+                    <span class="matrix-pill highlight">Game Jams</span>
+                    <span class="matrix-pill highlight">Baking Tiramisu</span>
+                    <span class="matrix-pill highlight">Reading Comics</span>
+                    <span class="matrix-pill highlight">Continuous Learning</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Quick Telemetry Card -->
+            <div class="sidebar-block">
+              <div class="column-subtitle">// TERMINAL NOTE</div>
+              <div class="telemetry-quote-card" id="terminal-note-card">
+                <div class="terminal-header">
+                  <span class="terminal-dot"></span>
+                  <span class="terminal-id" id="terminal-note-id">LOG_NOTE #847</span>
+                </div>
+                <p class="terminal-text" id="terminal-note-text">
+                  "Ready to collaborate on innovative game projects, software engineering challenges, and interactive digital experiences."
+                </p>
+                <div class="terminal-footer">
+                  <span id="terminal-note-location">BANJARMASIN, ID</span>
+                  <span id="terminal-note-tz">UTC+8</span>
+                </div>
+              </div>
+            </div>
+
+          </aside>
+
         </div>
-      </div>
-    </section>
+      </section>
+
+    </div>
   </main>
 
-  <footer>
-    © 2026 Sebastian Abe Santoso — Personal Portfolio
+  <!-- ==================== PAGE 4: THE GRAND EXHIBITION (GALLERY) ==================== -->
+  <section class="gallery-page" id="gallery">
+    
+    <!-- Museum Exhibition Header with Diamond Accents -->
+    <div class="gallery-header">
+      <div class="gallery-diamond top"></div>
+      <span class="exhibit-kicker">EXHIBITION 04 · VISUAL ARCHIVE</span>
+      <h2 class="gallery-title">The Grand<br/><span class="serif-italic">Exhibition</span></h2>
+      <div class="gallery-diamond bottom"></div>
+      <p class="gallery-sub">
+        A curated collection of visual artifacts, conceptual spaces, game art studies, and aesthetic manifestations.
+      </p>
+    </div>
+
+    <!-- Museum Track Frame Showcase (Populated dynamically from data/gallery.json) -->
+    <div class="gallery-track-container" id="gallery-track-container">
+      <div class="gallery-track" id="gallery-track">
+        <!-- Artwork frames are dynamically loaded from data/gallery.json -->
+      </div>
+
+      <div class="scroll-hint" id="gallery-scroll-hint">
+        <span class="hint-arrow">&larr;</span> DRAG / SCROLL TO EXPLORE EXHIBIT <span class="hint-arrow">&rarr;</span>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ==================== TRANSMISSION / CONTACT FOOTER ==================== -->
+  <footer class="transmission-footer" id="contact">
+    <div class="footer-inner">
+      
+      <div class="footer-top">
+        <div class="footer-brand">
+          <div class="brand-tag">
+            <span class="brand-icon">✦</span>
+            <span class="brand-name">Sebastian Abe Santoso</span>
+          </div>
+          <p class="footer-bio">
+            IT Undergraduate &middot; Game Developer &middot; Ready for internships, projects, and creative collaborations.
+          </p>
+        </div>
+
+        <div class="footer-channels">
+          <span class="channel-label">// Connect with me!</span>
+          <div class="social-links-grid">
+            
+            <a 
+              href="https://github.com/SebastianAbeSantoso" 
+              target="_blank" 
+              rel="noopener noreferrer" 
+              class="social-channel-btn"
+            >
+              <img src="assets/images/github.png" alt="GitHub icon" class="social-icon" />
+              <span>GitHub</span>
+              <span class="ext-arrow">↗</span>
+            </a>
+
+            <a 
+              href="https://www.linkedin.com/in/sebastian-abe-santoso-b34663330/" 
+              target="_blank" 
+              rel="noopener noreferrer" 
+              class="social-channel-btn"
+            >
+              <img src="assets/images/linkedin.png" alt="LinkedIn icon" class="social-icon" />
+              <span>LinkedIn</span>
+              <span class="ext-arrow">↗</span>
+            </a>
+
+            <a 
+              href="https://www.instagram.com/sebastian.483_/" 
+              target="_blank" 
+              rel="noopener noreferrer" 
+              class="social-channel-btn"
+            >
+              <img src="assets/images/instagram.png" alt="Instagram icon" class="social-icon" />
+              <span>Instagram</span>
+              <span class="ext-arrow">↗</span>
+            </a>
+
+            <a 
+              href="mailto:sebastian.abe.santoso@gmail.com" 
+              class="social-channel-btn email-channel"
+            >
+              <span class="mail-icon">✉</span>
+              <span>Email Me</span>
+              <span class="ext-arrow">&rarr;</span>
+            </a>
+
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <div class="footer-bottom-left">
+          <span>&copy; 2026 Sebastian Abe Santoso. All rights reserved.</span>
+        </div>
+      </div>
+
+    </div>
   </footer>
+
+  <script src="script.js?v=2.3"></script>
 </body>
 </html>

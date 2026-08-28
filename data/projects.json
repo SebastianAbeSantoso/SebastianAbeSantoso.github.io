@@ -1,0 +1,241 @@
+[
+  {
+    "id": "01",
+    "category": "creative",
+    "stamp": "GAME JAM",
+    "year": "2025",
+    "typePill": "GODOT ENGINE · ROLE: ARTIST",
+    "title": "A MATCH MADE IN DUNGEON",
+    "description": "Cozy dungeon-crawler where matchmaking is the core mechanic. Designed all pixel art assets, character animations, UI interfaces, and dungeon environments as Lead Artist & UI/UX Designer.",
+    "image": "assets/images/AMMID.png",
+    "tags": [
+      { "name": "TOP 10", "isAward": true },
+      { "name": "GIMERSIA 2025", "isAward": true },
+      { "name": "GODOT", "isAward": false },
+      { "name": "PIXEL ART", "isAward": false },
+      { "name": "GROUP PROJECT", "isAward": false }
+    ],
+    "link": "https://wasakagames.itch.io/a-match-made-in-dungeon",
+    "linkDomain": "wasakagames.itch.io"
+  },
+  {
+    "id": "02",
+    "category": "creative",
+    "stamp": "GAME JAM",
+    "year": "2025",
+    "typePill": "GODOT ENGINE",
+    "title": "R*BERT",
+    "description": "Experimental rhythm-infused narrative game with dynamic dialogue branches, music synchronization, custom state controllers, and reactive event triggers.",
+    "image": "assets/images/Rbert.png",
+    "tags": [
+      { "name": "TOP 40", "isAward": true },
+      { "name": "GAMESEED 2025", "isAward": true },
+      { "name": "GODOT", "isAward": false },
+      { "name": "MUSIC", "isAward": false },
+      { "name": "RHYTHM LOGIC", "isAward": false }
+    ],
+    "link": "https://wasakagames.itch.io/rhythm-qubert",
+    "linkDomain": "wasakagames.itch.io"
+  },
+  {
+    "id": "03",
+    "category": "creative",
+    "stamp": "GAME JAM",
+    "year": "2026",
+    "typePill": "GODOT ENGINE",
+    "title": "PERSONAL SPACE",
+    "description": "Isometric interactive room for GIMJAM ITB focusing on spatial composition, vector aesthetics, moody lighting, and contemplative ambience.",
+    "image": "assets/images/personal-space.png",
+    "tags": [
+      { "name": "GODOT", "isAward": false },
+      { "name": "VECTOR", "isAward": false },
+      { "name": "ISOMETRIC", "isAward": false },
+      { "name": "GAME JAM ITB", "isAward": false }
+    ],
+    "link": "https://itch.io/jam/gimjam-2026/rate/4238982",
+    "linkDomain": "itch.io/jam/gimjam"
+  },
+  {
+    "id": "04",
+    "category": "creative",
+    "stamp": "HACKATHON",
+    "year": "2026",
+    "typePill": "GODOT ENGINE · SOLO PROJECT",
+    "title": "DAILY GRIND",
+    "description": "Educational bakery simulation game teaching cash flow and debt management under high-interest loans (Pinjol). Features a 3-phase daily cycle, bread proofing mechanics, dynamic customer reviews, and a 4-tier loan refinancing system. Also represents PIDI 4.0 × DIGDAYA - National Top 480. (Password: daily bread)",
+    "image": "",
+    "tags": [
+      { "name": "PIDI 4.0 TOP 480", "isAward": true },
+      { "name": "GODOT", "isAward": false },
+      { "name": "SOLO", "isAward": false },
+      { "name": "SIMULATION", "isAward": false },
+      { "name": "EDUGAME", "isAward": false }
+    ],
+    "link": "https://venella.itch.io/dailygrind",
+    "linkDomain": "venella.itch.io (Password: daily bread)"
+  },
+  {
+    "id": "05",
+    "category": "technical",
+    "stamp": "COMPETITION",
+    "year": "2026",
+    "typePill": "PYTHON · NLP · LEAD AI/ML ENGINEER",
+    "title": "NYATET",
+    "description": "Custom distilled span-tagging NLP model built to run locally on edge hardware, extracting structured transaction data from informal Indonesian text - no cloud LLM API costs required. Built for COMPFEST AIC 18 as Lead AI/ML Engineer & GitHub Manager.",
+    "image": "",
+    "tags": [
+      { "name": "COMPFEST AIC 18", "isAward": true },
+      { "name": "PYTHON", "isAward": false },
+      { "name": "NLP", "isAward": false },
+      { "name": "EDGE AI", "isAward": false },
+      { "name": "GROUP PROJECT", "isAward": false }
+    ],
+    "link": "https://github.com/SebastianAbeSantoso/Nyatet",
+    "linkDomain": "github.com/SebastianAbeSantoso"
+  },
+  {
+    "id": "06",
+    "category": "technical",
+    "stamp": "SOLO PROJECT",
+    "year": "2025",
+    "typePill": "KOTLIN · ANDROID · SQLITE",
+    "title": "LOLA",
+    "description": "Offline-first Point-of-Sale (POS) Android application built for Indonesian F&B micro-businesses (UMKM). Uses the local SQLite device database as the single source of truth - fully functional without internet.",
+    "image": "",
+    "tags": [
+      { "name": "KOTLIN", "isAward": false },
+      { "name": "ANDROID", "isAward": false },
+      { "name": "SQLITE", "isAward": false },
+      { "name": "SOLO", "isAward": false },
+      { "name": "UMKM TOOL", "isAward": false }
+    ],
+    "link": "https://github.com/SebastianAbeSantoso/Project-Lola",
+    "linkDomain": "github.com/SebastianAbeSantoso"
+  },
+  {
+    "id": "07",
+    "category": "technical",
+    "stamp": "MOBILE PROJECT",
+    "year": "2025",
+    "typePill": "KOTLIN · JETPACK COMPOSE",
+    "title": "READ-EM",
+    "description": "Modern declarative Android application designed to combat doomscrolling and revitalize daily reading habits among Indonesian youth, built with Jetpack Compose.",
+    "image": "",
+    "tags": [
+      { "name": "KOTLIN", "isAward": false },
+      { "name": "JETPACK COMPOSE", "isAward": false },
+      { "name": "ANDROID", "isAward": false }
+    ],
+    "link": "https://github.com/SebastianAbeSantoso/Read-em",
+    "linkDomain": "github.com/SebastianAbeSantoso"
+  },
+  {
+    "id": "08",
+    "category": "technical",
+    "stamp": "SOLO PROJECT",
+    "year": "2025",
+    "typePill": "JAVA · JAVAFX · LLM INTEGRATION",
+    "title": "ASTERIA",
+    "description": "Modular JavaFX desktop terminal computing quantitative indicators locally from daily OHLC financial data, paired with a rule engine and LLM to generate plain-English market summaries.",
+    "image": "",
+    "tags": [
+      { "name": "JAVA", "isAward": false },
+      { "name": "JAVAFX", "isAward": false },
+      { "name": "RULE ENGINE", "isAward": false },
+      { "name": "LLM", "isAward": false },
+      { "name": "SOLO", "isAward": false }
+    ],
+    "link": "https://github.com/SebastianAbeSantoso/Project-Asteria",
+    "linkDomain": "github.com/SebastianAbeSantoso"
+  },
+  {
+    "id": "09",
+    "category": "technical",
+    "stamp": "COURSEWORK",
+    "year": "2025",
+    "typePill": "PHP · WEB",
+    "title": "TASKTRACKER",
+    "description": "Task and productivity management web application featuring full relational database operations and tracking workflows. Built for UAS Pemrograman Web II.",
+    "image": "",
+    "tags": [
+      { "name": "PHP", "isAward": false },
+      { "name": "MYSQL", "isAward": false },
+      { "name": "WEB", "isAward": false },
+      { "name": "UNIVERSITY", "isAward": false }
+    ],
+    "link": "https://github.com/Arz-zrs/TaskTracker-App-WebII-Project",
+    "linkDomain": "github.com/Arz-zrs"
+  },
+  {
+    "id": "10",
+    "category": "technical",
+    "stamp": "COMPETITION",
+    "year": "2025",
+    "typePill": "COMPETITIVE WEB DEV",
+    "title": "BYTEFEST",
+    "description": "Competitive frontend web development challenge requiring rapid UI design, responsiveness, and web prototyping under tight time constraints.",
+    "image": "",
+    "tags": [
+      { "name": "WEB", "isAward": false },
+      { "name": "UI/UX", "isAward": false },
+      { "name": "RAPID PROTOTYPE", "isAward": false },
+      { "name": "HACKATHON", "isAward": false }
+    ],
+    "link": "https://github.com/SebastianAbeSantoso/BytesFestWebDesign",
+    "linkDomain": "github.com/SebastianAbeSantoso"
+  },
+  {
+    "id": "11",
+    "category": "creative",
+    "stamp": "NATIONAL",
+    "year": "2025",
+    "typePill": "PIXEL ART · ADVOCACY",
+    "title": "LIDM",
+    "description": "\"Jemari Lincah Menari, Literasi Mati Suri\" - Pixel art advocacy poster integrating national social media usage data (>21 hrs/week) to raise awareness about digital literacy and doomscrolling. National Group Competition (Puspresnas / Kemendikbudristek / ULM).",
+    "image": "",
+    "tags": [
+      { "name": "NATIONAL", "isAward": true },
+      { "name": "PIXEL ART", "isAward": false },
+      { "name": "ADVOCACY", "isAward": false },
+      { "name": "PUSPRESNAS", "isAward": false }
+    ],
+    "link": "https://www.instagram.com/p/Da9kAFGTsOO/",
+    "linkDomain": "instagram.com/p/Da9kAFGTsOO"
+  },
+  {
+    "id": "12",
+    "category": "technical",
+    "stamp": "NATIONAL",
+    "year": "2024",
+    "typePill": "RESEARCH · GROUP PROJECT",
+    "title": "PKM 2024",
+    "description": "Multidisciplinary group research initiatives under Program Kreativitas Mahasiswa (Kemendikbudristek), developing structured solutions for community and technology challenges.",
+    "image": "",
+    "tags": [
+      { "name": "KEMENDIKBUDRISTEK", "isAward": true },
+      { "name": "RESEARCH", "isAward": false },
+      { "name": "INNOVATION", "isAward": false },
+      { "name": "GROUP PROJECT", "isAward": false }
+    ],
+    "link": "",
+    "linkDomain": ""
+  },
+  {
+    "id": "13",
+    "category": "technical",
+    "stamp": "NATIONAL",
+    "year": "2025",
+    "typePill": "RESEARCH · GROUP PROJECT",
+    "title": "PKM 2025",
+    "description": "Multidisciplinary group research initiatives under Program Kreativitas Mahasiswa (Kemendikbudristek), developing structured solutions for community and technology challenges.",
+    "image": "",
+    "tags": [
+      { "name": "KEMENDIKBUDRISTEK", "isAward": true },
+      { "name": "RESEARCH", "isAward": false },
+      { "name": "INNOVATION", "isAward": false },
+      { "name": "GROUP PROJECT", "isAward": false }
+    ],
+    "link": "",
+    "linkDomain": ""
+  }
+]
