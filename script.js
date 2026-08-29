@@ -182,7 +182,7 @@
         { name: "EDUGAME", isAward: false }
       ],
       link: "https://innovation.pidi.id/inovasi/daily-grind-game-edukasi-simulasi-wirausaha-bakery-untuk-literasi-finansial-umkm",
-      linkDomain: "venella.itch.io (Password: daily bread)"
+      linkDomain: "innovation.pidi.id"
     },
     {
       id: "05",
