@@ -152,17 +152,7 @@
         "description": "Completed through CSP Academy.",
         "link": "",
         "linkText": "",
-        "group": "Coursework and training"
-      },
-      {
-        "type": "CISCO",
-        "year": "",
-        "title": "Data Analytics Essentials",
-        "image": "",
-        "description": "Completed coursework in data analytics.",
-        "link": "",
-        "linkText": "",
-        "group": "Coursework and training"
+        "group": "External training"
       },
       {
         "type": "DICODING",
@@ -172,7 +162,7 @@
         "description": "Passed · Mahir · 90 hours. LLM architecture, RAG, fine-tuning, alignment, deployment.",
         "link": "",
         "linkText": "",
-        "group": "Coursework and training"
+        "group": "External training"
       },
       {
         "type": "DICODING",
@@ -182,7 +172,7 @@
         "description": "Passed · Mahir · 90 hours. Production ML and MLflow-based MLOps.",
         "link": "",
         "linkText": "",
-        "group": "Coursework and training"
+        "group": "External training"
       },
       {
         "type": "DICODING",
@@ -192,7 +182,7 @@
         "description": "Passed · Dasar · 11 hours. Project lifecycle and methods.",
         "link": "",
         "linkText": "",
-        "group": "Coursework and training"
+        "group": "External training"
       },
       {
         "type": "DICODING",
@@ -202,7 +192,7 @@
         "description": "Passed · Pemula · 90 hours. Supervised and unsupervised learning, model performance.",
         "link": "",
         "linkText": "",
-        "group": "Coursework and training"
+        "group": "External training"
       },
       {
         "type": "DICODING",
@@ -212,7 +202,7 @@
         "description": "Passed · Dasar · 16 hours. Prompt patterns in software development.",
         "link": "",
         "linkText": "",
-        "group": "Coursework and training"
+        "group": "External training"
       },
       {
         "type": "DICODING",
@@ -222,7 +212,7 @@
         "description": "Passed · Dasar · 12 hours. Cloud concepts and Google Cloud services.",
         "link": "",
         "linkText": "",
-        "group": "Coursework and training"
+        "group": "External training"
       },
       {
         "type": "DICODING",
@@ -232,7 +222,7 @@
         "description": "Passed · Dasar · 11 hours. Data science fundamentals and portfolio development.",
         "link": "",
         "linkText": "",
-        "group": "Coursework and training"
+        "group": "External training"
       },
       {
         "type": "DICODING",
@@ -242,7 +232,7 @@
         "description": "Passed · Dasar · 10 hours. AI, machine learning, and deep learning fundamentals.",
         "link": "",
         "linkText": "",
-        "group": "Coursework and training"
+        "group": "External training"
       },
       {
         "type": "DICODING",
@@ -252,7 +242,7 @@
         "description": "Passed · Dasar · 36 hours. UX and design thinking.",
         "link": "",
         "linkText": "",
-        "group": "Coursework and training"
+        "group": "External training"
       },
       {
         "type": "DICODING",
@@ -262,7 +252,7 @@
         "description": "Passed · Dasar · 20 hours. AI tools, prompting, and responsible use.",
         "link": "",
         "linkText": "",
-        "group": "Coursework and training"
+        "group": "External training"
       },
       {
         "type": "DIGITAL TALENT SCHOLARSHIP",
@@ -272,7 +262,7 @@
         "description": "Passed by grade.",
         "link": "",
         "linkText": "",
-        "group": "Coursework and training"
+        "group": "External training"
       },
       {
         "type": "DIGITAL TALENT SCHOLARSHIP",
@@ -282,7 +272,7 @@
         "description": "Passed by attendance.",
         "link": "",
         "linkText": "",
-        "group": "Coursework and training"
+        "group": "External training"
       },
       {
         "type": "DIGITAL TALENT SCHOLARSHIP",
@@ -292,7 +282,7 @@
         "description": "Passed by grade.",
         "link": "",
         "linkText": "",
-        "group": "Coursework and training"
+        "group": "External training"
       },
       {
         "type": "DIGITAL TALENT SCHOLARSHIP",
@@ -302,7 +292,7 @@
         "description": "Passed by grade.",
         "link": "",
         "linkText": "",
-        "group": "Coursework and training"
+        "group": "External training"
       },
       {
         "type": "DIGITAL TALENT SCHOLARSHIP",
@@ -312,7 +302,7 @@
         "description": "Passed by grade.",
         "link": "",
         "linkText": "",
-        "group": "Coursework and training"
+        "group": "External training"
       },
       {
         "type": "DIGITAL TALENT SCHOLARSHIP",
@@ -322,7 +312,7 @@
         "description": "Passed by attendance.",
         "link": "",
         "linkText": "",
-        "group": "Coursework and training"
+        "group": "External training"
       },
       {
         "type": "DIGITAL TALENT SCHOLARSHIP",
@@ -332,7 +322,7 @@
         "description": "Passed by attendance.",
         "link": "",
         "linkText": "",
-        "group": "Coursework and training"
+        "group": "External training"
       },
       {
         "type": "DIGITAL TALENT SCHOLARSHIP",
@@ -342,7 +332,7 @@
         "description": "Passed by attendance.",
         "link": "",
         "linkText": "",
-        "group": "Coursework and training"
+        "group": "External training"
       },
       {
         "type": "DIGITAL TALENT SCHOLARSHIP",
@@ -352,7 +342,7 @@
         "description": "Passed by attendance.",
         "link": "",
         "linkText": "",
-        "group": "Coursework and training"
+        "group": "External training"
       },
       {
         "type": "DIGITAL TALENT SCHOLARSHIP",
@@ -362,7 +352,7 @@
         "description": "Passed by attendance.",
         "link": "",
         "linkText": "",
-        "group": "Coursework and training"
+        "group": "External training"
       },
       {
         "type": "DIGITAL TALENT SCHOLARSHIP",
@@ -372,7 +362,7 @@
         "description": "Passed by attendance.",
         "link": "",
         "linkText": "",
-        "group": "Coursework and training"
+        "group": "External training"
       },
       {
         "type": "DIGITAL TALENT SCHOLARSHIP",
@@ -382,7 +372,7 @@
         "description": "Passed by grade.",
         "link": "",
         "linkText": "",
-        "group": "Coursework and training"
+        "group": "External training"
       },
       {
         "type": "DIGITAL TALENT SCHOLARSHIP",
@@ -392,7 +382,7 @@
         "description": "Passed by attendance.",
         "link": "",
         "linkText": "",
-        "group": "Coursework and training"
+        "group": "External training"
       },
       {
         "type": "DIGITAL TALENT SCHOLARSHIP",
@@ -402,7 +392,7 @@
         "description": "Passed by attendance.",
         "link": "",
         "linkText": "",
-        "group": "Coursework and training"
+        "group": "External training"
       },
       {
         "type": "UNIVERSITY ACTIVITY",
@@ -840,36 +830,6 @@
       "linkDomain": "github.com/SebastianAbeSantoso"
     },
     {
-      "id": "09",
-      "category": "technical",
-      "stamp": "COURSEWORK",
-      "year": "2025",
-      "typePill": "PHP · WEB",
-      "title": "TASKTRACKER",
-      "description": "Task and productivity management web application featuring full relational database operations and tracking workflows. Built for UAS Pemrograman Web II.",
-      "image": "",
-      "tags": [
-        {
-          "name": "PHP",
-          "isAward": false
-        },
-        {
-          "name": "MYSQL",
-          "isAward": false
-        },
-        {
-          "name": "WEB",
-          "isAward": false
-        },
-        {
-          "name": "UNIVERSITY",
-          "isAward": false
-        }
-      ],
-      "link": "https://github.com/Arz-zrs/TaskTracker-App-WebII-Project",
-      "linkDomain": "github.com/Arz-zrs"
-    },
-    {
       "id": "10",
       "category": "technical",
       "stamp": "COMPETITION",
@@ -1016,32 +976,6 @@
       "linkDomain": ""
     },
     {
-      "id": "15",
-      "category": "technical",
-      "stamp": "COURSEWORK",
-      "year": "2026",
-      "typePill": "PYTHON · DATA ENGINEERING",
-      "title": "WASAKA INTERACTIVE DATA WAREHOUSE",
-      "description": "Built a DuckDB warehouse and Streamlit dashboard for a fictional creative studio. It models revenue with synthetic transactions and historical exchange rates.",
-      "image": "",
-      "tags": [
-        {
-          "name": "DUCKDB",
-          "isAward": false
-        },
-        {
-          "name": "STREAMLIT",
-          "isAward": false
-        },
-        {
-          "name": "BUSINESS INTELLIGENCE",
-          "isAward": false
-        }
-      ],
-      "link": "",
-      "linkDomain": ""
-    },
-    {
       "id": "16",
       "category": "technical",
       "stamp": "STUDENT PROGRAM",
@@ -1057,32 +991,6 @@
         },
         {
           "name": "PARTICIPATION",
-          "isAward": false
-        }
-      ],
-      "link": "",
-      "linkDomain": ""
-    },
-    {
-      "id": "17",
-      "category": "technical",
-      "stamp": "COURSEWORK",
-      "year": "2026",
-      "typePill": "DATA VISUALIZATION",
-      "title": "DATA VISUALIZATION UAS",
-      "description": "Created an interactive dashboard and an A3 poster for a data visualization course project.",
-      "image": "",
-      "tags": [
-        {
-          "name": "DASHBOARD",
-          "isAward": false
-        },
-        {
-          "name": "POSTER",
-          "isAward": false
-        },
-        {
-          "name": "COURSEWORK",
           "isAward": false
         }
       ],

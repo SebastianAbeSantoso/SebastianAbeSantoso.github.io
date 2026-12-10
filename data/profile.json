@@ -126,17 +126,7 @@
       "description": "Completed through CSP Academy.",
       "link": "",
       "linkText": "",
-      "group": "Coursework and training"
-    },
-    {
-      "type": "CISCO",
-      "year": "",
-      "title": "Data Analytics Essentials",
-      "image": "",
-      "description": "Completed coursework in data analytics.",
-      "link": "",
-      "linkText": "",
-      "group": "Coursework and training"
+      "group": "External training"
     },
     {
       "type": "DICODING",
@@ -146,7 +136,7 @@
       "description": "Passed · Mahir · 90 hours. LLM architecture, RAG, fine-tuning, alignment, deployment.",
       "link": "",
       "linkText": "",
-      "group": "Coursework and training"
+      "group": "External training"
     },
     {
       "type": "DICODING",
@@ -156,7 +146,7 @@
       "description": "Passed · Mahir · 90 hours. Production ML and MLflow-based MLOps.",
       "link": "",
       "linkText": "",
-      "group": "Coursework and training"
+      "group": "External training"
     },
     {
       "type": "DICODING",
@@ -166,7 +156,7 @@
       "description": "Passed · Dasar · 11 hours. Project lifecycle and methods.",
       "link": "",
       "linkText": "",
-      "group": "Coursework and training"
+      "group": "External training"
     },
     {
       "type": "DICODING",
@@ -176,7 +166,7 @@
       "description": "Passed · Pemula · 90 hours. Supervised and unsupervised learning, model performance.",
       "link": "",
       "linkText": "",
-      "group": "Coursework and training"
+      "group": "External training"
     },
     {
       "type": "DICODING",
@@ -186,7 +176,7 @@
       "description": "Passed · Dasar · 16 hours. Prompt patterns in software development.",
       "link": "",
       "linkText": "",
-      "group": "Coursework and training"
+      "group": "External training"
     },
     {
       "type": "DICODING",
@@ -196,7 +186,7 @@
       "description": "Passed · Dasar · 12 hours. Cloud concepts and Google Cloud services.",
       "link": "",
       "linkText": "",
-      "group": "Coursework and training"
+      "group": "External training"
     },
     {
       "type": "DICODING",
@@ -206,7 +196,7 @@
       "description": "Passed · Dasar · 11 hours. Data science fundamentals and portfolio development.",
       "link": "",
       "linkText": "",
-      "group": "Coursework and training"
+      "group": "External training"
     },
     {
       "type": "DICODING",
@@ -216,7 +206,7 @@
       "description": "Passed · Dasar · 10 hours. AI, machine learning, and deep learning fundamentals.",
       "link": "",
       "linkText": "",
-      "group": "Coursework and training"
+      "group": "External training"
     },
     {
       "type": "DICODING",
@@ -226,7 +216,7 @@
       "description": "Passed · Dasar · 36 hours. UX and design thinking.",
       "link": "",
       "linkText": "",
-      "group": "Coursework and training"
+      "group": "External training"
     },
     {
       "type": "DICODING",
@@ -236,7 +226,7 @@
       "description": "Passed · Dasar · 20 hours. AI tools, prompting, and responsible use.",
       "link": "",
       "linkText": "",
-      "group": "Coursework and training"
+      "group": "External training"
     },
     {
       "type": "DIGITAL TALENT SCHOLARSHIP",
@@ -246,7 +236,7 @@
       "description": "Passed by grade.",
       "link": "",
       "linkText": "",
-      "group": "Coursework and training"
+      "group": "External training"
     },
     {
       "type": "DIGITAL TALENT SCHOLARSHIP",
@@ -256,7 +246,7 @@
       "description": "Passed by attendance.",
       "link": "",
       "linkText": "",
-      "group": "Coursework and training"
+      "group": "External training"
     },
     {
       "type": "DIGITAL TALENT SCHOLARSHIP",
@@ -266,7 +256,7 @@
       "description": "Passed by grade.",
       "link": "",
       "linkText": "",
-      "group": "Coursework and training"
+      "group": "External training"
     },
     {
       "type": "DIGITAL TALENT SCHOLARSHIP",
@@ -276,7 +266,7 @@
       "description": "Passed by grade.",
       "link": "",
       "linkText": "",
-      "group": "Coursework and training"
+      "group": "External training"
     },
     {
       "type": "DIGITAL TALENT SCHOLARSHIP",
@@ -286,7 +276,7 @@
       "description": "Passed by grade.",
       "link": "",
       "linkText": "",
-      "group": "Coursework and training"
+      "group": "External training"
     },
     {
       "type": "DIGITAL TALENT SCHOLARSHIP",
@@ -296,7 +286,7 @@
       "description": "Passed by attendance.",
       "link": "",
       "linkText": "",
-      "group": "Coursework and training"
+      "group": "External training"
     },
     {
       "type": "DIGITAL TALENT SCHOLARSHIP",
@@ -306,7 +296,7 @@
       "description": "Passed by attendance.",
       "link": "",
       "linkText": "",
-      "group": "Coursework and training"
+      "group": "External training"
     },
     {
       "type": "DIGITAL TALENT SCHOLARSHIP",
@@ -316,7 +306,7 @@
       "description": "Passed by attendance.",
       "link": "",
       "linkText": "",
-      "group": "Coursework and training"
+      "group": "External training"
     },
     {
       "type": "DIGITAL TALENT SCHOLARSHIP",
@@ -326,7 +316,7 @@
       "description": "Passed by attendance.",
       "link": "",
       "linkText": "",
-      "group": "Coursework and training"
+      "group": "External training"
     },
     {
       "type": "DIGITAL TALENT SCHOLARSHIP",
@@ -336,7 +326,7 @@
       "description": "Passed by attendance.",
       "link": "",
       "linkText": "",
-      "group": "Coursework and training"
+      "group": "External training"
     },
     {
       "type": "DIGITAL TALENT SCHOLARSHIP",
@@ -346,7 +336,7 @@
       "description": "Passed by attendance.",
       "link": "",
       "linkText": "",
-      "group": "Coursework and training"
+      "group": "External training"
     },
     {
       "type": "DIGITAL TALENT SCHOLARSHIP",
@@ -356,7 +346,7 @@
       "description": "Passed by grade.",
       "link": "",
       "linkText": "",
-      "group": "Coursework and training"
+      "group": "External training"
     },
     {
       "type": "DIGITAL TALENT SCHOLARSHIP",
@@ -366,7 +356,7 @@
       "description": "Passed by attendance.",
       "link": "",
       "linkText": "",
-      "group": "Coursework and training"
+      "group": "External training"
     },
     {
       "type": "DIGITAL TALENT SCHOLARSHIP",
@@ -376,7 +366,7 @@
       "description": "Passed by attendance.",
       "link": "",
       "linkText": "",
-      "group": "Coursework and training"
+      "group": "External training"
     },
     {
       "type": "UNIVERSITY ACTIVITY",

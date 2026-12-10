@@ -260,36 +260,6 @@
     "linkDomain": "github.com/SebastianAbeSantoso"
   },
   {
-    "id": "09",
-    "category": "technical",
-    "stamp": "COURSEWORK",
-    "year": "2025",
-    "typePill": "PHP · WEB",
-    "title": "TASKTRACKER",
-    "description": "Task and productivity management web application featuring full relational database operations and tracking workflows. Built for UAS Pemrograman Web II.",
-    "image": "",
-    "tags": [
-      {
-        "name": "PHP",
-        "isAward": false
-      },
-      {
-        "name": "MYSQL",
-        "isAward": false
-      },
-      {
-        "name": "WEB",
-        "isAward": false
-      },
-      {
-        "name": "UNIVERSITY",
-        "isAward": false
-      }
-    ],
-    "link": "https://github.com/Arz-zrs/TaskTracker-App-WebII-Project",
-    "linkDomain": "github.com/Arz-zrs"
-  },
-  {
     "id": "10",
     "category": "technical",
     "stamp": "COMPETITION",
@@ -436,32 +406,6 @@
     "linkDomain": ""
   },
   {
-    "id": "15",
-    "category": "technical",
-    "stamp": "COURSEWORK",
-    "year": "2026",
-    "typePill": "PYTHON · DATA ENGINEERING",
-    "title": "WASAKA INTERACTIVE DATA WAREHOUSE",
-    "description": "Built a DuckDB warehouse and Streamlit dashboard for a fictional creative studio. It models revenue with synthetic transactions and historical exchange rates.",
-    "image": "",
-    "tags": [
-      {
-        "name": "DUCKDB",
-        "isAward": false
-      },
-      {
-        "name": "STREAMLIT",
-        "isAward": false
-      },
-      {
-        "name": "BUSINESS INTELLIGENCE",
-        "isAward": false
-      }
-    ],
-    "link": "",
-    "linkDomain": ""
-  },
-  {
     "id": "16",
     "category": "technical",
     "stamp": "STUDENT PROGRAM",
@@ -477,32 +421,6 @@
       },
       {
         "name": "PARTICIPATION",
-        "isAward": false
-      }
-    ],
-    "link": "",
-    "linkDomain": ""
-  },
-  {
-    "id": "17",
-    "category": "technical",
-    "stamp": "COURSEWORK",
-    "year": "2026",
-    "typePill": "DATA VISUALIZATION",
-    "title": "DATA VISUALIZATION UAS",
-    "description": "Created an interactive dashboard and an A3 poster for a data visualization course project.",
-    "image": "",
-    "tags": [
-      {
-        "name": "DASHBOARD",
-        "isAward": false
-      },
-      {
-        "name": "POSTER",
-        "isAward": false
-      },
-      {
-        "name": "COURSEWORK",
         "isAward": false
       }
     ],
