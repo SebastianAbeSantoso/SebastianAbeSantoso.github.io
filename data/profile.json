@@ -15,11 +15,21 @@
     {
       "type": "MICROSOFT CERTIFICATION",
       "year": "July 5, 2025 - July 6, 2027",
-      "title": "AI ENGINEER",
+      "title": "Microsoft Certified: Azure AI Engineer Associate",
       "image": "assets/images/ai-engineer.png",
-      "description": "Validated expertise in core artificial intelligence principles, cognitive services, model deployment, and intelligent system workflows.",
+      "description": "Microsoft certification earned through the Digital Talent Scholarship elevAIte program.",
       "link": "https://learn.microsoft.com/api/credentials/share/en-us/SebastianAbe-4918/D030BFC60DF7D9AA?sharingId=2B964C5478947C59",
       "linkText": "Lihat & Verifikasi Kredensial"
+    },
+    {
+      "type": "CERTIFICATE OF PARTICIPATION",
+      "year": "2026",
+      "title": "AMD Developer Hackathon: ACT III",
+      "image": "assets/images/amd-act-iii-certificate.png",
+      "description": "Starfield Labs issued this participation certificate on 9 December 2026 for the hackathon held on LabLab.ai, 12–18 October 2026.",
+      "link": "https://starfieldlabs.ai/certificates/SL-ZM59-VR5J-WFYX",
+      "linkText": "Verify with Starfield Labs",
+      "evidence": "assets/images/amd-act-iii-certificate.png"
     },
     {
       "type": "NATIONAL COMPETITION",
@@ -33,20 +43,480 @@
     {
       "type": "NATIONAL COMPETITION",
       "year": "2025",
-      "title": "TOP 10 GAMESEED",
+      "title": "GAMESEED 2025 · Top 10",
       "image": "",
-      "description": "National Game Development Competition Finalist for R*BERT (Wasaka Games).",
+      "description": "Top 10 in the Student Category for R*BERT, developed with Wasaka Games.",
       "link": "",
       "linkText": ""
     },
     {
       "type": "NATIONAL COMPETITION",
       "year": "2025",
-      "title": "TOP 40 GIMERSIA",
+      "title": "GIMERSIA Inspire 2025 · Top 40",
       "image": "",
-      "description": "National Game Development Competition Finalist for A Match Made in Dungeon (Wasaka Games).",
+      "description": "Top 40 with Wasaka Games for A Match Made in Dungeon.",
       "link": "",
       "linkText": ""
+    },
+    {
+      "type": "COMPETITION PARTICIPATION",
+      "year": "2026",
+      "title": "COMPFEST AI Innovation Challenge 18",
+      "image": "",
+      "description": "Entered with Nyatet, an on-device model for extracting bookkeeping transactions.",
+      "link": "",
+      "linkText": "",
+      "group": "Competitions and game jams"
+    },
+    {
+      "type": "TEAM PARTICIPATION",
+      "year": "2025",
+      "title": "Bytesfest Website Design Competition",
+      "image": "assets/images/bytesfest-2025-certificate.png",
+      "description": "Participated with Wasaka WebDev in the FKIP Universitas Sebelas Maret website design competition.",
+      "link": "assets/images/bytesfest-2025-certificate.png",
+      "linkText": "View team certificate",
+      "group": "Competitions and game jams"
+    },
+    {
+      "type": "HACKATHON SUBMISSION",
+      "year": "2026",
+      "title": "Codex × TwitchCon Hackathon",
+      "image": "",
+      "description": "Submitted an entry through Devpost.",
+      "link": "",
+      "linkText": "",
+      "group": "Competitions and game jams"
+    },
+    {
+      "type": "HACKATHON PARTICIPATION",
+      "year": "2026",
+      "title": "Kiroween 2026",
+      "image": "",
+      "description": "Drafted an entry for the jam.",
+      "link": "",
+      "linkText": "",
+      "group": "Competitions and game jams"
+    },
+    {
+      "type": "GAME JAM PARTICIPATION",
+      "year": "2026",
+      "title": "Epic AI MegaJam 2026",
+      "image": "",
+      "description": "Participated in the game jam.",
+      "link": "",
+      "linkText": "",
+      "group": "Competitions and game jams"
+    },
+    {
+      "type": "GAME JAM PARTICIPATION",
+      "year": "2026",
+      "title": "GBJAM 2026",
+      "image": "",
+      "description": "Participated in the Game Boy–themed jam.",
+      "link": "",
+      "linkText": "",
+      "group": "Competitions and game jams"
+    },
+    {
+      "type": "CISCO NETWORKING ACADEMY",
+      "year": "",
+      "title": "Introduction to Cybersecurity",
+      "image": "",
+      "description": "Completed through CSP Academy.",
+      "link": "",
+      "linkText": "",
+      "group": "Coursework and training"
+    },
+    {
+      "type": "CISCO",
+      "year": "",
+      "title": "Data Analytics Essentials",
+      "image": "",
+      "description": "Completed coursework in data analytics.",
+      "link": "",
+      "linkText": "",
+      "group": "Coursework and training"
+    },
+    {
+      "type": "DICODING",
+      "year": "",
+      "title": "Pengembangan Generative AI berbasis LLM",
+      "image": "",
+      "description": "Passed · Mahir · 90 hours. LLM architecture, RAG, fine-tuning, alignment, deployment.",
+      "link": "",
+      "linkText": "",
+      "group": "Coursework and training"
+    },
+    {
+      "type": "DICODING",
+      "year": "",
+      "title": "Membangun Sistem Machine Learning",
+      "image": "",
+      "description": "Passed · Mahir · 90 hours. Production ML and MLflow-based MLOps.",
+      "link": "",
+      "linkText": "",
+      "group": "Coursework and training"
+    },
+    {
+      "type": "DICODING",
+      "year": "",
+      "title": "Belajar Dasar Manajemen Proyek",
+      "image": "",
+      "description": "Passed · Dasar · 11 hours. Project lifecycle and methods.",
+      "link": "",
+      "linkText": "",
+      "group": "Coursework and training"
+    },
+    {
+      "type": "DICODING",
+      "year": "",
+      "title": "Belajar Machine Learning untuk Pemula",
+      "image": "",
+      "description": "Passed · Pemula · 90 hours. Supervised and unsupervised learning, model performance.",
+      "link": "",
+      "linkText": "",
+      "group": "Coursework and training"
+    },
+    {
+      "type": "DICODING",
+      "year": "",
+      "title": "Prompt Engineering untuk Software Developer",
+      "image": "",
+      "description": "Passed · Dasar · 16 hours. Prompt patterns in software development.",
+      "link": "",
+      "linkText": "",
+      "group": "Coursework and training"
+    },
+    {
+      "type": "DICODING",
+      "year": "",
+      "title": "Belajar Dasar Google Cloud",
+      "image": "",
+      "description": "Passed · Dasar · 12 hours. Cloud concepts and Google Cloud services.",
+      "link": "",
+      "linkText": "",
+      "group": "Coursework and training"
+    },
+    {
+      "type": "DICODING",
+      "year": "",
+      "title": "Belajar Dasar Data Science",
+      "image": "",
+      "description": "Passed · Dasar · 11 hours. Data science fundamentals and portfolio development.",
+      "link": "",
+      "linkText": "",
+      "group": "Coursework and training"
+    },
+    {
+      "type": "DICODING",
+      "year": "",
+      "title": "Belajar Dasar AI",
+      "image": "",
+      "description": "Passed · Dasar · 10 hours. AI, machine learning, and deep learning fundamentals.",
+      "link": "",
+      "linkText": "",
+      "group": "Coursework and training"
+    },
+    {
+      "type": "DICODING",
+      "year": "",
+      "title": "Belajar Dasar UX Design",
+      "image": "",
+      "description": "Passed · Dasar · 36 hours. UX and design thinking.",
+      "link": "",
+      "linkText": "",
+      "group": "Coursework and training"
+    },
+    {
+      "type": "DICODING",
+      "year": "",
+      "title": "AI Praktis untuk Produktivitas",
+      "image": "",
+      "description": "Passed · Dasar · 20 hours. AI tools, prompting, and responsible use.",
+      "link": "",
+      "linkText": "",
+      "group": "Coursework and training"
+    },
+    {
+      "type": "DIGITAL TALENT SCHOLARSHIP",
+      "year": "7–15 August 2025",
+      "title": "Fundamental Junior Web Developer",
+      "image": "",
+      "description": "Passed by grade.",
+      "link": "",
+      "linkText": "",
+      "group": "Coursework and training"
+    },
+    {
+      "type": "DIGITAL TALENT SCHOLARSHIP",
+      "year": "",
+      "title": "Konsep Pemrograman",
+      "image": "",
+      "description": "Passed by attendance.",
+      "link": "",
+      "linkText": "",
+      "group": "Coursework and training"
+    },
+    {
+      "type": "DIGITAL TALENT SCHOLARSHIP",
+      "year": "10–19 June 2025",
+      "title": "AI Advanced: AI Track",
+      "image": "",
+      "description": "Passed by grade.",
+      "link": "",
+      "linkText": "",
+      "group": "Coursework and training"
+    },
+    {
+      "type": "DIGITAL TALENT SCHOLARSHIP",
+      "year": "2–6 June 2025",
+      "title": "AI Intermediate: AI Track",
+      "image": "",
+      "description": "Passed by grade.",
+      "link": "",
+      "linkText": "",
+      "group": "Coursework and training"
+    },
+    {
+      "type": "DIGITAL TALENT SCHOLARSHIP",
+      "year": "23–29 May 2025",
+      "title": "AI Beginner",
+      "image": "",
+      "description": "Passed by grade.",
+      "link": "",
+      "linkText": "",
+      "group": "Coursework and training"
+    },
+    {
+      "type": "DIGITAL TALENT SCHOLARSHIP",
+      "year": "",
+      "title": "Pengenalan Data Science dan Pemanfaatannya di Berbagai Sektor",
+      "image": "",
+      "description": "Passed by attendance.",
+      "link": "",
+      "linkText": "",
+      "group": "Coursework and training"
+    },
+    {
+      "type": "DIGITAL TALENT SCHOLARSHIP",
+      "year": "",
+      "title": "Menerapkan rekayasa prompt dengan Azure OpenAI Service",
+      "image": "",
+      "description": "Passed by attendance.",
+      "link": "",
+      "linkText": "",
+      "group": "Coursework and training"
+    },
+    {
+      "type": "DIGITAL TALENT SCHOLARSHIP",
+      "year": "",
+      "title": "Menskalakan AI di Organisasi Anda",
+      "image": "",
+      "description": "Passed by attendance.",
+      "link": "",
+      "linkText": "",
+      "group": "Coursework and training"
+    },
+    {
+      "type": "DIGITAL TALENT SCHOLARSHIP",
+      "year": "",
+      "title": "Wawasan Karir dalam Bidang Data Analytics",
+      "image": "",
+      "description": "Passed by attendance.",
+      "link": "",
+      "linkText": "",
+      "group": "Coursework and training"
+    },
+    {
+      "type": "DIGITAL TALENT SCHOLARSHIP",
+      "year": "",
+      "title": "Dasar-dasar Keamanan AI",
+      "image": "",
+      "description": "Passed by attendance.",
+      "link": "",
+      "linkText": "",
+      "group": "Coursework and training"
+    },
+    {
+      "type": "DIGITAL TALENT SCHOLARSHIP",
+      "year": "",
+      "title": "Pengenalan Kolaborasi Menggunakan Tools Gratis Penyimpanan berbasis Cloud",
+      "image": "",
+      "description": "Passed by attendance.",
+      "link": "",
+      "linkText": "",
+      "group": "Coursework and training"
+    },
+    {
+      "type": "DIGITAL TALENT SCHOLARSHIP",
+      "year": "28 April–6 May 2025",
+      "title": "Alibaba Cloud Model Studio and Qwen",
+      "image": "",
+      "description": "Passed by grade.",
+      "link": "",
+      "linkText": "",
+      "group": "Coursework and training"
+    },
+    {
+      "type": "DIGITAL TALENT SCHOLARSHIP",
+      "year": "",
+      "title": "Introduction To Cloud Computing",
+      "image": "",
+      "description": "Passed by attendance.",
+      "link": "",
+      "linkText": "",
+      "group": "Coursework and training"
+    },
+    {
+      "type": "DIGITAL TALENT SCHOLARSHIP",
+      "year": "",
+      "title": "Memahami Aspek Pengembangan Produk AI",
+      "image": "",
+      "description": "Passed by attendance.",
+      "link": "",
+      "linkText": "",
+      "group": "Coursework and training"
+    },
+    {
+      "type": "UNIVERSITY ACTIVITY",
+      "year": "",
+      "title": "Beyond Music: The Psychology of Game Design",
+      "image": "",
+      "description": "Attended a session on the psychology of game design.",
+      "link": "",
+      "linkText": "",
+      "group": "University activities"
+    },
+    {
+      "type": "UNIVERSITY ACTIVITY",
+      "year": "",
+      "title": "Latihan Keterampilan Manajemen Mahasiswa Tingkat Dasar (LKMM-TD)",
+      "image": "",
+      "description": "Completed leadership training at Fakultas Teknik ULM.",
+      "link": "",
+      "linkText": "",
+      "group": "University activities"
+    },
+    {
+      "type": "UNIVERSITY ACTIVITY",
+      "year": "",
+      "title": "Becoming a Great Leader - Leadership Skills",
+      "image": "",
+      "description": "Took part in leadership training.",
+      "link": "",
+      "linkText": "",
+      "group": "University activities"
+    },
+    {
+      "type": "UNIVERSITY ACTIVITY",
+      "year": "",
+      "title": "Leadership Essentials",
+      "image": "",
+      "description": "Took part in leadership training.",
+      "link": "",
+      "linkText": "",
+      "group": "University activities"
+    },
+    {
+      "type": "UNIVERSITY ACTIVITY",
+      "year": "",
+      "title": "Greentopia Action “Keep It Clean, Keep It Green”",
+      "image": "",
+      "description": "Participated in a community cleanup.",
+      "link": "",
+      "linkText": "",
+      "group": "University activities"
+    },
+    {
+      "type": "UNIVERSITY ACTIVITY",
+      "year": "",
+      "title": "Pemilihan Umum Mahasiswa ULM 2024",
+      "image": "",
+      "description": "Participated in the university student election.",
+      "link": "",
+      "linkText": "",
+      "group": "University activities"
+    },
+    {
+      "type": "UNIVERSITY ACTIVITY",
+      "year": "",
+      "title": "Workshop Desain Grafis",
+      "image": "",
+      "description": "Participated in a digital graphic design workshop.",
+      "link": "",
+      "linkText": "",
+      "group": "University activities"
+    },
+    {
+      "type": "UNIVERSITY ACTIVITY",
+      "year": "",
+      "title": "Transformasi Digital di Kota Banjarmasin: Langkah Menuju Smart City",
+      "image": "",
+      "description": "Attended a session on digital transformation in Banjarmasin.",
+      "link": "",
+      "linkText": "",
+      "group": "University activities"
+    },
+    {
+      "type": "UNIVERSITY ACTIVITY",
+      "year": "",
+      "title": "VEND IT Chess Competition",
+      "image": "",
+      "description": "Second place.",
+      "link": "",
+      "linkText": "",
+      "group": "University activities"
+    },
+    {
+      "type": "UNIVERSITY ACTIVITY",
+      "year": "",
+      "title": "Workshop Desain Tata Letak Sirkuit Terpadu",
+      "image": "",
+      "description": "Participated in an integrated circuit layout workshop.",
+      "link": "",
+      "linkText": "",
+      "group": "University activities"
+    },
+    {
+      "type": "UNIVERSITY ACTIVITY",
+      "year": "",
+      "title": "Workshop keagamaan Tilawah",
+      "image": "",
+      "description": "Participated in a Tilawah workshop.",
+      "link": "",
+      "linkText": "",
+      "group": "University activities"
+    },
+    {
+      "type": "UNIVERSITY ACTIVITY",
+      "year": "",
+      "title": "Data science untuk keberlanjutan lingkungan",
+      "image": "",
+      "description": "Attended a lecture on data science for environmental sustainability.",
+      "link": "",
+      "linkText": "",
+      "group": "University activities"
+    },
+    {
+      "type": "UNIVERSITY ACTIVITY",
+      "year": "",
+      "title": "Pengenalan Kehidupan Kampus bagi Mahasiswa Baru (PKKMB)",
+      "image": "",
+      "description": "Participated in university orientation.",
+      "link": "",
+      "linkText": "",
+      "group": "University activities"
+    },
+    {
+      "type": "UNIVERSITY ACTIVITY",
+      "year": "",
+      "title": "Webinar Web Development",
+      "image": "",
+      "description": "Attended a web development webinar.",
+      "link": "",
+      "linkText": "",
+      "group": "University activities"
     }
   ],
   "skills": {
