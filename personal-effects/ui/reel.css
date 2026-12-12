@@ -1,0 +1,78 @@
+@import url("/ui/index.css");
+.experience{--paper:#f5ebd7;--ink:#38271e;--line:#ae9078;--accent:#7c3429;--gutter:clamp(1.25rem,5.25vw,5.25rem)}
+.skip-content{position:fixed;left:1rem;top:1rem;z-index:9;transform:translateY(-200%);background:var(--paper);padding:.75rem}
+.skip-content:focus{transform:none}
+.reel-header{position:absolute;inset:0 0 auto;z-index:4;display:flex;justify-content:space-between;gap:.4rem 1rem;flex-wrap:wrap;align-items:center;padding:.6rem var(--gutter);min-height:3.75rem;background:#f5ebd7;border-bottom:1px solid #bda78e}
+.reel-header nav{display:flex;gap:clamp(.7rem,2vw,1.6rem);align-items:center}
+.reel-header a,.reel-header summary{display:inline-flex;align-items:center;min-height:44px}
+#chapters{position:relative}
+summary{cursor:pointer}
+.chapter-list{position:absolute;z-index:5;top:100%;right:-1rem;background:#f5ebd7;border:1px solid #bda78e;min-width:13rem;padding:.3rem .8rem}
+.chapter-list a{display:flex;justify-content:space-between;gap:1rem;border-bottom:1px solid #bda78e;white-space:nowrap}
+.chapter-list a:last-child{border:0}
+.chapter-list small{color:#65564b}
+#journey{position:relative}
+#games{position:absolute;pointer-events:none;bottom:var(--stage-height,100svh)}
+#stage{position:relative;overflow-anchor:none;min-height:100svh;isolation:isolate;padding:8rem var(--gutter) 1rem;background:var(--paper)}
+[data-live] #stage{position:sticky;top:0}
+[data-live] .reel-header{position:fixed}
+.view{display:none}
+[data-live] .view{display:block;position:absolute;inset:0;z-index:-1;overflow:hidden}
+#world{display:block;width:100%;height:100%}
+.stage-copy{max-width:30rem}
+.stage-copy .kicker{color:#533827}
+.stage-copy h1{font-size:clamp(3.5rem,8vw,8.5rem);max-width:4.45em;margin:.55rem 0 .8rem}
+.stage-copy p:not(.kicker){max-width:34ch}
+[data-live] .stage-copy{position:absolute;left:var(--gutter);top:20%;width:32%}
+[data-live] .stage-copy h1{font-size:clamp(3rem,7.15vw,7.6rem)}
+[data-state="intro"] .stage-copy{opacity:var(--title,0);pointer-events:none}
+[data-state="intro"] .objects,[data-state="intro"] .stage-foot{visibility:hidden}
+.objects{display:flex;flex-wrap:wrap;gap:.6rem 1rem;margin:1.5rem 0}
+.work-link{display:flex;position:relative;flex-direction:column;justify-content:center;min-height:44px;padding:.37rem .65rem;line-height:1.05;background:#f7eedb;color:#33271e;text-align:left;white-space:nowrap;font-weight:650}
+.work-link small{font-size:.71rem;font-weight:500;letter-spacing:.06em;margin-top:.3rem;color:#63534a}
+[data-live] .objects{position:absolute;inset:0;margin:0;pointer-events:none}
+[data-live] .work-link{pointer-events:auto;position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,12px)}
+.stage-foot{display:flex;justify-content:space-between;align-items:center;gap:.5rem;border-top:1px solid var(--line);padding-top:.5rem}
+[data-live] .stage-foot{position:absolute;inset:auto var(--gutter) 1rem;color:#38271e;border-color:currentColor}
+.travel{display:flex;gap:1rem}
+.travel a,button,#games-index{display:inline-flex;min-height:44px;align-items:center}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:transparent;padding:.3rem .5rem;text-decoration:underline;text-underline-offset:.17em}
+.intro-controls{position:absolute;z-index:2;top:4.5rem;right:var(--gutter);display:flex;gap:.25rem;padding-inline:.3rem;background:#f5ebd7;color:#38271e;border:1px solid #bda78e}
+.clue{position:absolute;left:var(--cue-x);top:var(--cue-y);transform:translate(-34%,-45%) rotate(var(--cue-angle,0deg));font:400 clamp(2.5rem,8vw,8rem)/.88 var(--serif);pointer-events:none;color:#2a211c;white-space:nowrap}
+#development{position:absolute;left:var(--gutter);bottom:4.4rem;z-index:3;display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;background:#f5ebd7;color:#38271e;padding:.4rem .7rem;border:1px solid #ae9078}
+#clock{font-variant-numeric:tabular-nums;min-width:4em}
+[data-chapter="games"] .stage-copy{color:#f7ecff}
+[data-chapter="games"] .stage-copy .kicker{color:#a5eef1}
+[data-chapter="games"] .stage-copy a:hover,.stage-foot a:hover{color:inherit}
+[data-chapter="games"] .stage-copy :focus-visible,.stage-foot :focus-visible{outline-color:currentColor}
+#inspection{padding:0;border:1px solid #ae9078;background:#f5f0e6;color:#261f1a;width:min(47rem,calc(100% - 2rem));max-height:88dvh}
+#inspection::backdrop{background:#231b16b8}
+.dialog-tools{background:#f5f0e6;position:sticky;top:0;display:flex;justify-content:space-between;gap:.5rem;align-items:center;padding:.1rem 1rem;border-bottom:1px solid #baad9a;z-index:1}
+#inspection .detail{padding:clamp(1rem,4vw,2.5rem)}
+#inspection .detail h1{font-size:clamp(2.4rem,7vw,4.6rem)}
+#copy-status:not(:empty){padding:0 1rem 1rem}
+@media(max-width:740px),(max-height:520px){
+ .experience{--gutter:1rem}
+ .reel-header{padding:.2rem var(--gutter);font-size:.9rem}
+ .reel-header nav{gap:.85rem}
+ .chapter-list{right:auto;left:0}
+ [data-live] #stage{min-height:max(100svh,42rem);padding:0 0 1rem;display:flex;flex-direction:column}
+ [data-live] .view{position:relative;inset:auto;height:53svh;min-height:13rem;order:0}
+
+ [data-live] .stage-copy{position:relative;top:auto;left:auto;margin:.85rem var(--gutter) .4rem;width:auto;order:1}
+ [data-live] .stage-copy h1{font-size:clamp(2.5rem,7vw,4rem);max-width:none;margin:.2rem 0 .35rem}
+ .stage-copy p:not(.kicker){max-width:none}
+ [data-live] .objects{position:relative;display:grid;gap:0;inset:auto;margin:0 var(--gutter);order:2}
+ [data-live] .work-link{position:relative;transform:none;left:auto;top:auto;flex-direction:row;align-items:center;justify-content:space-between;border-top:1px solid #baad9a;padding-inline:0;background:transparent;white-space:normal}
+ [data-live] .stage-foot{position:relative;inset:auto;margin:auto var(--gutter) 0;color:inherit;order:3}
+ [data-live] #stage[data-chapter="games"]{background:#2c2037;color:#f7ecff}
+ [data-chapter="games"] .work-link,[data-chapter="games"] .work-link small{color:#f7ecff}
+ .intro-controls{top:6rem}
+ .clue{font-size:clamp(2rem,9vw,4rem)}
+ #development{top:9.4rem;bottom:auto}
+}
+@media(max-width:360px){.chapter-list{left:-1rem}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+
+html{scrollbar-gutter:stable}.inspecting{overflow:hidden}
+[data-live] #stage[data-chapter="games"] .stage-foot{color:#f7ecff}

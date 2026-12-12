@@ -1,0 +1,51 @@
+<body class="experience">
+<a class="skip-content" href="#explore">Skip to work</a>
+<header class="reel-header">
+  <a class="wordmark" href="#archive">Sebastian Abe Santoso</a>
+  <nav aria-label="Main">
+    <details id="chapters"><summary>Chapters</summary><div class="chapter-list">
+      <a href="#archive">Personal Archive</a><a id="games-chapter" href="/index/#games">Games</a>
+      <a href="/index/#ai">AI &amp; research <small>View list</small></a>
+      <a href="/index/#software">Software <small>View list</small></a>
+      <a href="/index/#art">Art &amp; design <small>View list</small></a>
+      <a href="/index/#records">Records <small>View list</small></a>
+      <a href="/index/#personal">Just Abe <small>View list</small></a>
+    </div></details>
+    <a id="index-link" href="/index/">Index</a><a href="/index/#contact">Contact</a>
+  </nav>
+</header>
+<main id="archive">
+  <div id="journey">
+    <section id="stage" aria-labelledby="explore" data-state="static" data-chapter="archive">
+      <div class="view" id="view" aria-hidden="true">
+        <canvas id="world"></canvas>
+        <div class="clue" id="clue"></div>
+      </div>
+      <div class="intro-controls" hidden><button id="pause" type="button">Pause</button><button id="skip" type="button">Skip intro</button></div>
+      <div class="stage-copy">
+        <p class="kicker" id="chapter-label">Personal Archive</p>
+        <h1 tabindex="-1" id="explore">Personal Effects</h1>
+        <p id="stage-description">I’m Abe. I make games, software and art in Banjarmasin.</p>
+        <a id="games-index" href="/index/#games" hidden>View all games</a>
+      </div>
+      <div class="objects" id="objects" aria-label="Featured work">
+        <a class="work-link" data-work="0" href="/projects/r-bert/"><span>R*BERT</span><small>Game</small></a>
+        <a class="work-link" data-work="1" href="/projects/nyatet/"><span>Nyatet</span><small>Applied NLP</small></a>
+        <a class="work-link" data-work="2" href="/gallery/lavender-portrait/"><span>Lavender Portrait</span><small>Pixel art</small></a>
+      </div>
+      <div class="stage-foot">
+        <div class="travel"><a href="#archive" id="previous" hidden>↑ Archive</a><a href="/index/#games" id="next">↓ Games</a></div>
+        <button id="replay" type="button" hidden>Replay intro</button>
+      </div>
+      <div id="development" hidden><label for="scrubber">Opening time</label>
+        <input id="scrubber" type="range" min="0" max="7600" step="1" value="0"><output id="clock" for="scrubber"></output>
+      </div>
+    </section>
+    <span id="games" aria-hidden="true"></span>
+  </div>
+</main>
+<dialog id="inspection" aria-labelledby="detail-title"><div class="dialog-tools">
+  <button type="button" id="close-inspection">Close</button>
+  <button type="button" id="copy-link">Copy link</button><a id="standalone" href="/index/">Open page</a>
+</div><div id="inspection-body"></div><p id="copy-status" role="status"></p></dialog>
+</body>

@@ -1,0 +1,30 @@
+id,phase,area,action,expected,device or browser,status,evidence or issue
+Q01,P1,content,Compare build to current JSON,14 project and 4 gallery details plus 51 records,Python and Chrome,passed,check_pack.py and verify.py match the source counts and checked-in IDs.
+Q02,P1,routing,Refresh every detail with JS off,Content and Index link on every route,Chrome desktop,passed,All 18 detail GETs returned HTML and an Index link.
+Q03,P1,index,Load with JS off and on,No Three.js requests,Chrome desktop,passed,index-no-js.png and a JS-on request trace.
+Q04,P1,index,Print with AI filter active,All rows and readable link destinations,Chrome print media emulation,passed,Games becomes visible again and the print pseudo-element prints the route.
+Q05,P1,index,Open Nyatet and inspect Repository,Two activations without WebGL,Chrome with JS off,passed,The first featured link opens Nyatet and its Repository action points to SebastianAbeSantoso/Nyatet.
+Q06,P1,privacy,Scan generated HTML and copied files,Student ID and private access strings excluded,Python and curated source fields,passed,Only public allowlisted profile fields are used. The specified student ID and password text were checked in emitted pages.
+Q07,P1,motion,Sample all six shots,Five clues followed by wide release,Chrome desktop and portrait,passed,Desktop and portrait contact sheets with labeled sample times.
+Q08,P1,motion,"Compare 5100, 5250 and 5400 ms",Camera holds for 300 ms,Chrome desktop,passed,Identical position target and field of view in all three samples.
+Q09,P1,motion,Compare time 7600 with scroll start,R*BERT drifts no more than 2 CSS px,Chrome desktop,passed,Identical pose and camera projection at the seam.
+Q10,P1,motion,Skip within each shot,Focus moves to Explore,Chrome desktop,passed,Keyboard focus and explore state verified for six interruptions.
+Q11,P1,motion,Scroll and navigate during the intro,Honor input promptly,Chrome desktop,passed,"Native nine-pixel wheel interrupts the clock, and Index navigation works during playback."
+Q12,P1,motion,Revisit and replay with reduced-motion fallback,Autoplay once and static reduced-motion path,Chrome desktop and portrait,passed,"Full natural playback, once-per-session return, explicit Replay, and reduced-motion fallback passed."
+Q13,P1,depth,Compare near and far transforms,Genuine differential perspective displacement,Chrome desktop,passed,The near guide moves farther than the distant plane for the same lateral camera translation.
+Q14,P1,travel,"Revisit 0, .25, .5, .75 and 1 in reverse",Same R*BERT center within 2 CSS px,Chrome desktop,passed,Matched forward and reverse anchor samples and stills.
+Q15,P1,inspect,Open each featured work and shared Arcade object,Correct standalone route and content,Chrome desktop and portrait,passed,R*BERT uses the same route from both chapters.
+Q16,P1,history,"Open, Back, Forward, close and refresh",Restore focus and scroll; refresh stands alone,Chrome desktop,passed,Back and Forward preserve scroll and focus even from a non-endpoint on a Games fragment. Canonical refresh presents the static detail.
+Q17,P1,keyboard,Tab and Enter then Escape,Focus is trapped and returns to the same work,Chrome desktop,passed,Native modal keyboard behavior and focus return checked for all three entries.
+Q18,P1,touch,Tap at 390×844 and 320×700,No hover gate and at least 44 CSS px targets,Desktop Chrome with touch emulation,passed,First tap opens Nyatet and every portrait target meets size and width.
+Q19,P1,layout,Review both formats and a narrow layout and rotation,No overflow or overlapping controls,Chrome desktop and emulated portrait,partial,"Desktop, two portrait widths, simulated rotation, and the 720px Index reflow equivalent passed. Real browser zoom and physical rotation remain untested."
+Q20,P1,fallback,"Block Three.js and an image, lose context",Readable links remain,Chrome desktop,passed,Blocked library and image preserve readable links. WEBGL_lose_context fired an actual context loss and static links remained.
+Q21,P1,fallback,"Arrive at /#games, /#ai, and /index/#art",Working destination without intro,Chrome desktop,passed,Arcade direct load is settled and unavailable chapters land in the static Index.
+Q22,P1,cost,Measure cold payload budgets,Index under 200 KB gzip and opening under 2 MB,Local files and Chrome load,passed,Index HTML CSS JS about 5.8 KB gzip. Opening scripts CSS HTML and font about 0.78 MB raw.
+Q23,P1,cost,Profile playback and idle,One clock that stops while idle or hidden,Chrome desktop,partial,The settled renderer did no work. A scripted visibility test confirmed the clock freezes and resumes without jumping. Real browser tab switching remains untested.
+Q24,P1,cost,Measure travel on available devices,60 fps desktop and 30 fps phone,Chrome and AMD RX 6650 XT,partial,Desktop sample varied under concurrent load. Portrait is emulation on the desktop GPU. See the build report for measured rates.
+Q25,P1,assets,Review sources and packages,Rehearsal only uses technical guides,Source review,passed,Licenses retained. No imported trailer media or new art in the scene.
+Q26,P1,review,Compare desktop portrait and reverse muted,Identify and fix a staging issue,Visual inspection,passed,Corrected the Arcade portrait contrast and raised Archive copy above its shelf line.
+Q27,later,later,Play full route with authored hand,Check contact and occlusion,,deferred,No hand asset or later environments in first preview.
+Q28,later,later,Time an independent visitor locating Nyatet,Goal of 15 seconds,,deferred,Independent visitor test after the creative review.
+Q29,later,later,Review outgoing links credits and media permissions,Clear release blockers,,deferred,Preview remains local pending approval.
