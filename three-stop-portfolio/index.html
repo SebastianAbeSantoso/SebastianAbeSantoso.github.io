@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f1e9">
+  <title>Portfolio · Three.js prototype</title>
+  <link rel="stylesheet" href="studio.css?v=11">
+</head>
+<body>
+    <figure class="stage" id="stage">
+      <canvas id="world" aria-hidden="true"></canvas>
+      <figcaption id="view-label">Orbital study</figcaption>
+    </figure>
+  <div class="transition-layers" aria-hidden="true" hidden>
+    <div class="transition-wash"></div>
+    <div class="transition-paper"></div>
+  </div>
+  <header class="site-header">
+    <a class="wordmark" href="#dashboard" aria-label="Portfolio home">Portfolio<span>.</span></a>
+    <nav aria-label="Portfolio screens">
+      <a href="#dashboard" aria-current="page">Dashboard</a>
+      <a href="#work">Projects &amp; Certs</a>
+      <a href="#hobbies">Hobbies</a>
+    </nav>
+  </header>
+  <main class="split" id="portfolio" data-page="0">
+    <section class="stop" id="dashboard" aria-labelledby="dashboard-title">
+      <div class="screen">
+        <div class="content">
+          <h1 id="dashboard-title" tabindex="-1">Your name<span>.</span></h1>
+          <p class="intro">A short introduction to who you are, what you make, and what you’re curious about.</p>
+          <div class="jump-list">
+            <a href="#work">Projects &amp; Certs <span aria-hidden="true">↗</span></a>
+            <a href="#hobbies">Hobbies <span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="stop" id="work" aria-labelledby="work-title">
+      <div class="screen">
+        <div class="content">
+          <h2 id="work-title" tabindex="-1">Projects <i>&amp; Certs</i></h2>
+          <div class="item-list" role="group" aria-label="Choose an item to preview">
+            <button data-item="0" aria-pressed="true"><span>Prototype A</span><small>Project</small></button>
+            <button data-item="1" aria-pressed="false"><span>Prototype B</span><small>Project</small></button>
+            <button data-item="2" aria-pressed="false"><span>Certificate A</span><small>Credential</small></button>
+          </div>
+          <p class="description" id="work-detail" aria-live="polite">A place for a project summary, your role, and a link to the work.</p>
+        </div>
+      </div>
+    </section>
+    <section class="stop" id="hobbies" aria-labelledby="hobbies-title">
+      <div class="screen">
+        <div class="content">
+          <h2 id="hobbies-title" tabindex="-1">Hobbies<span>.</span></h2>
+          <div class="item-list" role="group" aria-label="Choose a hobby to preview">
+            <button data-item="0" aria-pressed="true"><span>Taking pictures</span></button>
+            <button data-item="1" aria-pressed="false"><span>Listening to music</span></button>
+            <button data-item="2" aria-pressed="false"><span>Keeping notes</span></button>
+          </div>
+          <p class="description" id="hobby-detail" aria-live="polite">A place for a few favorite photos and the stories behind them.</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+  <footer class="site-footer">
+    <p id="instruction">Scroll to explore</p>
+    <div class="progress">
+      <output id="page-count" aria-label="Active screen">01 / 03</output>
+      <div class="track" id="progress" role="progressbar" aria-label="Portfolio scroll progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div>
+    </div>
+    <div class="pager">
+      <button id="prev" aria-label="Previous screen" disabled>↑</button>
+      <button id="next" aria-label="Next screen">↓</button>
+    </div>
+  </footer>
+  <script src="assets/three.min.js"></script>
+  <script src="world.js?v=14"></script>
+  <script src="portfolio.js?v=16"></script>
+</body>
+</html>
