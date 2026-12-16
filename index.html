@@ -3,556 +3,391 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sebastian Abe Santoso — Portfolio & Resume Dossier</title>
-  
-  <!-- Typography -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500;1,600&family=IBM+Plex+Mono:wght@300;400;500;600&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  
-  <link rel="stylesheet" href="styles.css?v=2.4" />
+  <title>Sebastian Abe Santoso — Drifting Archive · 3D Portfolio</title>
+  <meta name="description" content="Interactive 3D portfolio of Sebastian Abe Santoso — IT Student, Game Developer & AI/ML Enthusiast from Banjarmasin, Indonesia." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23101822'/%3E%3Cpath d='M16 4l2.8 8.6L27 16l-8.2 3.4L16 28l-2.8-8.6L5 16l8.2-3.4z' fill='%23d5ab54'/%3E%3C/svg%3E" />
+
+  <!-- Preserved Editorial Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
 
-  <!-- Background SVG Filters & Noise -->
-  <svg width="0" height="0" style="position: absolute; pointer-events: none;">
-    <filter id="noiseFilter">
-      <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="3" stitchTiles="stitch" />
-      <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 0.05 0" />
-    </filter>
-  </svg>
+  <!-- Fixed Full-Viewport WebGL2 3D Canvas -->
+  <div id="viewport" aria-label="Interactive 3D lake scene featuring a wooden boat, a miniature chibi cat, and inspectable portfolio artifacts"></div>
 
-  <!-- Editorial Top Navigation -->
-  <header class="top-nav">
-    <a href="#dossier" class="brand-tag">
-      <span class="brand-icon">✦</span>
+  <!-- 2.6s Skippable Archival Ink-Sketch-to-Lake Arrival Overlay -->
+  <div id="ink-arrival" class="ink-arrival" aria-hidden="true">
+    <canvas id="ink-arrival-canvas"></canvas>
+    <div class="ink-arrival-pill">
+      <span class="ink-dot"></span>
+      <span>DRIFTING ARCHIVE · BANJARMASIN</span>
+      <button type="button" id="btn-skip-intro" class="ink-skip-btn">Skip</button>
+    </div>
+  </div>
+
+  <!-- Top Segmented Editorial Navigation Dock -->
+  <header class="top-dock" role="banner">
+    <a href="#ch-hero" class="brand-lockup dock-link" data-chapter="0">
+      <span class="brand-star" aria-hidden="true">✦</span>
       <span class="brand-name">Sebastian Abe</span>
-      <span class="brand-sub">/ Portfolio</span>
+      <span class="brand-sep">/</span>
+      <span class="brand-sub">Drifting Archive</span>
     </a>
 
-    <nav class="nav-links" aria-label="Main Navigation">
-      <a href="#dossier" class="nav-link">
-        <span class="nav-title">Dossier</span>
-        <span class="nav-code">01</span>
+    <nav class="segmented-nav" aria-label="Portfolio Chapters">
+      <a href="#ch-hero" class="dock-link active" data-chapter="0" aria-current="location">
+        <span class="dock-num">01</span><span>Drift</span>
       </a>
-      <a href="#records" class="nav-link">
-        <span class="nav-title">Projects</span>
-        <span class="nav-code">02</span>
+      <a href="#ch-dossier" class="dock-link" data-chapter="1">
+        <span class="dock-num">02</span><span>Dossier</span>
       </a>
-      <a href="#credentials" class="nav-link">
-        <span class="nav-title">Credentials</span>
-        <span class="nav-code">03</span>
+      <a href="#ch-projects" class="dock-link" data-chapter="2">
+        <span class="dock-num">03</span><span>Vault</span>
       </a>
-      <a href="#gallery" class="nav-link">
-        <span class="nav-title">Exhibition</span>
-        <span class="nav-code">04</span>
+      <a href="#ch-credentials" class="dock-link" data-chapter="3">
+        <span class="dock-num">04</span><span>Ledger</span>
       </a>
-      <a href="#contact" class="nav-link">
-        <span class="nav-title">Connect</span>
-        <span class="nav-code">05</span>
+      <a href="#ch-exhibition" class="dock-link" data-chapter="4">
+        <span class="dock-num">05</span><span>Exhibit</span>
+      </a>
+      <a href="#ch-connect" class="dock-link" data-chapter="5">
+        <span class="dock-num">06</span><span>Connect</span>
       </a>
     </nav>
 
-    <div class="nav-actions">
-      <a href="mailto:sebastian.abe.santoso@gmail.com" class="contact-pill">
-        <span class="pulse-dot"></span> Get In Touch &rarr;
-      </a>
+    <div class="dock-utilities">
+      <span class="live-timecode" id="live-timecode">REC • 00:00:00:00</span>
+      <button type="button" id="btn-orbit" class="util-btn" aria-pressed="false" title="Toggle Free Orbit (O)">Free Orbit</button>
+      <button type="button" id="btn-reader" class="util-btn accent" title="Open Classic Flat Dossier Reader">Reader</button>
+      <button type="button" id="btn-audio" class="util-btn" aria-pressed="false" title="Toggle Ambient Lake Sound">Sound</button>
+      <button type="button" id="btn-retina" class="util-btn" aria-pressed="false" title="Toggle Fixed 200% Retina Resolution">200%</button>
     </div>
   </header>
 
-  <!-- MAIN WRAPPER: THE LIGHT TABLE ARCHIVES -->
-  <main class="archives-light-table" id="dossier">
-    
-    <!-- Light Table Blueprint & Camera Telemetry Overlay -->
-    <div class="lt-bracket-tr"></div>
-    <div class="lt-bracket-bl"></div>
-    <div class="lt-compass"></div>
-    <div class="lt-watermark">Archives</div>
-    <div class="lt-crosshair crosshair-1"></div>
-    <div class="lt-crosshair crosshair-2"></div>
-    <div class="lt-crosshair crosshair-3"></div>
-    <div class="lt-barcode"></div>
-    
-    <div class="lt-timecode" id="live-timecode">REC • 02:14:32:05</div>
-    
-    <div class="lt-decor-text">
-      PROJECT.ARCHIVES<br/>
-      STATUS: OPERATIONAL
+  <!-- Right-Side Vertical Chapter Rail -->
+  <nav id="sw-rail" aria-label="Chapter Jump Rail">
+    <button type="button" class="rail-dot active" data-label="01 · Opening Drift" aria-label="Jump to Opening Drift" aria-current="location"></button>
+    <button type="button" class="rail-dot" data-label="02 · Dossier & Craft" aria-label="Jump to Dossier and Craft"></button>
+    <button type="button" class="rail-dot" data-label="03 · Project Vault" aria-label="Jump to Project Vault"></button>
+    <button type="button" class="rail-dot" data-label="04 · Credentials Ledger" aria-label="Jump to Credentials Ledger"></button>
+    <button type="button" class="rail-dot" data-label="05 · Grand Exhibition" aria-label="Jump to Grand Exhibition"></button>
+    <button type="button" class="rail-dot" data-label="06 · Lantern Harbor" aria-label="Jump to Lantern Harbor"></button>
+  </nav>
+
+  <!-- Bottom-Left Time-of-Day Atmosphere Dock -->
+  <div class="mood-dock" role="group" aria-label="Time of Day Atmosphere">
+    <span class="mood-kicker" id="hud-mood-label">MORNING MIST</span>
+    <div class="mood-pills">
+      <button type="button" class="mood-btn active" data-mood="auto" aria-pressed="true">Auto</button>
+      <button type="button" class="mood-btn" data-mood="morning" aria-pressed="false">Mist</button>
+      <button type="button" class="mood-btn" data-mood="noon" aria-pressed="false">Noon</button>
+      <button type="button" class="mood-btn" data-mood="golden" aria-pressed="false">Golden</button>
+      <button type="button" class="mood-btn" data-mood="twilight" aria-pressed="false">Drizzle</button>
+      <button type="button" class="mood-btn" data-mood="night" aria-pressed="false">Night</button>
     </div>
+    <button type="button" id="btn-clean" class="mood-clean-btn" title="Hide / Show HUD (H)">H</button>
+  </div>
 
-    <div class="lovable-edge-text">OPERATOR . SEBASTIAN.ABE</div>
+  <!-- 6 Full-Viewport Scroll Tour Chapters Over Fixed 3D Scene -->
+  <main id="scroll-world">
 
-    <!-- Main Content Inner Container -->
-    <div class="content-container">
-      
-      <!-- ==================== DOSSIER / HERO SECTION ==================== -->
-      <section class="dossier-hero">
-        <div class="dossier-grid">
-          
-          <!-- Profile Avatar Column -->
-          <div class="dossier-avatar-col">
-            <div class="avatar-lens-frame">
-              <img 
-                src="assets/images/pasfoto.png" 
-                alt="Sebastian Abe Santoso Pasfoto" 
-                class="avatar-img"
-                id="dossier-avatar"
-              />
-              <div class="lens-ring"></div>
-              <div class="lens-cross"></div>
-            </div>
-            <div class="avatar-badge">
-              <span class="status-indicator"></span>
-              <span class="status-text" id="dossier-status-text">AVAILABLE FOR ROLES</span>
-            </div>
+    <!-- ==================== CHAPTER 01 · OPENING DRIFT (HERO) ==================== -->
+    <section class="sw-chapter sw-hero" id="ch-hero" data-chapter="0">
+      <div class="hero-stage">
+        <div class="sw-card hero-card">
+          <div class="card-kicker">
+            <span class="status-dot"></span>
+            <span id="hero-status">AVAILABLE FOR ROLES</span>
+            <span class="kicker-sep">·</span>
+            <span>EXHIBIT 01 · LAKEFRONT SKIFF</span>
           </div>
 
-          <!-- Profile Info Column -->
-          <div class="dossier-info-col">
-            <div class="system-tag">
-              <span class="tag-symbol">◆</span>
-              <span class="tag-text">EXHIBIT 01 · CHARACTER DOSSIER</span>
-              <span class="tag-line"></span>
-            </div>
+          <h1 class="hero-title" id="hero-name">
+            Sebastian <span class="serif-italic">Abe</span> Santoso
+          </h1>
 
-            <h1 class="hero-name" id="dossier-name">
-              Sebastian <span class="serif-italic">Abe</span> Santoso
-            </h1>
+          <p class="hero-role" id="hero-role">
+            Student of Information Technology · Aspiring Game Developer · AI/ML Enthusiast
+          </p>
 
-            <p class="hero-role-lead" id="dossier-role-lead">
-              Student of Information Technology &middot; Aspiring Game Developer &middot; AI/ML Enthusiast
-            </p>
+          <blockquote class="hero-quote" id="hero-quote">
+            "Weaving technical code, game engine architecture, and creative visual spaces into immersive interactive realms."
+          </blockquote>
 
-            <blockquote class="hero-quote" id="dossier-quote">
-              "Weaving technical code, game engine architecture, and creative visual spaces into immersive interactive realms."
-            </blockquote>
-
-            <!-- Telemetry Stats Table -->
-            <div class="stats-dossier">
-              <div class="stat-cell">
-                <span class="stat-label">ID / NIM</span>
-                <span class="stat-value" id="stat-nim">2410817210002</span>
-              </div>
-              <div class="stat-cell">
-                <span class="stat-label">DISCIPLINE</span>
-                <span class="stat-value" id="stat-discipline">Teknologi Informasi</span>
-              </div>
-              <div class="stat-cell">
-                <span class="stat-label">LOCATION</span>
-                <span class="stat-value" id="stat-location">Banjarmasin, ID</span>
-              </div>
-              <div class="stat-cell">
-                <span class="stat-label">CLASS</span>
-                <span class="stat-value serif-italic" id="stat-class">Learner</span>
-              </div>
-            </div>
-
+          <div class="hero-actions">
+            <button type="button" id="btn-explore" class="moss-btn primary">
+              <span>Explore Journey</span>
+              <span class="btn-well" aria-hidden="true">↓</span>
+            </button>
+            <button type="button" id="btn-orbit-hero" class="moss-btn">
+              <span>Free Orbit</span>
+            </button>
+            <button type="button" id="btn-pet-cat" class="moss-btn subtle">
+              <span>Pet First Mate</span>
+            </button>
+            <button type="button" id="btn-reader-hero" class="moss-btn subtle">
+              <span>Classic Dossier</span>
+            </button>
           </div>
 
-        </div>
-      </section>
-
-      <!-- ==================== THE VAULT / RECORDS SECTION ==================== -->
-      <section class="records-section" id="records">
-        
-        <!-- Section Header -->
-        <header class="section-top-bar">
-          <div class="bar-left">
-            <span class="vault-tag">#02 . THE VAULT</span>
-            <h2 class="section-title">PROJECT <span class="serif-italic">RECORDS</span></h2>
-          </div>
-          
-          <div class="bar-right">
-            <!-- Filter Controls -->
-            <div class="filter-group" role="tablist" aria-label="Project Categories">
-              <button class="filter-btn active" data-filter="all" role="tab" aria-selected="true">
-                ALL <span class="count-badge" id="count-all">03</span>
-              </button>
-              <button class="filter-btn" data-filter="technical" role="tab" aria-selected="false">
-                TECHNICAL <span class="count-badge" id="count-technical">00</span>
-              </button>
-              <button class="filter-btn" data-filter="creative" role="tab" aria-selected="false">
-                CREATIVE <span class="count-badge" id="count-creative">03</span>
-              </button>
-            </div>
-          </div>
-        </header>
-
-        <!-- Two Column Content Grid -->
-        <div class="records-layout">
-          
-          <!-- LEFT COLUMN: PROJECTS SHOWCASE -->
-          <div class="projects-column">
-            <div class="column-subtitle">// CURATED PROJECTS</div>
-
-            <div class="project-cards-stack" id="projects-stack">
-              
-              <!-- Project 1: A Match Made in Dungeon -->
-              <article class="project-entry-card" data-category="creative">
-                <div class="card-image-wrap">
-                  <img 
-                    src="assets/images/AMMID.png" 
-                    alt="A Match Made in Dungeon Game Screenshot" 
-                    class="card-img"
-                    loading="lazy"
-                    draggable="false"
-                  />
-                  <div class="card-category-stamp">GAME JAM</div>
-                </div>
-
-                <div class="card-detail-wrap">
-                  <div class="card-meta-line">
-                    <span class="entry-index">01</span>
-                    <span class="entry-year">2025</span>
-                    <span class="entry-type-pill">GODOT ENGINE · ROLE: ARTIST</span>
-                  </div>
-
-                  <h3 class="entry-title">A MATCH MADE IN DUNGEON</h3>
-
-                  <p class="entry-desc">
-                    A cozy dungeon-crawler where matchmaking is the core mechanic. Served as lead artist, creating all pixel art assets, character animations, UI designs, and dungeon environments.
-                  </p>
-
-                  <div class="entry-tags-row">
-                    <span class="tech-pill award-pill">TOP 40</span>
-                    <span class="tech-pill">GODOT</span>
-                    <span class="tech-pill">PIXEL ART</span>
-                  </div>
-
-                  <div class="entry-action-row">
-                    <a 
-                      href="https://wasakagames.itch.io/a-match-made-in-dungeon" 
-                      target="_blank" 
-                      rel="noopener noreferrer" 
-                      class="project-direct-btn"
-                      aria-label="Lihat Project A Match Made in Dungeon di Itch.io"
-                    >
-                      <span>Lihat Project</span>
-                      <span class="btn-arrow">&rarr;</span>
-                    </a>
-                    <span class="external-domain">wasakagames.itch.io</span>
-                  </div>
-                </div>
-              </article>
-
-              <!-- Project 2: R*bert -->
-              <article class="project-entry-card" data-category="creative">
-                <div class="card-image-wrap">
-                  <img 
-                    src="assets/images/Rbert.png" 
-                    alt="R*bert Narrative Rhythm Game Screenshot" 
-                    class="card-img"
-                    loading="lazy"
-                    draggable="false"
-                  />
-                  <div class="card-category-stamp">GAME JAM</div>
-                </div>
-
-                <div class="card-detail-wrap">
-                  <div class="card-meta-line">
-                    <span class="entry-index">02</span>
-                    <span class="entry-year">2025</span>
-                    <span class="entry-type-pill">GODOT ENGINE</span>
-                  </div>
-
-                  <h3 class="entry-title">R*BERT</h3>
-
-                  <p class="entry-desc">
-                    An experimental rhythm-infused narrative sketch exploring dynamic dialogue branches and music sync. Built with custom state controllers and reactive event triggers. Do not trust R*bert.
-                  </p>
-
-                  <div class="entry-tags-row">
-                    <span class="tech-pill award-pill">TOP 10</span>
-                    <span class="tech-pill">GODOT</span>
-                    <span class="tech-pill">MUSIC</span>
-                    <span class="tech-pill">RHYTHM LOGIC</span>
-                  </div>
-
-                  <div class="entry-action-row">
-                    <a 
-                      href="https://wasakagames.itch.io/rhythm-qubert" 
-                      target="_blank" 
-                      rel="noopener noreferrer" 
-                      class="project-direct-btn"
-                      aria-label="Lihat Project R*bert di Itch.io"
-                    >
-                      <span>Lihat Project</span>
-                      <span class="btn-arrow">&rarr;</span>
-                    </a>
-                    <span class="external-domain">wasakagames.itch.io</span>
-                  </div>
-                </div>
-              </article>
-
-              <!-- Project 3: Personal Space -->
-              <article class="project-entry-card" data-category="creative">
-                <div class="card-image-wrap">
-                  <img 
-                    src="assets/images/personal-space.png" 
-                    alt="Personal Space 3D Isometric Room Study" 
-                    class="card-img"
-                    loading="lazy"
-                    draggable="false"
-                  />
-                  <div class="card-category-stamp">GAME JAM</div>
-                </div>
-
-                <div class="card-detail-wrap">
-                  <div class="card-meta-line">
-                    <span class="entry-index">03</span>
-                    <span class="entry-year">2024</span>
-                    <span class="entry-type-pill">GODOT ENGINE</span>
-                  </div>
-
-                  <h3 class="entry-title">PERSONAL SPACE</h3>
-
-                  <p class="entry-desc">
-                    A quiet isometric interactive room crafted for GimJam 2026. Centered on interior spatial composition, vector aesthetics, moody lighting, and contemplative ambience.
-                  </p>
-
-                  <div class="entry-tags-row">
-                    <span class="tech-pill">GODOT</span>
-                    <span class="tech-pill">VECTOR</span>
-                    <span class="tech-pill">ISOMETRIC</span>
-                  </div>
-
-                  <div class="entry-action-row">
-                    <a 
-                      href="https://itch.io/jam/gimjam-2026/rate/4238982" 
-                      target="_blank" 
-                      rel="noopener noreferrer" 
-                      class="project-direct-btn"
-                      aria-label="Lihat Project Personal Space di Itch.io"
-                    >
-                      <span>Lihat Project</span>
-                      <span class="btn-arrow">&rarr;</span>
-                    </a>
-                    <span class="external-domain">itch.io/jam/gimjam</span>
-                  </div>
-                </div>
-            </div>
-
-            <!-- Load More Controls -->
-            <div class="load-more-container" id="load-more-container">
-              <div class="load-more-line"></div>
-              <button class="load-more-btn" id="load-more-btn" type="button" aria-label="Load more project records">
-                <span class="load-more-icon">↓</span>
-                <span class="load-more-text">LOAD MORE RECORDS (+5)</span>
-                <span class="load-more-count" id="load-more-count">(3 of 14)</span>
-              </button>
-              <div class="load-more-line"></div>
-            </div>
-          </div>
-
-          <!-- RIGHT COLUMN: CREDENTIALS, SKILLS & OFF-MENU -->
-          <aside class="sidebar-column">
-            
-            <!-- Credentials Card -->
-            <div class="sidebar-block" id="credentials">
-              <div class="column-subtitle">// CREDENTIALS & CERTIFICATIONS</div>
-              <div id="credentials-container">
-                <div class="credential-card">
-                  <div class="cred-banner">
-                    <img 
-                      src="assets/images/ai-engineer.png" 
-                      alt="AI Engineer Credential Badge" 
-                      class="cred-badge-img"
-                      draggable="false"
-                    />
-                    <div class="cred-header-meta">
-                      <span class="cred-type">MICROSOFT CERTIFICATION</span>
-                      <span class="cred-year">July 5, 2025 - July 6, 2027</span>
-                    </div>
-                  </div>
-
-                  <h3 class="cred-title">AI ENGINEER</h3>
-                  <p class="cred-desc">
-                    Validated expertise in core artificial intelligence principles, cognitive services, model deployment, and intelligent system workflows.
-                  </p>
-
-                  <a 
-                    href="https://learn.microsoft.com/api/credentials/share/en-us/SebastianAbe-4918/D030BFC60DF7D9AA?sharingId=2B964C5478947C59" 
-                    target="_blank" 
-                    rel="noopener noreferrer" 
-                    class="cred-verify-link"
-                  >
-                    <span>Lihat & Verifikasi Kredensial</span>
-                    <span class="btn-arrow">&rarr;</span>
-                  </a>
-                </div>
-              </div>
-            </div>
-
-            <!-- Skills Matrix -->
-            <div class="sidebar-block">
-              <div class="column-subtitle">// CAPABILITIES & CRAFT</div>
-              
-              <div class="skills-matrix">
-                <!-- Technical Stack -->
-                <div class="skill-category">
-                  <span class="skill-cat-label">TECHNICAL</span>
-                  <div class="skill-tags" id="skills-technical">
-                    <span class="matrix-pill">Kotlin</span>
-                    <span class="matrix-pill">GDScript</span>
-                    <span class="matrix-pill">Godot Engine</span>
-                    <span class="matrix-pill">PHP</span>
-                    <span class="matrix-pill">Git / GitHub</span>
-                    <span class="matrix-pill">Python</span>
-                  </div>
-                </div>
-
-                <!-- Creative & Design -->
-                <div class="skill-category">
-                  <span class="skill-cat-label">CREATIVE</span>
-                  <div class="skill-tags" id="skills-creative">
-                    <span class="matrix-pill">Blender 3D</span>
-                    <span class="matrix-pill">Pixel Art</span>
-                    <span class="matrix-pill">2D Illustration</span>
-                    <span class="matrix-pill">Level Design</span>
-                  </div>
-                </div>
-
-                <!-- Persona / Hobbies -->
-                <div class="skill-category">
-                  <span class="skill-cat-label">OFF-MENU & PURSUITS</span>
-                  <div class="skill-tags" id="skills-offmenu">
-                    <span class="matrix-pill highlight">Hackathons</span>
-                    <span class="matrix-pill highlight">Game Jams</span>
-                    <span class="matrix-pill highlight">Baking Tiramisu</span>
-                    <span class="matrix-pill highlight">Reading Comics</span>
-                    <span class="matrix-pill highlight">Continuous Learning</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <!-- Quick Telemetry Card -->
-            <div class="sidebar-block">
-              <div class="column-subtitle">// TERMINAL NOTE</div>
-              <div class="telemetry-quote-card" id="terminal-note-card">
-                <div class="terminal-header">
-                  <span class="terminal-dot"></span>
-                  <span class="terminal-id" id="terminal-note-id">LOG_NOTE #847</span>
-                </div>
-                <p class="terminal-text" id="terminal-note-text">
-                  "Ready to collaborate on innovative game projects, software engineering challenges, and interactive digital experiences."
-                </p>
-                <div class="terminal-footer">
-                  <span id="terminal-note-location">BANJARMASIN, ID</span>
-                  <span id="terminal-note-tz">UTC+8</span>
-                </div>
-              </div>
-            </div>
-
-          </aside>
-
-        </div>
-      </section>
-
-    </div>
-  </main>
-
-  <!-- ==================== PAGE 4: THE GRAND EXHIBITION (GALLERY) ==================== -->
-  <section class="gallery-page" id="gallery">
-    
-    <!-- Museum Exhibition Header with Diamond Accents -->
-    <div class="gallery-header">
-      <div class="gallery-diamond top"></div>
-      <span class="exhibit-kicker">EXHIBITION 04 · VISUAL ARCHIVE</span>
-      <h2 class="gallery-title">The Grand<br/><span class="serif-italic">Exhibition</span></h2>
-      <div class="gallery-diamond bottom"></div>
-      <p class="gallery-sub">
-        A curated collection of visual artifacts, conceptual spaces, game art studies, and aesthetic manifestations.
-      </p>
-    </div>
-
-    <!-- Museum Track Frame Showcase (Populated dynamically from data/gallery.json) -->
-    <div class="gallery-track-container" id="gallery-track-container">
-      <div class="gallery-track" id="gallery-track">
-        <!-- Artwork frames are dynamically loaded from data/gallery.json -->
-      </div>
-
-      <div class="scroll-hint" id="gallery-scroll-hint">
-        <span class="hint-arrow">&larr;</span> DRAG / SCROLL TO EXPLORE EXHIBIT <span class="hint-arrow">&rarr;</span>
-      </div>
-    </div>
-
-  </section>
-
-  <!-- ==================== TRANSMISSION / CONTACT FOOTER ==================== -->
-  <footer class="transmission-footer" id="contact">
-    <div class="footer-inner">
-      
-      <div class="footer-top">
-        <div class="footer-brand">
-          <div class="brand-tag">
-            <span class="brand-icon">✦</span>
-            <span class="brand-name">Sebastian Abe Santoso</span>
-          </div>
-          <p class="footer-bio">
-            IT Undergraduate &middot; Game Developer &middot; Ready for internships, projects, and creative collaborations.
+          <p class="hero-hint">
+            Scroll to drift from Morning Mist to Moonlit Night · Click the chibi cat, 3D book, cartridges, or lake water directly.
           </p>
         </div>
 
-        <div class="footer-channels">
-          <span class="channel-label">// Connect with me!</span>
-          <div class="social-links-grid">
-            
-            <a 
-              href="https://github.com/SebastianAbeSantoso" 
-              target="_blank" 
-              rel="noopener noreferrer" 
-              class="social-channel-btn"
-            >
-              <img src="assets/images/github.png" alt="GitHub icon" class="social-icon" />
-              <span>GitHub</span>
-              <span class="ext-arrow">↗</span>
-            </a>
+        <div class="scroll-cue" id="scroll-cue" aria-hidden="true">
+          <span>SCROLL TO DRIFT</span>
+          <span class="scroll-line"></span>
+        </div>
+      </div>
+    </section>
 
-            <a 
-              href="https://www.linkedin.com/in/sebastian-abe-santoso" 
-              target="_blank" 
-              rel="noopener noreferrer" 
-              class="social-channel-btn"
-            >
-              <img src="assets/images/linkedin.png" alt="LinkedIn icon" class="social-icon" />
-              <span>LinkedIn</span>
-              <span class="ext-arrow">↗</span>
-            </a>
+    <!-- ==================== CHAPTER 02 · OPERATOR DOSSIER & CRAFT ==================== -->
+    <section class="sw-chapter align-br" id="ch-dossier" data-chapter="1">
+      <article class="sw-card dossier-card">
+        <div class="card-kicker">02 · CHARACTER DOSSIER &amp; CAPABILITIES</div>
 
-            <a 
-              href="https://www.instagram.com/sebastian.483_/" 
-              target="_blank" 
-              rel="noopener noreferrer" 
-              class="social-channel-btn"
-            >
-              <img src="assets/images/instagram.png" alt="Instagram icon" class="social-icon" />
-              <span>Instagram</span>
-              <span class="ext-arrow">↗</span>
-            </a>
-
-            <a 
-              href="mailto:sebastian.abe.santoso@gmail.com" 
-              class="social-channel-btn email-channel"
-            >
-              <span class="mail-icon">✉</span>
-              <span>Email Me</span>
-              <span class="ext-arrow">&rarr;</span>
-            </a>
-
+        <div class="dossier-head">
+          <img src="assets/images/pasfoto.png" alt="Sebastian Abe Santoso" class="dossier-avatar" id="dossier-avatar" />
+          <div class="dossier-stats-grid">
+            <div class="stat-box">
+              <span class="stat-label">ID / NIM</span>
+              <span class="stat-val" id="stat-nim">2410817210002</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">DISCIPLINE</span>
+              <span class="stat-val" id="stat-discipline">Teknologi Informasi</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">LOCATION</span>
+              <span class="stat-val" id="stat-location">Banjarmasin, ID</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">CLASS</span>
+              <span class="stat-val serif-italic" id="stat-class">Learner</span>
+            </div>
           </div>
         </div>
+
+        <div class="skills-block">
+          <div class="skill-row">
+            <span class="skill-cat">TECHNICAL</span>
+            <div class="skill-pills" id="skills-technical"></div>
+          </div>
+          <div class="skill-row">
+            <span class="skill-cat">CREATIVE</span>
+            <div class="skill-pills" id="skills-creative"></div>
+          </div>
+          <div class="skill-row">
+            <span class="skill-cat">OFF-MENU &amp; PURSUITS</span>
+            <div class="skill-pills" id="skills-offmenu"></div>
+          </div>
+        </div>
+
+        <div class="card-footer-bar">
+          <button type="button" id="btn-open-book" class="moss-btn small">
+            <span>Open 3D Dossier Book</span>
+            <span aria-hidden="true">↗</span>
+          </button>
+          <span class="micro-note">Click the chibi cat on the bow to pet it.</span>
+        </div>
+      </article>
+    </section>
+
+    <!-- ==================== CHAPTER 03 · THE PROJECT VAULT (14 PROJECTS) ==================== -->
+    <section class="sw-chapter align-tl" id="ch-projects" data-chapter="2">
+      <article class="sw-card vault-shell">
+        <div class="vault-header">
+          <div>
+            <div class="card-kicker">03 · THE VAULT · CURATED WORKS</div>
+            <h2 class="chapter-heading">Project <span class="serif-italic">Records</span></h2>
+          </div>
+
+          <div class="vault-controls">
+            <div class="vault-tabs" role="tablist" aria-label="Filter projects by category">
+              <button type="button" class="vault-filter-btn active" data-filter="all" role="tab" aria-selected="true">
+                ALL <span class="badge-num" id="count-all">14</span>
+              </button>
+              <button type="button" class="vault-filter-btn" data-filter="technical" role="tab" aria-selected="false">
+                TECHNICAL <span class="badge-num" id="count-technical">08</span>
+              </button>
+              <button type="button" class="vault-filter-btn" data-filter="creative" role="tab" aria-selected="false">
+                CREATIVE <span class="badge-num" id="count-creative">06</span>
+              </button>
+            </div>
+            <button type="button" id="btn-scan-tech" class="inspect-chip cyan" title="Trigger 3D Astrolabe Topology Scan">
+              Scan AI/Tech ◈
+            </button>
+          </div>
+        </div>
+
+        <div class="vault-scroll" id="projects-list"></div>
+      </article>
+    </section>
+
+    <!-- ==================== CHAPTER 04 · ARCHIVAL LEDGER (51 CREDENTIALS) ==================== -->
+    <section class="sw-chapter align-br" id="ch-credentials" data-chapter="3">
+      <article class="sw-card ledger-shell">
+        <div class="vault-header">
+          <div>
+            <div class="card-kicker">04 · CERTIFICATIONS, HONORS &amp; TRAINING</div>
+            <h2 class="chapter-heading">Archival <span class="serif-italic">Ledger</span></h2>
+          </div>
+          <div class="ledger-actions">
+            <span class="ledger-count-pill" id="credentials-total-count">51 ARCHIVED</span>
+            <button type="button" id="btn-open-book-cred" class="inspect-chip">Open 3D Book ↻</button>
+          </div>
+        </div>
+
+        <div class="ledger-scroll" id="credentials-list"></div>
+      </article>
+    </section>
+
+    <!-- ==================== CHAPTER 05 · THE GRAND EXHIBITION (4 ARTWORKS) ==================== -->
+    <section class="sw-chapter align-tl" id="ch-exhibition" data-chapter="4">
+      <article class="sw-card exhibit-shell">
+        <div class="card-kicker">05 · VISUAL ARCHIVE · FLOATING GALLERY</div>
+        <h2 class="chapter-heading">The Grand <span class="serif-italic">Exhibition</span></h2>
+        <p class="chapter-sub">
+          Four visual studies — pixel art, 3D low-poly modeling, vector craft, and 2D illustration — mounted on floating lotus rafts beside the skiff. Click any frame on the water or below to inspect in full resolution.
+        </p>
+
+        <div class="exhibit-grid" id="exhibition-grid"></div>
+      </article>
+    </section>
+
+    <!-- ==================== CHAPTER 06 · LANTERN HARBOR & CONNECT ==================== -->
+    <section class="sw-chapter sw-finale" id="ch-connect" data-chapter="5">
+      <article class="sw-card connect-card">
+        <div class="connect-top">
+          <div>
+            <div class="card-kicker">06 · LANTERN HARBOR · TRANSMISSION</div>
+            <h2 class="chapter-heading">Ready to <span class="serif-italic">Collaborate</span></h2>
+            <p class="chapter-sub">
+              IT Undergraduate · Game Developer · AI/ML Enthusiast. Open for internships, game development projects, software engineering challenges, and creative collaborations.
+            </p>
+          </div>
+
+          <div class="terminal-box">
+            <div class="terminal-head">
+              <span class="status-dot"></span>
+              <span id="terminal-id">LOG_NOTE #847</span>
+            </div>
+            <p class="terminal-body" id="terminal-text">
+              "Ready to collaborate on innovative game projects, software engineering challenges, and interactive digital experiences."
+            </p>
+            <div class="terminal-foot">
+              <span id="terminal-loc">BANJARMASIN, ID</span>
+              <span id="terminal-tz">UTC+8</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="connect-channels">
+          <a href="https://github.com/SebastianAbeSantoso" target="_blank" rel="noopener noreferrer" class="channel-btn">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2C6.48 2 2 6.58 2 12.26c0 4.53 2.87 8.37 6.84 9.73.5.1.68-.22.68-.49 0-.24-.01-.88-.01-1.73-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.5-1.11-1.5-.91-.64.07-.63.07-.63 1 .07 1.53 1.06 1.53 1.06.9 1.57 2.35 1.12 2.92.85.09-.66.35-1.12.64-1.38-2.22-.26-4.56-1.14-4.56-5.07 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.3.1-2.71 0 0 .84-.28 2.75 1.05A9.38 9.38 0 0 1 12 6.84c.85 0 1.71.12 2.51.35 1.91-1.33 2.75-1.05 2.75-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.63 1.03 2.75 0 3.94-2.34 4.8-4.57 5.06.36.32.68.94.68 1.9 0 1.37-.01 2.48-.01 2.82 0 .27.18.59.69.49A10.26 10.26 0 0 0 22 12.26C22 6.58 17.52 2 12 2Z"/></svg>
+            <span>GitHub</span>
+            <span class="ext-arrow" aria-hidden="true">↗</span>
+          </a>
+
+          <a href="https://www.linkedin.com/in/sebastian-abe-santoso" target="_blank" rel="noopener noreferrer" class="channel-btn">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6.94 8.5H3.56V19.5H6.94V8.5ZM5.25 3.5C4.14 3.5 3.25 4.39 3.25 5.5C3.25 6.6 4.14 7.5 5.25 7.5C6.35 7.5 7.25 6.6 7.25 5.5C7.25 4.39 6.35 3.5 5.25 3.5ZM20.44 13.02C20.44 9.88 18.76 8.22 16.16 8.22C14.37 8.22 13.48 9.21 13.02 9.93V8.5H9.65C9.7 9.48 9.65 19.5 9.65 19.5H13.02V13.36C13.02 13.02 13.05 12.69 13.15 12.45C13.42 11.78 14.03 11.09 15.07 11.09C16.41 11.09 17.06 12.11 17.06 13.6V19.5H20.44V13.02Z"/></svg>
+            <span>LinkedIn</span>
+            <span class="ext-arrow" aria-hidden="true">↗</span>
+          </a>
+
+          <a href="https://www.instagram.com/sebastian.483_/" target="_blank" rel="noopener noreferrer" class="channel-btn">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.2c3.2 0 3.58.01 4.85.07 1.17.05 1.8.25 2.22.41.56.22.96.48 1.38.9.42.42.68.82.9 1.38.16.42.36 1.05.41 2.22.06 1.27.07 1.65.07 4.85s-.01 3.58-.07 4.85c-.05 1.17-.25 1.8-.41 2.22a3.7 3.7 0 0 1-.9 1.38 3.7 3.7 0 0 1-1.38.9c-.42.16-1.05.36-2.22.41-1.27.06-1.65.07-4.85.07s-3.58-.01-4.85-.07c-1.17-.05-1.8-.25-2.22-.41a3.7 3.7 0 0 1-1.38-.9 3.7 3.7 0 0 1-.9-1.38c-.16-.42-.36-1.05-.41-2.22C2.21 15.58 2.2 15.2 2.2 12s.01-3.58.07-4.85c.05-1.17.25-1.8.41-2.22.22-.56.48-.96.9-1.38.42-.42.82-.68 1.38-.9.42-.16 1.05-.36 2.22-.41C8.42 2.21 8.8 2.2 12 2.2Zm0 3.2a6.6 6.6 0 1 0 0 13.2 6.6 6.6 0 0 0 0-13.2Zm0 10.8a4.2 4.2 0 1 1 0-8.4 4.2 4.2 0 0 1 0 8.4Zm6.86-11.06a1.54 1.54 0 1 0 0 3.08 1.54 1.54 0 0 0 0-3.08Z"/></svg>
+            <span>Instagram</span>
+            <span class="ext-arrow" aria-hidden="true">↗</span>
+          </a>
+
+          <a href="mailto:sebastian.abe.santoso@gmail.com" class="channel-btn email">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 5.5A2.5 2.5 0 0 1 5.5 3h13A2.5 2.5 0 0 1 21 5.5v13a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 18.5v-13Zm2.3.5 6.7 5.1L18.7 6H5.3Zm13.7 2.2-6.4 4.88a1 1 0 0 1-1.2 0L5 8.2V18.5c0 .28.22.5.5.5h13a.5.5 0 0 0 .5-.5V8.2Z"/></svg>
+            <span>Email Me</span>
+            <span class="ext-arrow" aria-hidden="true">&rarr;</span>
+          </a>
+        </div>
+
+        <div class="finale-foot">
+          <span>&copy; 2026 Sebastian Abe Santoso. All rights reserved.</span>
+          <button type="button" id="btn-top" class="moss-btn small">Return to Bow &uarr;</button>
+        </div>
+      </article>
+    </section>
+
+  </main>
+
+  <!-- 3D Hover Tooltip Pill -->
+  <div id="hover-cue" class="hover-cue" aria-hidden="true"></div>
+
+  <!-- Transient Feedback Toast -->
+  <div id="floating-toast" class="floating-toast" role="status"></div>
+
+  <!-- Screen Reader Live Region -->
+  <div id="aria-live" class="sr-only" role="status" aria-live="polite"></div>
+
+  <!-- Layer-1 3D Object Inspect HUD (Book & Game Cartridges) -->
+  <div id="inspect-hud" class="inspect-hud" hidden>
+    <div class="inspect-bar">
+      <div class="inspect-info">
+        <span class="inspect-kicker" id="inspect-kicker">3D INSPECT</span>
+        <strong id="inspect-title">Artifact</strong>
+        <span class="inspect-sub" id="inspect-sub">Drag to rotate 360° · Scroll to zoom · Esc to return</span>
       </div>
 
-      <div class="footer-bottom">
-        <div class="footer-bottom-left">
-          <span>&copy; 2026 Sebastian Abe Santoso. All rights reserved.</span>
+      <div class="inspect-controls">
+        <div id="inspect-book-nav" class="inspect-book-nav" hidden>
+          <button type="button" id="inspect-prev-page" class="moss-btn small">&larr; Prev</button>
+          <span id="inspect-spread-label" class="spread-label">Spread 1 / 3</span>
+          <button type="button" id="inspect-next-page" class="moss-btn small">Next &rarr;</button>
+        </div>
+        <a id="inspect-ext-link" href="#" target="_blank" rel="noopener noreferrer" class="moss-btn small primary" hidden>Open Project ↗</a>
+        <button type="button" id="inspect-close" class="moss-btn small">Close (Esc)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Full-Resolution Exhibition Lightbox -->
+  <div id="gallery-lightbox" class="modal-shell" role="dialog" aria-modal="true" aria-labelledby="lightbox-title" hidden>
+    <div class="lightbox-card">
+      <div class="lightbox-head">
+        <div>
+          <span class="lightbox-badge" id="lightbox-badge">PIXEL ART</span>
+          <h3 id="lightbox-title">Artwork</h3>
+        </div>
+        <div class="lightbox-nav">
+          <span class="lightbox-counter" id="lightbox-counter">01 / 04</span>
+          <button type="button" id="lightbox-prev" class="moss-btn small" aria-label="Previous artwork">&larr;</button>
+          <button type="button" id="lightbox-next" class="moss-btn small" aria-label="Next artwork">&rarr;</button>
+          <button type="button" id="lightbox-close" class="moss-btn small">Close</button>
         </div>
       </div>
-
+      <div class="lightbox-stage">
+        <img id="lightbox-img" src="" alt="" />
+      </div>
     </div>
-  </footer>
+  </div>
 
-  <script src="script.js?v=2.6"></script>
+  <!-- 1-Click Classic Dossier Reader (Accessible Flat Resume Drawer) -->
+  <div id="classic-reader" class="modal-shell" role="dialog" aria-modal="true" aria-label="Classic Portfolio Dossier Reader" hidden>
+    <div class="reader-card">
+      <div class="reader-topbar">
+        <div>
+          <span class="card-kicker">CLASSIC ARCHIVE READER · COMPLETE PORTFOLIO</span>
+        </div>
+        <button type="button" id="reader-close" class="moss-btn small">Back to 3D Lake (Esc)</button>
+      </div>
+      <div id="reader-content" class="reader-scroll"></div>
+    </div>
+  </div>
+
+  <!-- Vendored Three.js r170 (Zero CDN Fragility) + Modular Scene Engine -->
+  <script src="vendor/three/three.r170.min.js"></script>
+  <script type="module" src="src/main.js"></script>
 </body>
 </html>
