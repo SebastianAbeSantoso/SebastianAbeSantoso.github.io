@@ -1,0 +1,211 @@
+// Camera paths are in the moving skiff's frame. The prop never leaves its parent.
+// Shift the lens to reserve screen space for the caption, without angling the
+// camera away from the print or distorting its proportions.
+const T = window.THREE
+const mix = (a, b, f) => a + (b - a) * f
+// A short acceleration, long even glide, then a soft coast. Avoid the
+// high peak speed of the intro pullback and keep the screen path monotone.
+const ease = (u) => u * u * (3 - 2 * u)
+function glide(u) {
+  const k = 0.27
+  const edge = (x) => (k * (x ** 3 - 0.5 * x ** 4)) / (1 - k)
+  if (u < k) return edge(u / k)
+  if (u > 1 - k) return 1 - edge((1 - u) / k)
+  return (u - k * 0.5) / (1 - k)
+}
+const profiles = {
+  // anchor, yaw, elevation, width and height to reserve, viewing distance
+  art: [[0.285, 0.693, 0.332], -2.055, 0.47, 0.477, 0.54, 1.39],
+  models: [[0.35, 0.671, -0.52], -2.06, 0.368, 0.415, 0.768, 1.62],
+  games: [[-0.244, 0.405, -0.578], -1.995, 0.826, 0.59, 0.348, 1.09],
+  software: [[-0.326, 0.492, 0.23], -1.63, 0.522, 0.535, 0.479, 1.21],
+  contact: [[0.05, 0.624, -1.2], -2.21, 0.56, 0.42, 0.588, 1.41],
+}
+export function travel(deck, rest, redraw) {
+  const cam = new T.PerspectiveCamera(32, 1, 0.02, 140)
+  const slot = document.querySelector('#prop')
+  let rect = null,
+    current = null,
+    from = null,
+    start = 0,
+    duration = 0,
+    work = null,
+    resizing = true,
+    change = false
+  function measure() {
+    rect = slot.getBoundingClientRect()
+    resizing = false
+  }
+  const resize = () => {
+    resizing = true
+  }
+  const observer = new ResizeObserver(() => {
+    resize()
+    redraw()
+  })
+  observer.observe(slot)
+  function goto(w) {
+    if (work?.id === w?.id) return
+    const same = work && work.section === w?.section
+    change = !!work && !!w && !same
+    from = current
+    start = performance.now()
+    duration = same ? 460 : change ? 1080 : w ? 1480 : 1320
+    work = w
+    if (w) measure()
+  }
+  function camera(now, home, look, baseHeight) {
+    const aspect = home.right / home.top
+    const quat = deck.getWorldQuaternion(new T.Quaternion())
+    let end
+    if (work) {
+      if (resizing) measure()
+      const [point, a, e, w, h, d] = profiles[work.section]
+      const width = rect.width || innerWidth * 0.55,
+        height = rect.height || innerHeight * 0.56
+      const at = new T.Vector3(...point)
+      let frameW = w,
+        frameH = h
+      if (work.section === 'art') {
+        const printW = Math.min(0.57, 0.435 * work.ratio),
+          printH = printW / work.ratio
+        at.y = 0.485 + printH * 0.478
+        frameW = printW + 0.094
+        frameH = printH + 0.112
+      }
+      const required = Math.max(
+        (frameW * innerWidth) / width / aspect,
+        (frameH * innerHeight) / height,
+      )
+      // Retain nearby landmarks and keep the caption clear. On phones use
+      // the prop width to preserve legibility instead of the full height.
+      const portrait = aspect < 1 || innerWidth <= 680
+      const minimum = portrait
+        ? work.section === 'art'
+          ? 1.06
+          : 1.22
+        : work.section === 'models'
+          ? 1.19
+          : work.section === 'games'
+            ? 0.948
+            : 1.01
+      const visible = Math.max(minimum, required * (portrait ? 1.075 : 1.135))
+      const shiftX = 1 - (2 * (rect.left + width * 0.5)) / innerWidth
+      const shiftY = (2 * (rect.top + height * 0.5)) / innerHeight - 1
+      const safety = (visible * (1 + shiftY)) / (2 * Math.tan(e - 0.091))
+      end = {
+        at,
+        dir: new T.Vector3(
+          Math.sin(a) * Math.cos(e),
+          Math.sin(e),
+          Math.cos(a) * Math.cos(e),
+        ),
+        fov: visible,
+        inv: 1 / Math.max(d * 1.44, safety),
+        x: shiftX,
+        y: shiftY,
+        letter: work.section === 'contact' ? 1 : 0,
+        weight: 1,
+      }
+    } else {
+      end = {
+        at: deck.worldToLocal(look.clone()),
+        dir: home.position
+          .clone()
+          .sub(look)
+          .normalize()
+          .applyQuaternion(quat.clone().invert()),
+        fov: baseHeight / home.zoom,
+        inv: 0.0008,
+        x: 0,
+        y: 0,
+        letter: 0,
+        weight: 0,
+      }
+    }
+    // Represent the same orthographic overview in the selected item's
+    // coordinates. Interpolate that item's screen position directly. A simple
+    // mix of two look-at points would swing past it halfway through the push.
+    function reframe(wide, point) {
+      const right = new T.Vector3(0, 1, 0)
+        .applyQuaternion(quat.clone().invert())
+        .cross(wide.dir)
+        .normalize()
+      const up = wide.dir.clone().cross(right)
+      const delta = point.clone().sub(wide.at)
+      return {
+        ...wide,
+        at: point.clone(),
+        x: wide.x + (2 * right.dot(delta)) / (wide.fov * aspect),
+        y: wide.y + (2 * up.dot(delta)) / wide.fov,
+      }
+    }
+    if (from?.weight === 0 && work) from = reframe(from, end.at)
+    else if (from && !work) end = reframe(end, from.at)
+    const u =
+      rest() || !from || !duration
+        ? 1
+        : Math.max(0, Math.min(1, (now - start) / duration))
+    if (u === 1) {
+      current = end
+      from = null
+    } else {
+      // Compose the move as a pan plus a separate, quiet change of scale.
+      // Reversing the curve lets Back open the framing before it recentres.
+      const k = glide(u)
+      const pan = work
+        ? ease(Math.min(1, u / 0.89))
+        : 1 - ease(Math.min(1, (1 - u) / 0.89))
+      const frame = change
+        ? k
+        : work
+          ? k - 0.13 * k * (1 - k)
+          : k + 0.13 * k * (1 - k)
+      const dir = from.dir.clone().lerp(end.dir, pan).normalize()
+      current = { at: from.at.clone().lerp(end.at, change ? k : pan), dir }
+      for (const key of ['x', 'y', 'letter', 'weight'])
+        current[key] = mix(from[key], end[key], pan)
+      // Interpolate lens coverage, keeping the projected object size between
+      // its two endpoints. No height bounce while moving across the deck.
+      current.fov = Math.exp(mix(Math.log(from.fov), Math.log(end.fov), frame))
+      current.inv =
+        mix(from.inv * from.fov, end.inv * end.fov, frame) / current.fov
+    }
+    if (!work && u === 1) return home
+    const pose = current,
+      aim = deck.localToWorld(pose.at.clone())
+    const offset = pose.dir.clone().applyQuaternion(quat)
+    // At all intermediate heights keep the far edge of the lake outside the shot.
+    const minD =
+      (pose.fov * (1 + pose.y)) /
+      (2 * Math.tan(Math.max(0.17, Math.asin(offset.y) - 0.075)))
+    const dist = Math.max(1 / pose.inv, minD)
+    cam.focus = dist
+    cam.aspect = aspect
+    cam.near = Math.max(0.009, dist - 6)
+    cam.far = dist + 55
+    cam.position.copy(aim).addScaledVector(offset, dist)
+    cam.lookAt(aim)
+    cam.fov = (360 / Math.PI) * Math.atan(pose.fov / (2 * dist))
+    cam.updateProjectionMatrix()
+    cam.projectionMatrix.elements[8] = pose.x
+    cam.projectionMatrix.elements[9] = pose.y
+    cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert()
+    cam.updateMatrixWorld()
+    return cam
+  }
+  return {
+    camera,
+    goto,
+    resize,
+    get active() {
+      return !!work || !!from
+    },
+    get letter() {
+      return current?.letter || 0
+    },
+    get weight() {
+      return current?.weight || 0
+    },
+  }
+}

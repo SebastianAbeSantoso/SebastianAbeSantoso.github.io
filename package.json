@@ -1,0 +1,11 @@
+{
+  "name": "abe-drifting",
+  "private": true,
+  "scripts": {
+    "build": "node generate.mjs",
+    "test": "node tools/check.mjs && node tools/state.mjs && node tools/intro.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

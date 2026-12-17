@@ -1,16 +1,5 @@
 {
   "name": "Sebastian Abe Santoso",
-  "nameItalic": "Abe",
-  "roleLead": "Student of Information Technology · Aspiring Game Developer · AI/ML Enthusiast",
-  "quote": "Weaving technical code, game engine architecture, and creative visual spaces into immersive interactive realms.",
-  "avatar": "assets/images/pasfoto.png",
-  "statusText": "AVAILABLE FOR ROLES",
-  "stats": {
-    "nim": "2410817210002",
-    "discipline": "Teknologi Informasi",
-    "location": "Banjarmasin, ID",
-    "class": "Learner"
-  },
   "credentials": [
     {
       "type": "MICROSOFT CERTIFICATION",
@@ -26,7 +15,7 @@
       "year": "2026",
       "title": "AMD Developer Hackathon: ACT III",
       "image": "assets/images/amd-act-iii-certificate.png",
-      "description": "Starfield Labs issued this participation certificate on 9 December 2026 for the hackathon held on LabLab.ai, 12–18 October 2026.",
+      "description": "Starfield Labs issued this participation certificate on 9 December 2026 for the hackathon held on LabLab.ai, 12\u201318 October 2026.",
       "link": "https://starfieldlabs.ai/certificates/SL-ZM59-VR5J-WFYX",
       "linkText": "Verify with Starfield Labs",
       "evidence": "assets/images/amd-act-iii-certificate.png"
@@ -52,7 +41,7 @@
     {
       "type": "NATIONAL COMPETITION",
       "year": "2025",
-      "title": "GAMESEED 2025 · Top 10",
+      "title": "GAMESEED 2025 \u00b7 Top 10",
       "image": "",
       "description": "Top 10 in the Student Category for R*BERT, developed with Wasaka Games.",
       "link": "",
@@ -61,7 +50,7 @@
     {
       "type": "NATIONAL COMPETITION",
       "year": "2025",
-      "title": "GIMERSIA Inspire 2025 · Top 40",
+      "title": "GIMERSIA Inspire 2025 \u00b7 Top 40",
       "image": "",
       "description": "Top 40 with Wasaka Games for A Match Made in Dungeon.",
       "link": "",
@@ -90,7 +79,7 @@
     {
       "type": "HACKATHON SUBMISSION",
       "year": "2026",
-      "title": "Codex × TwitchCon Hackathon",
+      "title": "Codex \u00d7 TwitchCon Hackathon",
       "image": "",
       "description": "Submitted an entry through Devpost.",
       "link": "",
@@ -122,7 +111,7 @@
       "year": "2026",
       "title": "GBJAM 2026",
       "image": "",
-      "description": "Participated in the Game Boy–themed jam.",
+      "description": "Participated in the Game Boy\u2013themed jam.",
       "link": "",
       "linkText": "",
       "group": "Competitions and game jams"
@@ -142,7 +131,7 @@
       "year": "",
       "title": "Pengembangan Generative AI berbasis LLM",
       "image": "",
-      "description": "Passed · Mahir · 90 hours. LLM architecture, RAG, fine-tuning, alignment, deployment.",
+      "description": "Passed \u00b7 Mahir \u00b7 90 hours. LLM architecture, RAG, fine-tuning, alignment, deployment.",
       "link": "",
       "linkText": "",
       "group": "External training"
@@ -152,7 +141,7 @@
       "year": "",
       "title": "Membangun Sistem Machine Learning",
       "image": "",
-      "description": "Passed · Mahir · 90 hours. Production ML and MLflow-based MLOps.",
+      "description": "Passed \u00b7 Mahir \u00b7 90 hours. Production ML and MLflow-based MLOps.",
       "link": "",
       "linkText": "",
       "group": "External training"
@@ -162,7 +151,7 @@
       "year": "",
       "title": "Belajar Dasar Manajemen Proyek",
       "image": "",
-      "description": "Passed · Dasar · 11 hours. Project lifecycle and methods.",
+      "description": "Passed \u00b7 Dasar \u00b7 11 hours. Project lifecycle and methods.",
       "link": "",
       "linkText": "",
       "group": "External training"
@@ -172,7 +161,7 @@
       "year": "",
       "title": "Belajar Machine Learning untuk Pemula",
       "image": "",
-      "description": "Passed · Pemula · 90 hours. Supervised and unsupervised learning, model performance.",
+      "description": "Passed \u00b7 Pemula \u00b7 90 hours. Supervised and unsupervised learning, model performance.",
       "link": "",
       "linkText": "",
       "group": "External training"
@@ -182,7 +171,7 @@
       "year": "",
       "title": "Prompt Engineering untuk Software Developer",
       "image": "",
-      "description": "Passed · Dasar · 16 hours. Prompt patterns in software development.",
+      "description": "Passed \u00b7 Dasar \u00b7 16 hours. Prompt patterns in software development.",
       "link": "",
       "linkText": "",
       "group": "External training"
@@ -192,7 +181,7 @@
       "year": "",
       "title": "Belajar Dasar Google Cloud",
       "image": "",
-      "description": "Passed · Dasar · 12 hours. Cloud concepts and Google Cloud services.",
+      "description": "Passed \u00b7 Dasar \u00b7 12 hours. Cloud concepts and Google Cloud services.",
       "link": "",
       "linkText": "",
       "group": "External training"
@@ -202,7 +191,7 @@
       "year": "",
       "title": "Belajar Dasar Data Science",
       "image": "",
-      "description": "Passed · Dasar · 11 hours. Data science fundamentals and portfolio development.",
+      "description": "Passed \u00b7 Dasar \u00b7 11 hours. Data science fundamentals and portfolio development.",
       "link": "",
       "linkText": "",
       "group": "External training"
@@ -212,7 +201,7 @@
       "year": "",
       "title": "Belajar Dasar AI",
       "image": "",
-      "description": "Passed · Dasar · 10 hours. AI, machine learning, and deep learning fundamentals.",
+      "description": "Passed \u00b7 Dasar \u00b7 10 hours. AI, machine learning, and deep learning fundamentals.",
       "link": "",
       "linkText": "",
       "group": "External training"
@@ -222,7 +211,7 @@
       "year": "",
       "title": "Belajar Dasar UX Design",
       "image": "",
-      "description": "Passed · Dasar · 36 hours. UX and design thinking.",
+      "description": "Passed \u00b7 Dasar \u00b7 36 hours. UX and design thinking.",
       "link": "",
       "linkText": "",
       "group": "External training"
@@ -232,14 +221,14 @@
       "year": "",
       "title": "AI Praktis untuk Produktivitas",
       "image": "",
-      "description": "Passed · Dasar · 20 hours. AI tools, prompting, and responsible use.",
+      "description": "Passed \u00b7 Dasar \u00b7 20 hours. AI tools, prompting, and responsible use.",
       "link": "",
       "linkText": "",
       "group": "External training"
     },
     {
       "type": "DIGITAL TALENT SCHOLARSHIP",
-      "year": "7–15 August 2025",
+      "year": "7\u201315 August 2025",
       "title": "Fundamental Junior Web Developer",
       "image": "",
       "description": "Passed by grade.",
@@ -259,7 +248,7 @@
     },
     {
       "type": "DIGITAL TALENT SCHOLARSHIP",
-      "year": "10–19 June 2025",
+      "year": "10\u201319 June 2025",
       "title": "AI Advanced: AI Track",
       "image": "",
       "description": "Passed by grade.",
@@ -269,7 +258,7 @@
     },
     {
       "type": "DIGITAL TALENT SCHOLARSHIP",
-      "year": "2–6 June 2025",
+      "year": "2\u20136 June 2025",
       "title": "AI Intermediate: AI Track",
       "image": "",
       "description": "Passed by grade.",
@@ -279,7 +268,7 @@
     },
     {
       "type": "DIGITAL TALENT SCHOLARSHIP",
-      "year": "23–29 May 2025",
+      "year": "23\u201329 May 2025",
       "title": "AI Beginner",
       "image": "",
       "description": "Passed by grade.",
@@ -349,7 +338,7 @@
     },
     {
       "type": "DIGITAL TALENT SCHOLARSHIP",
-      "year": "28 April–6 May 2025",
+      "year": "28 April\u20136 May 2025",
       "title": "Alibaba Cloud Model Studio and Qwen",
       "image": "",
       "description": "Passed by grade.",
@@ -420,7 +409,7 @@
     {
       "type": "UNIVERSITY ACTIVITY",
       "year": "",
-      "title": "Greentopia Action “Keep It Clean, Keep It Green”",
+      "title": "Greentopia Action \u201cKeep It Clean, Keep It Green\u201d",
       "image": "",
       "description": "Participated in a community cleanup.",
       "link": "",
@@ -542,11 +531,5 @@
       "Reading Comics",
       "Continuous Learning"
     ]
-  },
-  "terminalNote": {
-    "id": "LOG_NOTE #847",
-    "text": "Ready to collaborate on innovative game projects, software engineering challenges, and interactive digital experiences.",
-    "location": "BANJARMASIN, ID",
-    "timezone": "UTC+8"
   }
 }

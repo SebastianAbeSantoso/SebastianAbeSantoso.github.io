@@ -1,0 +1,320 @@
+[
+  {
+    "id": "piece0",
+    "title": "Scarf",
+    "image": "art/Scarf.jpg",
+    "medium": "Procreate",
+    "note": "I painted this after a long break from drawing. Getting that loose, painterly finish back was my favorite part.",
+    "section": "art",
+    "ratio": 0.8
+  },
+  {
+    "id": "piece1",
+    "title": "Desk",
+    "image": "art/Desk.png",
+    "medium": "Pixel art",
+    "note": "A quiet afternoon, drawn in 128 × 128 pixels.",
+    "section": "art",
+    "ratio": 1
+  },
+  {
+    "id": "piece2",
+    "title": "Ayu",
+    "image": "art/Ayu.webp",
+    "medium": "Blender",
+    "note": "A low-poly character study. Turn the model to see how the hair and skirt are built, or switch to the mesh to see the triangles.",
+    "section": "models",
+    "ratio": 1
+  },
+  {
+    "id": "piece3",
+    "title": "Stairs",
+    "image": "art/Stairs.jpg",
+    "medium": "Procreate",
+    "note": "I returned to an older drawing and repainted it as a tribute to Sayuri.",
+    "section": "art",
+    "ratio": 0.8
+  },
+  {
+    "id": "piece4",
+    "title": "Mo Chi",
+    "image": "art/MoChi.webp",
+    "medium": "Blender",
+    "note": "Version 16 of the model I called Kiri. Say the new name out loud and you’ll hear the pun.",
+    "section": "models",
+    "ratio": 1
+  },
+  {
+    "id": "piece5",
+    "title": "Train",
+    "image": "art/Train.png",
+    "medium": "Pixel art",
+    "note": "A passing view framed by the carriage window.",
+    "section": "art",
+    "ratio": 1.7777777777777777
+  },
+  {
+    "id": "piece6",
+    "title": "Café",
+    "image": "art/Cafe.jpg",
+    "medium": "Procreate",
+    "note": "Late sunlight across an empty café.",
+    "section": "art",
+    "ratio": 0.8
+  },
+  {
+    "id": "piece7",
+    "title": "Vending machine",
+    "image": "art/Vending.png",
+    "medium": "Pixel art",
+    "note": "A character portrait in 128 × 128 pixels.",
+    "section": "art",
+    "ratio": 1
+  },
+  {
+    "id": "piece8",
+    "title": "Cave",
+    "image": "art/Cave.png",
+    "medium": "Pixel art",
+    "note": "From silhouette to crystal tips, a family of little cave creatures.",
+    "section": "art",
+    "ratio": 1.1666666666666667
+  },
+  {
+    "id": "piece9",
+    "title": "Memory",
+    "image": "art/Memory.png",
+    "medium": "Pixel art",
+    "note": "A pixel study of a card battle, drawn at 320 × 180.",
+    "section": "art",
+    "ratio": 1.7777777777777777
+  },
+  {
+    "id": "piece10",
+    "title": "Lavender Portrait",
+    "image": "assets/gallery/pixel-portrait.png",
+    "medium": "Pixel art",
+    "note": "A portrait study in a limited palette.",
+    "section": "art",
+    "ratio": 1
+  },
+  {
+    "id": "piece11",
+    "title": "Treasure Chest",
+    "image": "assets/gallery/vector-chest.png",
+    "medium": "Vector",
+    "note": "A small game prop built from flat shapes.",
+    "section": "art",
+    "ratio": 1.2115384615384615
+  },
+  {
+    "id": "piece12",
+    "title": "Reze",
+    "image": "assets/gallery/illust-character.png",
+    "medium": "Illustration",
+    "note": "Character illustration.",
+    "section": "art",
+    "ratio": 0.9347826086956522
+  },
+  {
+    "id": "project01",
+    "title": "A Match Made in Dungeon",
+    "section": "games",
+    "medium": "Artist · Wasaka Games",
+    "note": "A dungeon fight played from memory. Match two swords to attack or three hearts to heal, all while keeping an eye on the enemy’s next move.",
+    "year": "2025",
+    "link": "https://wasakagames.itch.io/a-match-made-in-dungeon",
+    "shots": [
+      "art/match3.png",
+      "art/match1.png",
+      "art/match2.png"
+    ],
+    "screen": []
+  },
+  {
+    "id": "project02",
+    "title": "R*bert",
+    "section": "games",
+    "medium": "Level designer & artist · Wasaka Games",
+    "note": "Each hop changes a tile. Land right on the beat and it’s done. Land a little late and you’ll have to come back.",
+    "year": "2025",
+    "link": "https://wasakagames.itch.io/rhythm-qubert",
+    "shots": [
+      "art/rbert4.jpeg",
+      "art/rbert2.jpeg",
+      "art/rbert3.jpeg"
+    ],
+    "screen": []
+  },
+  {
+    "id": "project03",
+    "title": "Personal Space",
+    "section": "games",
+    "medium": "Level designer · DCBA",
+    "note": "Rafi needs a path through the clutter in his apartment. I designed levels around two actions, moving an object and turning it.",
+    "year": "2026",
+    "link": "https://orizyn.itch.io/personal-space",
+    "shots": [
+      "art/room3.png",
+      "art/room1.png",
+      "art/room2.png"
+    ],
+    "screen": []
+  },
+  {
+    "id": "project04",
+    "title": "Daily Grind",
+    "section": "games",
+    "medium": "Solo developer · Godot",
+    "note": "Run a bakery on borrowed money. While the bread rises, you’re balancing customer orders, cash on hand and the next loan payment. Demo password “daily bread”.",
+    "year": "2026",
+    "link": "https://innovation.pidi.id/inovasi/daily-grind-game-edukasi-simulasi-wirausaha-bakery-untuk-literasi-finansial-umkm",
+    "shots": [],
+    "screen": []
+  },
+  {
+    "id": "project05",
+    "title": "Nyatet",
+    "section": "software",
+    "medium": "Lead AI/ML engineer · COMPFEST",
+    "note": "A shop in Banjarmasin takes orders over chat. Our offline model can read “50 pieces” and still ask which kind of risol the customer wants.",
+    "year": "2026",
+    "link": "https://github.com/SebastianAbeSantoso/Nyatet",
+    "shots": [],
+    "screen": [
+      "nyatet / sample order",
+      "> Pesan resoles 50 biji",
+      "  item      resoles",
+      "  quantity  50",
+      "  unit      biji",
+      "? Which variant?"
+    ]
+  },
+  {
+    "id": "project06",
+    "title": "Lola POS",
+    "section": "software",
+    "medium": "Solo developer · Kotlin",
+    "note": "A checkout app for small food businesses. Every sale goes to SQLite on the seller’s phone, so a bad connection won’t stop the queue.",
+    "year": "2025",
+    "link": "https://github.com/SebastianAbeSantoso/Project-Lola",
+    "shots": [],
+    "screen": [
+      "lola / offline sale",
+      "01   Record the order",
+      "02   Write to SQLite",
+      "03   Complete the sale",
+      "",
+      "     Backup when online"
+    ]
+  },
+  {
+    "id": "project07",
+    "title": "Read’em",
+    "section": "software",
+    "medium": "Kotlin · Jetpack Compose",
+    "note": "A reading app with swipeable stories. Reading earns points that you can spend dressing a character, one layer at a time.",
+    "year": "2025",
+    "link": "https://github.com/SebastianAbeSantoso/Read-em",
+    "shots": [],
+    "screen": [
+      "readem / reading loop",
+      "01   Discover a story",
+      "02   Read a chapter",
+      "03   Earn XP",
+      "",
+      "     Dress your avatar"
+    ]
+  },
+  {
+    "id": "project08",
+    "title": "Asteria",
+    "section": "software",
+    "medium": "JavaFX · Coursework",
+    "note": "An experiment in separating calculation from explanation. Java computes the indicators before a language model summarizes them. The data importer still needs work.",
+    "year": "2025",
+    "link": "https://github.com/SebastianAbeSantoso/Project-Asteria",
+    "shots": [],
+    "screen": [
+      "asteria / prototype",
+      "CSV     Daily prices",
+      "Java    Indicators",
+      "Rules   Market summary",
+      "LLM     Explanation",
+      "! Import mapping issue"
+    ]
+  },
+  {
+    "id": "project10",
+    "title": "Kenali Banjarmasin",
+    "section": "software",
+    "medium": "Team lead · BytesFest",
+    "note": "A web design competition entry about my hometown. I led a three-person team building a responsive guide to Banjarmasin.",
+    "year": "2025",
+    "link": "https://github.com/SebastianAbeSantoso/BytesFestWebDesign",
+    "shots": [],
+    "screen": [
+      "bytesfest / 2025",
+      "Kenali Banjarmasin",
+      "",
+      "Team   Wasaka WebDev",
+      "Role   Team lead",
+      "Type   Web design"
+    ]
+  },
+  {
+    "id": "project11",
+    "title": "Jemari Lincah Menari, Literasi Mati Suri",
+    "section": "other",
+    "medium": "Pixel Art · Advocacy",
+    "note": "A group poster about digital literacy and social media use, drawn in pixel art.",
+    "year": "2025",
+    "link": "https://www.instagram.com/p/Da9kAFGTsOO/",
+    "shots": [],
+    "screen": []
+  },
+  {
+    "id": "project12",
+    "title": "PKM 2024",
+    "section": "other",
+    "medium": "Research · Group Project",
+    "note": "Group research for Program Kreativitas Mahasiswa.",
+    "year": "2024",
+    "link": "",
+    "shots": [],
+    "screen": []
+  },
+  {
+    "id": "project13",
+    "title": "PKM GFT 2025",
+    "section": "other",
+    "medium": "Research · Group Project",
+    "note": "Participated in the Gagasan Futuristik Tertulis track of Program Kreativitas Mahasiswa.",
+    "year": "2025",
+    "link": "",
+    "shots": [],
+    "screen": []
+  },
+  {
+    "id": "project14",
+    "title": "Canting Cloth",
+    "section": "games",
+    "medium": "Unreal Engine · Team prototype",
+    "note": "A batik workshop game for GIMERSIA Inspire. The prototype connects drawing patterns, sewing garments and going on expeditions.",
+    "year": "2026",
+    "link": "",
+    "shots": [],
+    "screen": []
+  },
+  {
+    "id": "project16",
+    "title": "PKM VGK 2026",
+    "section": "other",
+    "medium": "Program Kreativitas Mahasiswa",
+    "note": "Participated in the Video Gagasan Konstruktif track of Program Kreativitas Mahasiswa.",
+    "year": "2026",
+    "link": "",
+    "shots": [],
+    "screen": []
+  }
+]
