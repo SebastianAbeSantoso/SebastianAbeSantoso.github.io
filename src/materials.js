@@ -11,7 +11,7 @@ let _weaveTex = null
 let _woodSerial = 1
 
 /**
- * Deterministic 2D periodic gradient noise texture (512x512 RGBA8, NoColorSpace).
+ * Deterministic 2D periodic gradient noise texture (256x256 RGBA8, NoColorSpace).
  * R = base value noise, G = 3-octave fBm, B = shifted fBm, A = high-freq grain.
  */
 export function getSharedNoiseTexture() {
@@ -236,6 +236,7 @@ export function createWoodMaterial({
       .replace(
         '#include <common>',
         `#include <common>
+        attribute vec3 grainPosition,grainNormal;
         varying vec3 vWoodOP;
         varying vec3 vWoodON;
         varying vec3 vWoodWP;`,
@@ -243,8 +244,8 @@ export function createWoodMaterial({
       .replace(
         '#include <begin_vertex>',
         `#include <begin_vertex>
-        vWoodOP = position;
-        vWoodON = normalize(normal);
+        vWoodOP = grainPosition;
+        vWoodON = normalize(grainNormal);
         vWoodWP = (modelMatrix * vec4(transformed, 1.0)).xyz;`,
       )
 
@@ -380,7 +381,7 @@ export function createMetalMaterial(metal = 'brass', finish = 'aged') {
     metalness: 1.0,
     roughness: fc.rough,
     envMapIntensity: fc.env,
-    anisotropy: finish === 'brushed' ? 0.72 : 0.0001,
+    anisotropy: finish === 'brushed' ? 0.72 : 0,
   })
 
   const noiseTex = getSharedNoiseTexture()
@@ -393,11 +394,11 @@ export function createMetalMaterial(metal = 'brass', finish = 'aged') {
     shader.vertexShader = shader.vertexShader
       .replace(
         '#include <common>',
-        '#include <common>\nvarying vec3 vMetOP;\nvarying vec3 vMetON;',
+        '#include <common>\nattribute vec3 grainPosition,grainNormal;\nvarying vec3 vMetOP;\nvarying vec3 vMetON;',
       )
       .replace(
         '#include <begin_vertex>',
-        '#include <begin_vertex>\nvMetOP = position;\nvMetON = normalize(normal);',
+        '#include <begin_vertex>\nvMetOP = grainPosition;\nvMetON = normalize(grainNormal);',
       )
 
     shader.fragmentShader = shader.fragmentShader

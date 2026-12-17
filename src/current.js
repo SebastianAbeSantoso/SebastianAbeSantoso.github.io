@@ -6,7 +6,7 @@ export function current(scene, uniforms) {
     const g = new T.Group()
     scene.add(g)
     g.scale.setScalar(scale)
-    const geo = new T.PlaneGeometry(0.41, 0.66, 12, 48)
+    const geo = new T.PlaneGeometry(0.41, 0.66, 1, 32)
     geo.rotateX(-Math.PI / 2)
     const phase = { value: 0 },
       depth = { value: 0.6 }

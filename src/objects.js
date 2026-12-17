@@ -1,8 +1,7 @@
 import { batch } from './batch.js'
 // The deck owns each prop. Selection updates the holder or screen in place.
 import { createChamferBox } from './materials.js'
-import ayu from '../art/figurine.json'
-import mochi from '../art/mochi.json'
+import { loadFigure } from './model.mjs'
 
 const T = window.THREE
 export function workshop(asset, changed, onProgress) {
@@ -52,9 +51,23 @@ export function workshop(asset, changed, onProgress) {
     return m
   }
   const box = (p, x, y, z, w, h, d, m, b = 0.004) =>
-    put(p, createChamferBox(w, h, d, b, 2), m, x, y, z)
+    put(
+      p,
+      createChamferBox(w, h, d, b, Math.max(w, h, d) < 0.09 ? 1 : 2),
+      m,
+      x,
+      y,
+      z,
+    )
   const disk = (p, x, y, z, r, h, m) =>
-    put(p, new T.CylinderGeometry(r, r, h, 36), m, x, y, z)
+    put(
+      p,
+      new T.CylinderGeometry(r, r, h, r >= 0.03 ? 36 : r >= 0.016 ? 24 : 14),
+      m,
+      x,
+      y,
+      z,
+    )
   const button = (p, x, y, z, r, h, m) => {
     const o = disk(p, x, y, z, r, h, m)
     o.rotation.x = Math.PI / 2
@@ -135,43 +148,52 @@ export function workshop(asset, changed, onProgress) {
     disk(g, 0, 0.017, 0, 0.169, 0.034, black)
     disk(g, 0, 0.034, 0, 0.166, 0.007, gold)
     disk(g, 0, 0.039, 0, 0.153, 0.006, jade)
-    const src = isMo ? mochi : ayu
+    const file = isMo ? 'art/mochi.bin' : 'art/figurine.bin'
     const map = texture(isMo ? 'art/weave.png' : 'art/eyes.png', true)
     const colors = [
       0x392e40, 0xffdcc6, 0xcdddf3, 0x923c35, 0x6e5367, 0xffffff, 0xbd915e,
       0xfad671,
     ]
-    for (const i of new Set(src.map((v) => v[5]))) {
-      const vs = src.filter((v) => v[5] === i),
-        geo = new T.BufferGeometry()
-      geo.setAttribute(
-        'position',
-        new T.Float32BufferAttribute(
-          vs.flatMap((v) => v.slice(0, 3)),
-          3,
-        ),
-      )
-      geo.setAttribute(
-        'uv',
-        new T.Float32BufferAttribute(
-          vs.flatMap((v) => v.slice(3, 5)),
-          2,
-        ),
-      )
-      geo.computeVertexNormals()
-      put(
-        g,
-        geo,
-        material(isMo ? 0xffffff : colors[i], {
-          map: i === 5 || isMo ? map : null,
-          side: T.DoubleSide,
-          roughness: 0.89,
-        }),
-        0,
-        0.042,
-        0,
-      ).scale.setScalar(0.64)
-    }
+    const model = loadFigure(file, asset)
+      .then((groups) => {
+        for (const { slot: i, position, uv } of groups) {
+          const geo = new T.BufferGeometry()
+          geo.setAttribute('position', new T.BufferAttribute(position, 3))
+          geo.setAttribute('uv', new T.BufferAttribute(uv, 2))
+          geo.computeVertexNormals()
+          put(
+            g,
+            geo,
+            material(isMo ? 0xffffff : colors[i], {
+              map: i === 5 || isMo ? map : null,
+              side: T.DoubleSide,
+              roughness: 0.89,
+              wireframe: !!g.userData.wire,
+            }),
+            0,
+            0.042,
+            0,
+          ).scale.setScalar(0.64)
+        }
+      })
+      .catch((err) => {
+        console.warn('Using the portfolio still for ' + file, err)
+        card(
+          g,
+          0,
+          0.39,
+          0,
+          0.45,
+          0.64,
+          texture(isMo ? 'art/MoChi.webp' : 'art/Ayu.webp'),
+        )
+      })
+      .finally(() => {
+        settled++
+        onProgress?.(settled, pending.length)
+        changed()
+      })
+    pending.push(model)
     return g
   }
   function handheld(path, placeholder) {
@@ -209,7 +231,6 @@ export function workshop(asset, changed, onProgress) {
       const key = file || title
       if (!images.has(key)) images.set(key, gameMap(file, title))
       screen.material.map = images.get(key)
-      screen.material.needsUpdate = true
     }
     for (const s of [-1, 1]) {
       box(g, s * 0.233, 0.166, 0, 0.106, 0.019, 0.05, red)
@@ -326,7 +347,6 @@ export function workshop(asset, changed, onProgress) {
     g.display = (lines) => {
       if (!pages.has(lines.join())) pages.set(lines.join(), drawPage(lines))
       monitor.material.map = pages.get(lines.join())
-      monitor.material.needsUpdate = true
     }
     const clay = material(0x503634)
     for (let j = 0; j < 4; j++)
@@ -447,6 +467,7 @@ export function workshop(asset, changed, onProgress) {
       disk(pen, 0, len + 0.018, 0, 0.014, 0.041, gold)
       put(pen, new T.ConeGeometry(0.015, 0.06, 10), bronze, 0, len + 0.066, 0)
     }
+    batch(brush)
     const cardHolder = mount(mail, 0, 0.029, -0.089)
     const portrait = print('art/Stairs.jpg')
     portrait.position.y = 0.266
@@ -472,6 +493,7 @@ export function workshop(asset, changed, onProgress) {
       figure.rotation.y = (modelId === 'piece4' ? Math.PI / 2 : 0) + spin
       if (wire !== mesh) {
         wire = mesh
+        figure.userData.wire = mesh
         figure.traverse((o) => {
           if (o.material?.side === T.DoubleSide) o.material.wireframe = mesh
         })

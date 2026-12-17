@@ -5,10 +5,10 @@
  * swaying backlit washi paper lantern driven by 4-point wave buoyancy.
  */
 
+import { batch } from './batch.js'
 import {
   createWoodMaterial,
   createMetalMaterial,
-  createClothMaterial,
   createWashiLanternMaterial,
   createChamferBox,
 } from './materials.js'
@@ -260,7 +260,7 @@ export function createWoodenBoat(scene) {
         new THREE.Mesh(
           new THREE.TubeGeometry(
             new THREE.CatmullRomCurve3(pts),
-            90,
+            60,
             t > 0.9 ? 0.006 : 0.0025,
             6,
           ),
@@ -490,7 +490,6 @@ export function createWoodenBoat(scene) {
   // Swaying pendulum pivot for the washi paper lantern
   const lanternPivot = new THREE.Group()
   lanternPivot.position.set(0.04, 1.51, -1.28)
-  boat.add(lanternPivot)
 
   // Short brass chain cord
   const cord = new THREE.Mesh(
@@ -561,7 +560,11 @@ export function createWoodenBoat(scene) {
   // Hanging red silk tassel below lantern
   const tassel = new THREE.Mesh(
     new THREE.ConeGeometry(0.018, 0.11, 8),
-    createClothMaterial({ color: '#b83226', repeat: 4 }),
+    new THREE.MeshStandardMaterial({
+      color: '#b83226',
+      roughness: 0.88,
+      side: THREE.DoubleSide,
+    }),
   )
   tassel.position.y = lanternBodyY - 0.21
   tassel.rotation.x = Math.PI
@@ -573,6 +576,10 @@ export function createWoodenBoat(scene) {
   lanternLight.layers.enable(1)
   lanternPivot.add(lanternLight)
 
+  // The hanging assembly moves separately from the rigid hull.
+  batch(boat, false, true)
+  batch(lanternPivot, false, true)
+  boat.add(lanternPivot)
   scene.add(boat)
 
   // State for smooth buoyancy & lantern pendulum sway

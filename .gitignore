@@ -1,4 +1,5 @@
 node_modules/
 *.blend*
 Drifting-Clean.html
+Drifting-Optimized.html
 .make-index.mjs

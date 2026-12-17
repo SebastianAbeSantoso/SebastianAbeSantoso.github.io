@@ -13,6 +13,7 @@
       name="description"
       content="An illustrated boat full of work from Banjarmasin. Explore games, 3D characters, illustrations and software by Sebastian Abe Santoso."
     />
+    <link rel="preload" href="art/figurine.bin" as="fetch" crossorigin />
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body class="home">
@@ -847,11 +848,12 @@
           display = 0,
           t = 0,
           isReady = false,
-          finishAt = -1,
+          finishWall = -1,
           exiting = false,
           removed = false,
           raf = 0,
-          last = performance.now()
+          startWall = performance.now(),
+          last = startWall
         function cleanup() {
           if (removed) return
           removed = true
@@ -874,19 +876,23 @@
         }
         function step(now) {
           if (removed) return
-          const dt = min(0.05, max(0, (now - last) / 1000))
+          const rawDt = max(0, (now - last) / 1000),
+            dt = min(0.05, rawDt)
           last = now
           t += dt
-          const goal = isReady ? 1 : min(0.92, max(target, min(0.36, t * 0.18)))
+          const elapsedWall = (now - startWall) / 1000
+          const goal = isReady
+            ? 1
+            : min(0.92, max(target, min(0.36, elapsedWall * 0.18)))
           if (isReady) {
-            display = min(1, display + dt * 0.48)
+            display = min(1, display + rawDt * 0.62)
           } else {
-            const delta = (goal - display) * (1 - exp(-dt * 4.5))
-            display = min(goal, display + min(dt * 0.52, max(0, delta)))
+            const delta = (goal - display) * (1 - exp(-rawDt * 4.5))
+            display = min(goal, display + min(rawDt * 0.62, max(0, delta)))
           }
           const fill = 0.66 * display + 0.34 * smooth(display)
-          if (isReady && display >= 0.89 && finishAt < 0) finishAt = t
-          const since = finishAt < 0 ? -1 : t - finishAt
+          if (isReady && display >= 0.89 && finishWall < 0) finishWall = now
+          const since = finishWall < 0 ? -1 : (now - finishWall) / 1000
           const cutoff = since < 0 ? 0 : clamp(since / 0.31)
           const enddrop = since < 0 ? 0 : clamp((since - 0.136) / 0.272)
           const flow = since < 0 ? 1 : 1 - ease(0.35, 0.62, since)

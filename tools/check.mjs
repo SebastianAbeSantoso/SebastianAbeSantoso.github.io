@@ -25,6 +25,8 @@ for (const p of [
   'art/tall.webp',
   'art/eyes.png',
   'art/weave.png',
+  'art/mochi.bin',
+  'art/figurine.bin',
   'art/mochi.json',
   'art/figurine.json',
   'app.js',
@@ -32,4 +34,9 @@ for (const p of [
   'vendor/three/three.r170.min.js',
 ])
   exists(p)
+// Avoid putting the model exports back in the initial script.
+assert(
+  fs.statSync('app.js').size < 180000,
+  'Check the app.js bundle for embedded models',
+)
 console.log('All ' + data.length + ' works checked.')

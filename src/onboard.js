@@ -24,6 +24,22 @@ const profiles = {
 export function travel(deck, rest, redraw) {
   const cam = new T.PerspectiveCamera(32, 1, 0.02, 140)
   const slot = document.querySelector('#prop')
+  const up = new T.Vector3(),
+    aim = new T.Vector3(),
+    offset = new T.Vector3()
+  const rotation = new T.Quaternion(),
+    inverse = new T.Quaternion()
+  const wide = {
+    at: new T.Vector3(),
+    dir: new T.Vector3(),
+    inv: 0.0008,
+    x: 0,
+    y: 0,
+    letter: 0,
+    weight: 0,
+  }
+  let projection = null,
+    goal = null
   let rect = null,
     current = null,
     from = null,
@@ -33,6 +49,7 @@ export function travel(deck, rest, redraw) {
     resizing = true,
     change = false
   function measure() {
+    goal = null
     rect = slot.getBoundingClientRect()
     resizing = false
   }
@@ -48,7 +65,11 @@ export function travel(deck, rest, redraw) {
     if (work?.id === w?.id) return
     const same = work && work.section === w?.section
     change = !!work && !!w && !same
-    from = current
+    // Only snapshot this mutable home pose at the start of a move.
+    from =
+      current === wide
+        ? { ...wide, at: wide.at.clone(), dir: wide.dir.clone() }
+        : current
     start = performance.now()
     duration = same ? 460 : change ? 1080 : w ? 1480 : 1320
     work = w
@@ -56,9 +77,12 @@ export function travel(deck, rest, redraw) {
   }
   function camera(now, home, look, baseHeight) {
     const aspect = home.right / home.top
-    const quat = deck.getWorldQuaternion(new T.Quaternion())
+
+    const quat = deck.getWorldQuaternion(rotation)
     let end
-    if (work) {
+    if (work && goal && !resizing) {
+      end = goal
+    } else if (work) {
       if (resizing) measure()
       const [point, a, e, w, h, d] = profiles[work.section]
       const width = rect.width || innerWidth * 0.55,
@@ -107,21 +131,16 @@ export function travel(deck, rest, redraw) {
         letter: work.section === 'contact' ? 1 : 0,
         weight: 1,
       }
+      goal = end
     } else {
-      end = {
-        at: deck.worldToLocal(look.clone()),
-        dir: home.position
-          .clone()
-          .sub(look)
-          .normalize()
-          .applyQuaternion(quat.clone().invert()),
-        fov: baseHeight / home.zoom,
-        inv: 0.0008,
-        x: 0,
-        y: 0,
-        letter: 0,
-        weight: 0,
-      }
+      deck.worldToLocal(wide.at.copy(look))
+      wide.dir
+        .copy(home.position)
+        .sub(look)
+        .normalize()
+        .applyQuaternion(inverse.copy(quat).invert())
+      wide.fov = baseHeight / home.zoom
+      end = wide
     }
     // Represent the same orthographic overview in the selected item's
     // coordinates. Interpolate that item's screen position directly. A simple
@@ -172,9 +191,9 @@ export function travel(deck, rest, redraw) {
         mix(from.inv * from.fov, end.inv * end.fov, frame) / current.fov
     }
     if (!work && u === 1) return home
-    const pose = current,
-      aim = deck.localToWorld(pose.at.clone())
-    const offset = pose.dir.clone().applyQuaternion(quat)
+    const pose = current
+    deck.localToWorld(aim.copy(pose.at))
+    offset.copy(pose.dir).applyQuaternion(quat)
     // At all intermediate heights keep the far edge of the lake outside the shot.
     const minD =
       (pose.fov * (1 + pose.y)) /
@@ -185,12 +204,36 @@ export function travel(deck, rest, redraw) {
     cam.near = Math.max(0.009, dist - 6)
     cam.far = dist + 55
     cam.position.copy(aim).addScaledVector(offset, dist)
+    // Gradually align up with the deck, so the final camera and its depth
+    // image remain fixed in the same local space while the boat floats.
+    cam.up
+      .set(0, 1, 0)
+      .lerp(up.set(0, 1, 0).applyQuaternion(quat), pose.weight)
+      .normalize()
     cam.lookAt(aim)
     cam.fov = (360 / Math.PI) * Math.atan(pose.fov / (2 * dist))
-    cam.updateProjectionMatrix()
-    cam.projectionMatrix.elements[8] = pose.x
-    cam.projectionMatrix.elements[9] = pose.y
-    cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert()
+    if (
+      !projection ||
+      projection.aspect !== aspect ||
+      projection.near !== cam.near ||
+      projection.far !== cam.far ||
+      projection.fov !== cam.fov ||
+      projection.x !== pose.x ||
+      projection.y !== pose.y
+    ) {
+      projection = {
+        aspect,
+        near: cam.near,
+        far: cam.far,
+        fov: cam.fov,
+        x: pose.x,
+        y: pose.y,
+      }
+      cam.updateProjectionMatrix()
+      cam.projectionMatrix.elements[8] = pose.x
+      cam.projectionMatrix.elements[9] = pose.y
+      cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert()
+    }
     cam.updateMatrixWorld()
     return cam
   }
@@ -198,6 +241,9 @@ export function travel(deck, rest, redraw) {
     camera,
     goto,
     resize,
+    get moving() {
+      return !!from
+    },
     get active() {
       return !!work || !!from
     },

@@ -1,8 +1,8 @@
 // Batch fixed meshes in the coordinate system of a single moving parent.
-// Each pickable prop keeps its own group. Avoid vertex-space materials such
-// as directional wood and the handheld buttons.
+// Keep pickable controls separate. For the skiff, preserve local coordinates
+// for the procedural timber and brass, even after baking transforms.
 const T = window.THREE
-export function batch(parent, tint = false) {
+export function batch(parent, tint = false, skiff = false) {
   const batches = new Map()
   parent.updateMatrixWorld(true)
   const inverse = parent.matrixWorld.clone().invert()
@@ -15,7 +15,13 @@ export function batch(parent, tint = false) {
     )
       return
     const m = o.material
-    const id = tint ? m.type + ':' + m.transparent : m.uuid
+    if (skiff && m.isMeshPhysicalMaterial) {
+      const geo = o.geometry
+      geo.setAttribute('grainPosition', geo.attributes.position)
+      geo.setAttribute('grainNormal', geo.attributes.normal)
+    }
+    const key = tint ? m.type + ':' + m.transparent : m.uuid
+    const id = key + ':' + o.castShadow + ':' + o.receiveShadow
     if (!batches.has(id)) batches.set(id, [])
     batches.get(id).push(o)
   })
@@ -25,7 +31,9 @@ export function batch(parent, tint = false) {
       norm = [],
       color = [],
       index = []
-    const mat = pieces[0].material.clone()
+    const mat = tint ? pieces[0].material.clone() : pieces[0].material
+    const localPosition = [],
+      localNormal = []
     if (tint) {
       mat.vertexColors = true
       mat.color.set(0xffffff)
@@ -35,6 +43,11 @@ export function batch(parent, tint = false) {
         .clone()
         .applyMatrix4(new T.Matrix4().multiplyMatrices(inverse, p.matrixWorld))
       const { position, normal, color: c } = geo.attributes
+      if (skiff && mat.isMeshPhysicalMaterial) {
+        const local = p.geometry.attributes
+        for (const x of local.position.array) localPosition.push(x)
+        for (const x of local.normal.array) localNormal.push(x)
+      }
       const base = pos.length / 3
       for (let i = 0; i < (geo.index ? geo.index.count : position.count); i++)
         index.push(base + (geo.index ? geo.index.getX(i) : i))
@@ -55,6 +68,16 @@ export function batch(parent, tint = false) {
     }
     const combined = new T.BufferGeometry()
     combined.setIndex(index)
+    if (localPosition.length) {
+      combined.setAttribute(
+        'grainPosition',
+        new T.Float32BufferAttribute(localPosition, 3),
+      )
+      combined.setAttribute(
+        'grainNormal',
+        new T.Float32BufferAttribute(localNormal, 3),
+      )
+    }
     combined.setAttribute('position', new T.Float32BufferAttribute(pos, 3))
     combined.setAttribute('normal', new T.Float32BufferAttribute(norm, 3))
     if (tint)

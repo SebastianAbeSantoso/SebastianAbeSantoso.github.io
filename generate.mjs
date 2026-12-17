@@ -1,3 +1,4 @@
+import './tools/pack-models.mjs'
 import { build } from 'esbuild'
 import fs from 'node:fs'
 await build({

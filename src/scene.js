@@ -1,3 +1,4 @@
+import { cadence, scaleFor, softwareGL } from './performance.mjs'
 import { casting, dissolve } from './cast.js'
 import { lens } from './lens.js'
 import { travel } from './onboard.js'
@@ -12,10 +13,14 @@ export function studio({ asset, choose, rest, highlight, score }) {
   const canvas = document.querySelector('#lake'),
     renderer = new T.WebGLRenderer({
       canvas,
-      antialias: true,
+      antialias: devicePixelRatio < 1.35 || innerWidth * innerHeight > 1100000,
       alpha: false,
       powerPreference: 'high-performance',
     })
+  const soft = softwareGL(renderer.getContext())
+  const pace = cadence(soft),
+    catalog = document.getElementById('catalog'),
+    zoomDialog = document.getElementById('zoom')
   const scene = new T.Scene(),
     camera = new T.OrthographicCamera(-3, 3, 2, -2, 0.05, 50),
     clock = new T.Clock()
@@ -27,7 +32,7 @@ export function studio({ asset, choose, rest, highlight, score }) {
   const sun = new T.DirectionalLight(0xffdeb2, 3.1)
   sun.position.set(3, 4, 1.8)
   sun.castShadow = true
-  sun.shadow.mapSize.set(1024, 1024)
+  sun.shadow.mapSize.setScalar(soft ? 512 : 1024)
   Object.assign(sun.shadow.camera, {
     left: -2.6,
     right: 2.6,
@@ -40,13 +45,15 @@ export function studio({ asset, choose, rest, highlight, score }) {
   sun.shadow.bias = -0.0003
   const sky = new T.HemisphereLight(0xfff4e2, 0x93bfc9, 1.55)
   scene.add(sun, sky)
-  const sea = lake(scene),
+  const sea = lake(scene, renderer),
     boat = createWoodenBoat(scene),
     deck = boat.group
+  let topology = true,
+    shapeChanged = true
   const tools = workshop(
       asset,
       () => {
-        dirty = true
+        dirty = topology = shapeChanged = true
       },
       (done, total) => {
         if (total > 0) window.__aq?.set(0.62 + 0.3 * (done / total))
@@ -63,6 +70,13 @@ export function studio({ asset, choose, rest, highlight, score }) {
     dirty = true
   })
   const focusLens = lens(renderer, scene, deck)
+  const bands = {
+    models: 0.237,
+    contact: 0.264,
+    software: 0.195,
+    games: 0.107,
+    art: 0.082,
+  }
   let focused = null,
     renderCam = camera
   const softbox = new T.DirectionalLight(0xffefe0, 0)
@@ -70,7 +84,10 @@ export function studio({ asset, choose, rest, highlight, score }) {
   function focus(w, dir = 0) {
     if (focused?.section === 'models' && w?.section !== 'models')
       set.setPose(memory.poses[focused.id].yaw, false)
+    pendingPointer = null
     if (w) {
+      canvas.dataset.hot = ''
+      canvas.style.cursor = 'default'
       if (w.section === 'models') names.ayu = w.title + ' · 3D'
       const pose = memory.poses[w.id]
       const k =
@@ -84,7 +101,8 @@ export function studio({ asset, choose, rest, highlight, score }) {
     }
     focused = w
     trip.goto(w)
-    dirty = true
+    wake(1560)
+    dirty = topology = shapeChanged = true
     next = t + 13
     beatStart = -14
   }
@@ -106,6 +124,8 @@ export function studio({ asset, choose, rest, highlight, score }) {
     obj.userData.origin = obj.position.clone()
     return [obj, key]
   })
+  const targets = refs.map((r) => r[0])
+  const intersections = []
   const glowMap = new T.CanvasTexture(
     (() => {
       const c = document.createElement('canvas')
@@ -167,7 +187,30 @@ export function studio({ asset, choose, rest, highlight, score }) {
     desired = 0,
     activity = 0,
     beatStart = -10
-  let factor = 1
+  let fastUntil = 0,
+    animationUntil = 0,
+    shadowUntil = 0,
+    pendingPointer,
+    lost = false
+  const center = new V(),
+    projected = new V()
+  const deckToShadow = new T.Matrix4(),
+    inverseDeck = new T.Matrix4()
+  let shadowValid = false
+  function wake(ms = 380) {
+    fastUntil = Math.max(fastUntil, performance.now() + ms)
+  }
+  function animate(ms = 900) {
+    animationUntil = Math.max(animationUntil, performance.now() + ms)
+  }
+  function movingProp() {
+    shadowUntil = t + 0.7
+    wake(590)
+  }
+  function pixels(w, h) {
+    const ratio = scaleFor(w, h, devicePixelRatio, soft, pace.quality)
+    renderer.setDrawingBufferSize(w, h, ratio)
+  }
   function size() {
     trip.resize()
     const w = canvas.clientWidth || innerWidth,
@@ -180,16 +223,9 @@ export function studio({ asset, choose, rest, highlight, score }) {
     camera.top = scale / 2
     camera.bottom = -camera.top
     camera.updateProjectionMatrix()
-    renderer.setPixelRatio(
-      Math.min(
-        Math.sqrt(2260000 / (w * h)),
-        Math.max(
-          Math.min(devicePixelRatio, 1.72) * factor,
-          Math.min(1, Math.sqrt(950000 / (w * h))),
-        ),
-      ),
-    )
-    renderer.setSize(w, h, false)
+    pixels(w, h)
+    pace.reset()
+    focusLens.release()
     target
       .set(0, 0.35, 0)
       .addScaledVector(side, mobile ? 0 : -0.17 * scale * ratio)
@@ -220,7 +256,7 @@ export function studio({ asset, choose, rest, highlight, score }) {
   function pin(key) {
     const obj = refs.find((r) => r[1] === key)?.[0]
     if (!obj) return
-    let pt = obj.getWorldPosition(new V())
+    const pt = obj.getWorldPosition(projected)
     pt.y += offsets[key]
     pt.project(camera)
     return {
@@ -231,29 +267,25 @@ export function studio({ asset, choose, rest, highlight, score }) {
   let over = '',
     hot = ''
   function hover(key) {
+    if (over === key) return
     over = key
+    movingProp()
     dirty = true
   }
   function hit(e) {
+    const b = canvas.getBoundingClientRect()
+    if (!b.width || !b.height) return
     pointer.set(
-      ((e.clientX - canvas.getBoundingClientRect().left) / canvas.clientWidth) *
-        2 -
-        1,
-      1 -
-        ((e.clientY - canvas.getBoundingClientRect().top) /
-          canvas.clientHeight) *
-          2,
+      ((e.clientX - b.left) * 2) / b.width - 1,
+      1 - ((e.clientY - b.top) * 2) / b.height,
     )
     ray.setFromCamera(pointer, renderCam)
-    let o = ray.intersectObjects(
-      refs.map((r) => r[0]),
-      true,
-    )[0]?.object
+    intersections.length = 0
+    let o = ray.intersectObjects(targets, true, intersections)[0]?.object
     while (o && !o.userData.action) o = o.parent
     if (o) return o.userData.action
     // On phones extend small targets without stealing a direct mesh hit.
     if (e.pointerType === 'touch') {
-      const b = canvas.getBoundingClientRect()
       let best = 28,
         choice
       for (const [key] of Object.entries(names)) {
@@ -268,10 +300,15 @@ export function studio({ asset, choose, rest, highlight, score }) {
     }
   }
   canvas.onpointermove = (e) => {
-    if (e.pointerType === 'touch') return
+    if (e.pointerType === 'touch' || film || focused) return
+    pendingPointer = e
+    wake(230)
+  }
+  function move(e) {
     const key = hit(e)
     if (hot !== key) {
       hot = key
+      movingProp()
       highlight(hot)
     }
     if (
@@ -305,13 +342,21 @@ export function studio({ asset, choose, rest, highlight, score }) {
         ).onfinish = () => mote.remove()
       }
     }
-    canvas.dataset.hot = key || ''
-    canvas.style.cursor = key ? 'pointer' : 'default'
-    hint.textContent = names[key] || ''
-    hint.style.left = Math.min(innerWidth - 120, e.clientX + 15) + 'px'
-    hint.style.top = Math.min(innerHeight - 45, e.clientY + 18) + 'px'
+    if (canvas.dataset.hot !== (key || '')) {
+      canvas.dataset.hot = key || ''
+      canvas.style.cursor = key ? 'pointer' : 'default'
+      hint.textContent = names[key] || ''
+    }
+    if (key) {
+      hint.style.left = Math.min(innerWidth - 120, e.clientX + 15) + 'px'
+      hint.style.top = Math.min(innerHeight - 45, e.clientY + 18) + 'px'
+    }
   }
   canvas.onpointerleave = () => {
+    pendingPointer = null
+    if (hot) movingProp()
+    else wake(220)
+    canvas.style.cursor = 'default'
     hint.textContent = ''
     pointer.set(0, 0)
     hot = ''
@@ -334,12 +379,16 @@ export function studio({ asset, choose, rest, highlight, score }) {
       Math.hypot(e.clientX - start[0], e.clientY - start[1]) > 9
     )
       return
+    pendingPointer = null
     const k = hit(e)
     hint.textContent = ''
     if (k) choose(k)
     else {
       let point = ray.intersectObject(sea.sea)[0]?.point
-      if (point) sea.u.hit.value.set(point.x, point.z, t)
+      if (point && !rest()) {
+        sea.u.hit.value.set(point.x, point.z, t)
+        animate(2000)
+      }
     }
   }
   canvas.addEventListener(
@@ -352,6 +401,7 @@ export function studio({ asset, choose, rest, highlight, score }) {
         e.metaKey
       )
         return
+      wake(1050)
       desired = T.MathUtils.clamp(desired + e.deltaY * 0.00055, 0, 0.11)
     },
     { passive: true },
@@ -369,6 +419,8 @@ export function studio({ asset, choose, rest, highlight, score }) {
     if (!film) return
     film = false
     cast.end()
+    topology = shapeChanged = true
+    focusLens.release()
     swap.dispose()
     document.body.classList.remove('landing')
     dirty = true
@@ -381,7 +433,9 @@ export function studio({ asset, choose, rest, highlight, score }) {
     if (film) return
     film = true
     elapsed = 0
+    pendingPointer = null
     cast.start()
+    dirty = topology = shapeChanged = true
     cut = -1
     stamp = 0
     desired = zoom = 0
@@ -392,30 +446,48 @@ export function studio({ asset, choose, rest, highlight, score }) {
     document.body.classList.add('film')
     stopButton.focus({ preventScroll: true })
   }
+  let ready = false,
+    parked = false
   document.addEventListener('visibilitychange', () => {
     stamp = 0
+    parked = true
+    pace.reset()
+    if (!document.hidden) dirty = true
   })
-  let ready = false
-  let previousFrame = 0,
-    lag = 0
   function draw(now) {
-    if (!dirty && !film && now - previousFrame < 1000 / 50) return
-    const dt = Math.min(0.09, clock.getDelta())
-    previousFrame = now
+    if (lost || document.hidden || catalog.open || zoomDialog.open) {
+      parked = true
+      return
+    }
+    if (parked) {
+      parked = false
+      clock.getDelta()
+      stamp = 0
+      dirty = true
+      pace.reset()
+    }
+    const stopped = rest() && !film
+    if (stopped && !dirty && !pendingPointer) return
+    const fast = film || trip.moving || now < fastUntil
+    const animating = now < animationUntil
     if (
-      document.hidden ||
-      document.querySelector('#catalog[open], #zoom[open]') ||
-      (rest() && !dirty && !film)
+      pace.asleep(now, !ready || dirty || pendingPointer || fast || animating)
     )
       return
-    // Step down the pixel budget only after sustained slow frames.
-    if (!rest() && ready && factor > 0.63) {
-      lag = dt > 0.047 ? lag + 1 : Math.max(0, lag - 2)
-      if (lag > 36) {
-        factor *= 0.8
-        lag = 0
-        size()
-      }
+    if (!pace.accept(now, dirty || stopped, fast, !!focused, animating)) return
+    if (pendingPointer) {
+      const e = pendingPointer
+      pendingPointer = null
+      if (!focused && !film) move(e)
+      if (stopped && !dirty) return
+    }
+    const dt = Math.min(0.15, clock.getDelta())
+    if (ready && !stopped && pace.adjust(now)) {
+      focusLens.release()
+      pixels(
+        canvas.clientWidth || innerWidth,
+        canvas.clientHeight || innerHeight,
+      )
     }
     if (film) {
       const now = performance.now()
@@ -431,7 +503,8 @@ export function studio({ asset, choose, rest, highlight, score }) {
       if (elapsed >= duration) stop()
     }
     if (!rest() || film) t += dt
-    if (!trip.active && !film && t > next) {
+    if (!soft && !trip.active && !film && t > next) {
+      animate(4600)
       beatStart = t
       next = t + 10 + 10 * Math.random()
       activity = 1 - activity
@@ -467,22 +540,21 @@ export function studio({ asset, choose, rest, highlight, score }) {
         ? 0
         : Math.sin(Math.PI * Math.min(1, Math.max(0, (t - beatStart) / 4.6))) **
           2
-    const c = target
-      .clone()
+    const c = center
+      .copy(target)
       .multiplyScalar(1 - zoom * 0.05 - 0.08 * beat)
       .addScaledVector(side, -0.077 * beat)
-    camera.zoom = 1 + zoom + 0.046 * beat
-    camera.updateProjectionMatrix()
+    const mag = 1 + zoom + 0.046 * beat
+    if (camera.zoom !== mag) {
+      camera.zoom = mag
+      camera.updateProjectionMatrix()
+    }
     camera.position
       .copy(c)
       .addScaledVector(dir, 8)
       .addScaledVector(side, rest() ? 0 : pointer.x * 0.14)
       .addScaledVector(up, rest() ? 0 : pointer.y * 0.12)
     camera.lookAt(c)
-    if (dirty || t - last > 0.25) {
-      renderer.shadowMap.needsUpdate = true
-      last = t
-    }
     renderCam = film
       ? frame(elapsed, deck, camera, target, scale)
       : trip.camera(now, camera, c, scale)
@@ -498,7 +570,27 @@ export function studio({ asset, choose, rest, highlight, score }) {
     softbox.intensity = film
       ? renderCam.userData.fill * (0.65 + night * 0.7)
       : trip.weight * (0.57 + night * 0.84)
-    if (blending) renderer.shadowMap.needsUpdate = true
+    if (topology) {
+      focusLens.sync()
+      topology = false
+    }
+    // Carry the directional map with the skiff between shadow updates.
+    // Its coordinates stay on the planks instead of sliding as the hull drifts.
+    const shifting = film || trip.moving || t < shadowUntil
+    const refreshShadow =
+      !shadowValid ||
+      shapeChanged ||
+      blending ||
+      t - last >= (shifting ? 0.16 : 1)
+    if (refreshShadow) {
+      renderer.shadowMap.needsUpdate = true
+      last = t
+    } else {
+      sun.shadow.matrix.multiplyMatrices(
+        deckToShadow,
+        inverseDeck.copy(deck.matrixWorld).invert(),
+      )
+    }
     renderer.render(scene, renderCam)
     if (blending) {
       swap.capture()
@@ -508,24 +600,23 @@ export function studio({ asset, choose, rest, highlight, score }) {
       renderer.render(scene, renderCam)
       swap.composite(1 - mix)
     }
-    if (film && factor > 0.69) {
-      const { blur, band } = renderCam.userData
-      focusLens(renderCam, blur, band)
+    if (refreshShadow) {
+      deckToShadow.multiplyMatrices(sun.shadow.matrix, deck.matrixWorld)
+      shadowValid = true
     }
-    if (!film && trip.active && factor > 0.69) {
-      const band = {
-        models: 0.237,
-        contact: 0.264,
-        software: 0.195,
-        games: 0.107,
-        art: 0.082,
-      }
-      focusLens(
+    if (film && pace.lens) {
+      const { blur, band } = renderCam.userData
+      focusLens.apply(renderCam, blur, band)
+    }
+    if (!film && trip.active && pace.lens) {
+      focusLens.apply(
         renderCam,
         0.74 * trip.weight ** 2,
-        band[focused?.section] || 0.2,
+        bands[focused?.section] || 0.2,
+        !trip.moving && !dirty && !shapeChanged && now >= fastUntil,
       )
-    }
+    } else if (!film) focusLens.release()
+    shapeChanged = false
     if (document.body.classList.contains('labeled'))
       for (const el of tags) {
         const { x, y } = pin(el.dataset.pin)
@@ -548,13 +639,20 @@ export function studio({ asset, choose, rest, highlight, score }) {
   })
   renderer.setAnimationLoop(draw)
   canvas.addEventListener('webglcontextrestored', () => {
+    lost = false
+    shadowValid = false
+    sea.restore()
+    focusLens.release()
+    pace.reset()
     document.body.classList.remove('static')
-    dirty = true
+    dirty = topology = shapeChanged = true
   })
   canvas.addEventListener('webglcontextlost', () => {
+    lost = true
     stop()
     document.body.classList.remove('ready')
     document.body.classList.add('static')
+    window.__aq?.done(true)
   })
   return {
     play,
@@ -563,12 +661,14 @@ export function studio({ asset, choose, rest, highlight, score }) {
     pick,
     pose(yaw, mesh) {
       set.setPose(yaw, mesh)
-      dirty = true
+      wake(290)
+      dirty = shapeChanged = true
     },
     pin,
     hover,
     refresh() {
-      dirty = true
+      animate(1350)
+      dirty = shapeChanged = true
       if (rest() || document.body.classList.contains('labeled'))
         desired = zoom = 0
     },
