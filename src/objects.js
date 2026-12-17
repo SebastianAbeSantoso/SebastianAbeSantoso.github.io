@@ -5,15 +5,18 @@ import ayu from '../art/figurine.json'
 import mochi from '../art/mochi.json'
 
 const T = window.THREE
-export function workshop(asset, changed) {
+export function workshop(asset, changed, onProgress) {
   const cache = new Map(),
     loader = new T.TextureLoader(),
     pending = []
+  let settled = 0
   function texture(path, pixel = false) {
     if (cache.has(path)) return cache.get(path)
     let finish
     pending.push(new Promise((r) => (finish = r)))
     const loaded = () => {
+      settled++
+      onProgress?.(settled, pending.length)
       finish()
       changed()
     }

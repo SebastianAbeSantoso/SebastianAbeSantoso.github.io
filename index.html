@@ -16,6 +16,910 @@
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body class="home">
+    <div id="aquarium" aria-live="polite">
+      <svg
+        aria-hidden="true"
+        class="aq-light"
+        viewBox="0 0 1440 900"
+        preserveAspectRatio="xMidYMid slice"
+        fill="none"
+      >
+        <defs>
+          <radialGradient id="aq-pool">
+            <stop stop-color="white" stop-opacity=".87" />
+            <stop offset=".68" stop-color="#fff" stop-opacity=".38" />
+            <stop offset="1" stop-color="white" stop-opacity="0" />
+          </radialGradient>
+          <g id="aq-edge">
+            <ellipse
+              cx="277"
+              cy="148"
+              rx="294"
+              ry="36"
+              transform="rotate(-17 277 148)"
+              fill="url(#aq-pool)"
+            />
+            <ellipse
+              cx="133"
+              cy="313"
+              rx="409"
+              ry="63"
+              transform="rotate(-12 133 313)"
+              fill="url(#aq-pool)"
+            />
+            <ellipse
+              cx="569"
+              cy="37"
+              rx="332"
+              ry="37"
+              transform="rotate(-21 569 37)"
+              fill="url(#aq-pool)"
+            />
+            <ellipse
+              cx="352"
+              cy="228"
+              rx="254"
+              ry="14"
+              transform="rotate(-22 352 228)"
+              fill="url(#aq-pool)"
+            />
+            <ellipse
+              cx="241"
+              cy="336"
+              rx="360"
+              ry="13"
+              transform="rotate(-17 241 336)"
+              fill="url(#aq-pool)"
+            />
+            <ellipse
+              cx="44"
+              cy="138"
+              rx="132"
+              ry="22"
+              transform="rotate(-12 44 138)"
+              fill="url(#aq-pool)"
+            />
+            <g stroke="#fff" opacity=".68">
+              <path
+                stroke-width="8"
+                d="M-65 274Q65 220 119 181C183 133 260 165 319 137S425 52 517 50 608-13 738-27M128 175C152 103 63 81 78-59"
+              />
+              <path
+                stroke-width="4"
+                d="M-62 65C145 62 179 27 227 22S358 57 332 130Q322 199 492 185C567 179 672 116 775 64M237 23Q293 10 344-39M87 104Q130 159 251 145"
+              />
+              <path
+                stroke-width="6"
+                d="M-6 436C133 261 222 347 286 277S292 180 387 176M295 269Q359 243 514 260M-75 199Q-4 172 111 186"
+              />
+            </g>
+          </g>
+        </defs>
+        <use href="#aq-edge" />
+        <use
+          href="#aq-edge"
+          transform="translate(1526,936) rotate(184) scale(1.06,.94)"
+        />
+      </svg>
+      <svg
+        id="aq-loader"
+        viewBox="0 0 500 376"
+        role="progressbar"
+        aria-label="Loading portfolio"
+        aria-valuemin="0"
+        aria-valuemax="100"
+        aria-valuenow="0"
+      >
+        <defs>
+          <linearGradient id="aq-pane" x1="0" y1="0" x2=".22" y2="1">
+            <stop stop-color="#e3f7f7" />
+            <stop offset=".23" stop-color="#fbfefd" />
+            <stop offset=".68" stop-color="#f5fdfc" />
+            <stop offset="1" stop-color="#c8ecf1" />
+          </linearGradient>
+          <linearGradient id="aq-depth" x1=".53" y1="0" x2=".46" y2="1">
+            <stop stop-color="#c8fcf7" />
+            <stop offset=".085" stop-color="#84e6e7" />
+            <stop offset=".48" stop-color="#5ccdd7" />
+            <stop offset=".84" stop-color="#39b5c7" />
+            <stop offset="1" stop-color="#238fa8" />
+          </linearGradient>
+          <linearGradient id="aq-lightshaft" x2=".12" y2="1">
+            <stop stop-color="#fffff0" stop-opacity=".87" />
+            <stop offset="1" stop-color="#edffff" stop-opacity=".02" />
+          </linearGradient>
+          <linearGradient id="aq-glass" x2="0" y2="1">
+            <stop stop-color="#5b9eac" />
+            <stop offset=".13" stop-color="#f5ffff" />
+            <stop offset=".38" stop-color="#effffe" />
+            <stop offset=".67" stop-color="#b6e0e5" />
+            <stop offset=".89" stop-color="#fbffff" />
+            <stop offset="1" stop-color="#6fa8b0" />
+          </linearGradient>
+          <linearGradient id="aq-wall">
+            <stop stop-color="#217f99" stop-opacity=".42" />
+            <stop offset=".009" stop-color="#e5fffe" stop-opacity=".8" />
+            <stop offset=".018" stop-color="#68bbcc" stop-opacity=".45" />
+            <stop offset=".024" stop-color="#fff" stop-opacity=".91" />
+            <stop offset=".036" stop-color="white" stop-opacity=".1" />
+            <stop offset=".095" stop-color="#b5ffff" stop-opacity="0" />
+            <stop offset=".88" stop-color="#afffff" stop-opacity="0" />
+            <stop offset=".954" stop-color="#eefef9" stop-opacity=".37" />
+            <stop offset=".969" stop-color="white" stop-opacity=".95" />
+            <stop offset=".979" stop-color="#7dbfcc" stop-opacity=".58" />
+            <stop offset=".991" stop-color="#e3ffff" stop-opacity=".7" />
+            <stop offset="1" stop-color="#42889b" stop-opacity=".88" />
+          </linearGradient>
+          <linearGradient id="aq-floor" x2="0" y2="1">
+            <stop stop-color="#fffde5" />
+            <stop offset="1" stop-color="#7bb9bd" />
+          </linearGradient>
+          <linearGradient id="aq-reed" x2=".3" y2="1">
+            <stop stop-color="#cced99" />
+            <stop offset=".46" stop-color="#52bba6" />
+            <stop offset="1" stop-color="#08768d" />
+          </linearGradient>
+          <linearGradient id="aq-kelp" x1=".6" x2=".39" y2="1">
+            <stop stop-color="#87d5b1" />
+            <stop offset=".55" stop-color="#179c97" />
+            <stop offset="1" stop-color="#0b516b" />
+          </linearGradient>
+          <linearGradient id="aq-stream" x2="0" y2="1">
+            <stop stop-color="#aff8ff" stop-opacity="0" />
+            <stop offset=".25" stop-color="#8bdae6" stop-opacity=".54" />
+            <stop offset=".58" stop-color="#68c6d5" />
+            <stop offset="1" stop-color="#91f4ec" />
+          </linearGradient>
+          <linearGradient id="aq-fin" x2=".15" y2="1">
+            <stop stop-color="#ffcc61" />
+            <stop offset=".56" stop-color="#f69943" />
+            <stop offset="1" stop-color="#ffe4a6" />
+          </linearGradient>
+          <radialGradient id="aq-sandlight">
+            <stop stop-color="#fffeda" stop-opacity=".8" />
+            <stop offset="1" stop-color="#9ffffb" stop-opacity="0" />
+          </radialGradient>
+          <radialGradient id="aq-base">
+            <stop stop-color="#23b5c6" stop-opacity=".39" />
+            <stop offset=".72" stop-color="#6bd8da" stop-opacity=".23" />
+            <stop offset="1" stop-color="#8ee2ec" stop-opacity="0" />
+          </radialGradient>
+          <radialGradient id="aq-air" cx=".28" cy=".26" r=".72">
+            <stop stop-color="#fff" />
+            <stop offset=".33" stop-color="#ebffff" stop-opacity=".5" />
+            <stop offset=".64" stop-color="#b3eefa" stop-opacity=".24" />
+            <stop offset="1" stop-color="#fff" stop-opacity=".74" />
+          </radialGradient>
+          <path
+            id="aq-tank"
+            d="M90 112H410V293Q410 309 394 309H106Q90 309 90 293Z"
+          />
+          <clipPath id="aq-inside">
+            <path d="M95 111H405V292Q405 301 393 301H107Q95 301 95 292Z" />
+          </clipPath>
+          <clipPath id="aq-waterline">
+            <path id="aq-region" />
+          </clipPath>
+          <path id="aq-blade" d="M0 0 C-14-25 6-41-6-66 C17-48-2-28 0 0" />
+          <path id="aq-leaf" d="M0 0 Q-5-25-37-39C-27-17-10-14 0 0" />
+          <path
+            id="aq-rock"
+            d="M-19 0Q-19-8-7-12C5-16 16-9 18-2Q18 4-19 0Z"
+          />
+          <linearGradient id="aq-jade" x1="0" y1="0" x2=".6" y2="1">
+            <stop stop-color="#f7ffff" />
+            <stop offset=".54" stop-color="#a8eced" />
+            <stop offset="1" stop-color="#398ba2" />
+          </linearGradient>
+          <linearGradient id="aq-hull" x2=".9" y2=".1">
+            <stop stop-color="#e6ffff" />
+            <stop offset=".51" stop-color="#65c1cd" />
+            <stop offset="1" stop-color="#15637b" />
+          </linearGradient>
+          <linearGradient id="aq-gilt">
+            <stop stop-color="#cc8132" />
+            <stop offset=".4" stop-color="#ffe7a6" />
+            <stop offset="1" stop-color="#d09237" />
+          </linearGradient>
+          <radialGradient id="aq-shadow">
+            <stop stop-color="#1e889c" stop-opacity=".27" />
+            <stop offset="1" stop-color="#2d839c" stop-opacity="0" />
+          </radialGradient>
+          <radialGradient id="aq-shine">
+            <stop stop-color="#ffdd79" />
+            <stop offset="1" stop-color="#fff1ac" stop-opacity="0" />
+          </radialGradient>
+        </defs>
+        <ellipse cx="250" cy="311" rx="207" ry="15" fill="url(#aq-shadow)" />
+        <ellipse cx="246" cy="317" rx="230" ry="32" fill="url(#aq-base)" />
+        <ellipse cx="250" cy="312" rx="176" ry="7" fill="url(#aq-base)" />
+        <path
+          d="M57 324Q164 329 255 318T440 320M181 334Q289 323 333 329"
+          stroke="#fff"
+          fill="none"
+          opacity=".86"
+          stroke-width="1.7"
+        />
+        <use
+          href="#aq-tank"
+          fill="url(#aq-pane)"
+          stroke="#6facb9"
+          stroke-width="1.4"
+        />
+        <path
+          d="M91 114Q94 106 101 106H399Q407 106 409 114"
+          stroke="#aad3db"
+          fill="#e4f7f8"
+          stroke-width="1.4"
+        />
+        <path
+          d="M97 112Q99 108 104 108H395Q402 108 402 112Z"
+          fill="white"
+        />
+        <g clip-path="url(#aq-inside)">
+          <path
+            d="M111 115H387L400 299H99Z"
+            fill="none"
+            stroke="#b1dbe0"
+            opacity=".63"
+            stroke-width="1.25"
+          />
+          <path
+            d="M92 293Q123 280 202 289T342 290Q370 277 408 286V303H92Z"
+            fill="#c8e7de"
+          />
+          <path
+            id="aq-backwave"
+            fill="#b6eeec"
+            stroke="#38aabc"
+            stroke-width="1"
+          />
+          <g clip-path="url(#aq-waterline)">
+            <rect
+              id="aq-fill"
+              x="90"
+              y="123"
+              width="320"
+              height="181"
+              fill="url(#aq-depth)"
+            />
+            <ellipse
+              id="aq-sunpool"
+              cx="253"
+              cy="239"
+              rx="167"
+              ry="123"
+              fill="url(#aq-sandlight)"
+              opacity=".53"
+            />
+            <path
+              id="aq-beams"
+              fill="url(#aq-lightshaft)"
+              opacity=".29"
+              d="M145-7H166L72 200H10ZM186-7H194L124 184H95ZM265-7H355L230 202H95ZM369-7H385L327 202H264Z"
+            />
+            <g
+              id="aq-dapple"
+              fill="none"
+              stroke="#eaffff"
+              stroke-width="1.2"
+              opacity=".44"
+            >
+              <path
+                d="M70 290Q109 279 131 286T171 287Q202 278 238 283T318 283Q355 273 412 286M84 295Q120 294 167 287T240 295Q253 300 304 287Q339 278 367 296M242 282Q259 289 277 291M153 284Q173 291 176 303"
+              />
+              <path
+                d="M78 274Q114 261 157 269T228 271M317 270Q379 255 400 270"
+                opacity=".56"
+              />
+            </g>
+            <g id="aq-motes" fill="#fff" />
+            <g id="aq-fish">
+              <path
+                id="aq-tail"
+                d="M-10 0Q-16-8-23-7Q-20 0-23 7Q-17 7-10 0"
+                fill="url(#aq-fin)"
+              />
+              <path
+                d="M-10-2Q-8-11 0-9L7-4M-4 4Q-5 10 1 10L4 4"
+                fill="#f08a40"
+              />
+              <path
+                d="M-13 0Q0-15 14 0Q1 12-13 0"
+                fill="url(#aq-fin)"
+                stroke="#d97939"
+                stroke-width=".55"
+              />
+              <path
+                d="M-11 0Q-5-6 2-6Q-4-1 0 4Q-6 3-11 0"
+                fill="#fff6ce"
+              />
+              <path d="M-2 2Q3 5 12 .9Q5 7-2 5" fill="#fff9dc" />
+              <circle cx="8" cy="-1.5" r="1.45" fill="#744020" />
+              <circle cx="8.35" cy="-1.95" r=".5" fill="white" />
+            </g>
+            <g
+              id="aq-airtrail"
+              fill="url(#aq-air)"
+              stroke="#edffff"
+              stroke-width=".55"
+            />
+          </g>
+          <g id="aq-garden">
+            <g transform="translate(359 299)">
+              <use
+                href="#aq-blade"
+                fill="url(#aq-kelp)"
+                transform="rotate(27) scale(1.1 1.02)"
+              />
+              <use
+                href="#aq-blade"
+                fill="url(#aq-reed)"
+                transform="rotate(11) scale(1.36 1.25)"
+              />
+              <use
+                href="#aq-leaf"
+                fill="url(#aq-kelp)"
+                transform="rotate(18) scale(.91 1.15)"
+              />
+              <use
+                href="#aq-blade"
+                fill="url(#aq-reed)"
+                transform="rotate(-14) scale(1 .89)"
+              />
+              <use
+                href="#aq-leaf"
+                fill="url(#aq-kelp)"
+                transform="scale(-1.01 .94)"
+              />
+              <use
+                href="#aq-leaf"
+                fill="url(#aq-reed)"
+                transform="scale(-1.04 .63)"
+              />
+              <use
+                href="#aq-leaf"
+                fill="#3ca8a2"
+                transform="scale(1.24 .74)"
+              />
+              <path
+                d="M0-2Q-14-20-30-27M0 0Q-1-22 12-46M1 0Q18-23 33-34"
+                fill="none"
+                stroke="#b9f1c5"
+                stroke-width=".75"
+                opacity=".8"
+              />
+            </g>
+            <g transform="translate(129 300) scale(-.63 .55)">
+              <use
+                href="#aq-blade"
+                fill="url(#aq-reed)"
+                transform="rotate(25)"
+              />
+              <use
+                href="#aq-blade"
+                fill="url(#aq-kelp)"
+                transform="rotate(-9)"
+              />
+              <use href="#aq-leaf" fill="url(#aq-reed)" />
+              <use
+                href="#aq-leaf"
+                fill="url(#aq-kelp)"
+                transform="scale(-.95 .76)"
+              />
+            </g>
+            <path
+              d="M91 293Q123 289 181 297T334 295Q367 290 415 291L418 308H87Z"
+              fill="url(#aq-floor)"
+            />
+            <use
+              href="#aq-rock"
+              transform="translate(109 295) scale(1.08 .73)"
+              fill="#36889c"
+            />
+            <use
+              href="#aq-rock"
+              transform="translate(124 298) scale(.68 .67)"
+              fill="url(#aq-floor)"
+            />
+            <use
+              href="#aq-rock"
+              transform="translate(151 299) scale(.83 .34)"
+              fill="#d5e8d9"
+            />
+            <use
+              href="#aq-rock"
+              transform="translate(384 295) scale(1.29 1.38)"
+              fill="#226d82"
+            />
+            <use
+              href="#aq-rock"
+              transform="translate(361 296) scale(.9 .83)"
+              fill="url(#aq-floor)"
+            />
+            <use
+              href="#aq-rock"
+              transform="translate(335 299) scale(1.04 .62)"
+              fill="#5b9fa9"
+            />
+            <use
+              href="#aq-rock"
+              transform="translate(314 300) scale(.45 .36)"
+              fill="#fff7d9"
+            />
+            <use
+              href="#aq-rock"
+              transform="translate(385 300) scale(.77 .54)"
+              fill="#80c6c9"
+            />
+          </g>
+          <g id="aq-impact">
+            <ellipse cx="0" cy="0" rx="29" ry="8" fill="url(#aq-sandlight)" />
+            <ellipse
+              id="aq-ring"
+              rx="24"
+              ry="3.3"
+              fill="none"
+              stroke="#fff"
+              stroke-width="1.1"
+            />
+            <g id="aq-foam" fill="#fbfffa" />
+          </g>
+          <path id="aq-seam" fill="none" stroke="white" stroke-width="2.2" />
+          <path
+            id="aq-gleam"
+            fill="none"
+            stroke="#fff"
+            stroke-linecap="round"
+            stroke-width=".85"
+            stroke-dasharray="20 6 34 8 2 4 10 23"
+          />
+        </g>
+        <path
+          d="M93 115H407M93 301H407"
+          stroke="url(#aq-glass)"
+          stroke-width="4"
+          fill="none"
+        />
+        <path
+          d="M93 113H407"
+          stroke="#8abfca"
+          stroke-width="5.5"
+          stroke-linecap="round"
+        />
+        <path
+          d="M93 112.7H407"
+          stroke="#f6ffff"
+          stroke-width="3.2"
+          stroke-linecap="round"
+        />
+        <g id="aq-pour">
+          <g id="aq-run">
+            <path id="aq-ribbon" fill="url(#aq-stream)" />
+            <path
+              id="aq-thread"
+              fill="none"
+              stroke="#fff"
+              stroke-width="2"
+              stroke-linecap="round"
+            />
+            <path
+              id="aq-flash"
+              fill="none"
+              stroke="#fff"
+              stroke-width="1.2"
+              stroke-linecap="round"
+              stroke-dasharray="16 15 7 30 23 13"
+            />
+          </g>
+          <g id="aq-last" stroke="#67cddc" stroke-width=".72">
+            <ellipse cy="0" rx="3.6" ry="5.1" fill="url(#aq-air)" />
+            <ellipse cx="-1" cy="-2" rx="1.1" ry="1.7" fill="#fff" />
+          </g>
+          <g id="aq-splash" fill="#91e6ef" stroke="white" stroke-width=".55" />
+        </g>
+        <g id="aq-ship" transform="translate(101,92)">
+          <ellipse cy="1" rx="45" ry="4.3" fill="url(#aq-shadow)" />
+          <g id="aq-paper" stroke-linejoin="round">
+            <path
+              d="M-41-21 -4-19 43-25 23-2 -24 0Z"
+              fill="url(#aq-jade)"
+              stroke="#428b9a"
+              stroke-width=".75"
+            />
+            <path d="M-41-21 -6-18 43-25 21-9 -28-11Z" fill="#226a7c" />
+            <path
+              d="M-41-21 -6-18 43-25"
+              stroke="url(#aq-gilt)"
+              stroke-width="1.1"
+              fill="none"
+            />
+            <path
+              d="M-29-10 -3-43 25-11Z"
+              fill="url(#aq-jade)"
+              stroke="#52949e"
+              stroke-width=".8"
+            />
+            <path
+              d="M-3-43 25-11 0-8Z"
+              fill="#fffcf1"
+              stroke="url(#aq-gilt)"
+              stroke-width=".96"
+            />
+            <path d="M-3-42 0-6" stroke="white" fill="none" />
+            <path
+              d="M-41-21 -1-12 0 0 -24 0Z"
+              fill="url(#aq-jade)"
+              stroke="#3a879b"
+              stroke-width=".65"
+            />
+            <path
+              d="M-41-21 -1-12 -24 0Z"
+              fill="url(#aq-hull)"
+              stroke="#d9fcff"
+              stroke-width=".7"
+            />
+            <path d="M-24 0 -1-12 0 0Z" fill="#31778b" />
+            <path
+              d="M-1-12 43-25 23-1 0 0Z"
+              fill="url(#aq-hull)"
+              stroke="#17677c"
+              stroke-width=".65"
+            />
+            <path d="M-1-12 23-1 0 0Z" fill="#89cbd1" />
+            <path
+              d="M-24 0 -1-12 23-1M-1-12 0 0"
+              stroke="#e9ffff"
+              stroke-width=".8"
+              fill="none"
+            />
+            <path
+              d="M-41-21 -1-12 43-25"
+              fill="none"
+              stroke="url(#aq-gilt)"
+              stroke-width="1.6"
+            />
+            <path
+              d="M-37-19 -1-11 39-23"
+              fill="none"
+              stroke="white"
+              stroke-width=".65"
+            />
+          </g>
+          <g id="aq-sun" transform="translate(34,-36)">
+            <circle r="16" fill="url(#aq-shine)" opacity=".53" />
+            <path
+              d="M0-8Q.85-.85 6.5 0 1 .8 0 8Q-1 .8-6.5 0-.85-.85 0-8Z"
+              fill="#ffc865"
+              stroke="#bc7e2d"
+              stroke-width=".7"
+            />
+            <path d="M0-4 1 0 0 4-1 0Z" fill="#fff" />
+          </g>
+        </g>
+        <use
+          href="#aq-tank"
+          fill="url(#aq-wall)"
+          stroke="#77b6c2"
+          stroke-width=".83"
+        />
+        <g clip-path="url(#aq-inside)">
+          <path
+            d="M108 116H144L95 224V143ZM149 116H156L95 252V239ZM403 198V233L371 303H353Z"
+            fill="white"
+            opacity=".23"
+          />
+          <path
+            d="M103 127V163M103 169V175M396 260V290Q396 296 389 296"
+            stroke="white"
+            fill="none"
+            stroke-width="2.3"
+            stroke-linecap="round"
+            opacity=".84"
+          />
+        </g>
+        <path
+          d="M94 293Q94 305 106 305H394Q406 305 406 293"
+          stroke="url(#aq-glass)"
+          stroke-width="6"
+          fill="none"
+        />
+        <path
+          d="M102 307H398M123 302H386"
+          stroke="#448d99"
+          stroke-width=".63"
+          opacity=".78"
+        />
+      </svg>
+    </div>
+    <script>
+      ;(() => {
+        const root = document.getElementById('aquarium')
+        if (!root) return
+        const hash = location.hash.slice(1)
+        if (
+          hash === 'index' ||
+          hash === 'credentials' ||
+          hash === 'other' ||
+          hash.startsWith('section-')
+        ) {
+          root.remove()
+          return
+        }
+        document.documentElement.classList.add('aq-loading')
+        const cache = {}
+        const q = (id) =>
+          cache[id] || (cache[id] = document.getElementById('aq-' + id))
+        const { sin, cos, PI, exp, min, max, abs, sqrt } = Math
+        let storedOff = false
+        try {
+          storedOff =
+            JSON.parse(localStorage.getItem('abe.drifting.boat.v1'))
+              ?.motionOff === true
+        } catch {}
+        const reduced =
+          matchMedia('(prefers-reduced-motion: reduce)').matches || storedOff
+        const clamp = (x) => max(0, min(1, x))
+        const smooth = (v) => v * v * (3 - 2 * v)
+        const ease = (a, b, x) => smooth(clamp((x - a) / (b - a)))
+        const pos = (el, x, y, tail = '') =>
+          el.setAttribute('transform', 'translate(' + x + ' ' + y + ') ' + tail)
+        const d = (id, path) => q(id).setAttribute('d', path)
+        const alpha = (id, value) => q(id).setAttribute('opacity', value)
+        function dots(id, n) {
+          const nodes = [],
+            parent = q(id)
+          for (let i = 0; i < n; i++) {
+            const c = document.createElementNS(
+              'http://www.w3.org/2000/svg',
+              'circle',
+            )
+            parent.appendChild(c)
+            nodes.push((x, y, r, a) => {
+              c.setAttribute('cx', x)
+              c.setAttribute('cy', y)
+              c.setAttribute('r', r)
+              c.setAttribute('opacity', a)
+            })
+          }
+          return nodes
+        }
+        const fizz = dots('airtrail', 32),
+          froth = dots('foam', 20),
+          drops = dots('splash', 11),
+          pearl = dots('motes', 24)
+        function paint(progress, time, flow, cutoff, enddrop) {
+          const p = clamp(progress),
+            t = reduced ? 0 : time,
+            f = reduced ? 0 : clamp(flow)
+          const y = 263 - 136 * p,
+            depth = 301 - y
+          const jet = (h) =>
+            159 +
+            0.091 * (h - 108) -
+            0.00135 * max(0, 109 - h) ** 2 +
+            1.3 * sin(t * 4.32 - 0.017 * h) +
+            0.68 * sin(0.093 * h - 10 * t)
+          const ix = jet(y)
+          q('loader').setAttribute('aria-valuenow', Math.round(p * 100))
+          function height(x) {
+            const r = abs(x - ix)
+            return (
+              y +
+              1.9 * sin(0.048 * x - 4 * t) +
+              1.07 * cos(0.083 * x - 3 * t + 0.4) +
+              f *
+                (3.2 * cos(0.14 * r - 9.8 * t) * exp(-r / 88) +
+                  6 * exp(-((r / 9) ** 2)) -
+                  3.3 * exp(-(((r - 15) / 9) ** 2))) -
+              3.2 * exp(-((x - 95) ** 2) / 33) -
+              3.2 * exp(-((x - 405) ** 2) / 33)
+            )
+          }
+          let wave = '',
+            back = ''
+          for (let x = 94; x <= 406; x += 3) {
+            wave += (wave ? 'L' : 'M') + x + ' ' + height(x).toFixed(2)
+            back +=
+              (back ? 'L' : 'M') +
+              x +
+              ' ' +
+              (y - 4 + 2.35 * sin(4.4 * t + 0.039 * x)).toFixed(2)
+          }
+          const close = 'V311H92Z'
+          d('backwave', back + close)
+          d('region', wave + close)
+          d('seam', wave)
+          d('gleam', wave)
+          pos(q('gleam'), 0, 3.6)
+          q('fill').setAttribute('y', y - 11)
+          q('fill').setAttribute('height', depth + 18)
+          pos(q('beams'), sin(t * 0.77) * 12, y)
+          pos(q('dapple'), 6 * sin(t * 1.33), 2 * cos(t * 2.1))
+          q('sunpool').setAttribute('cy', y + 6)
+          const bx = 238 + 36 * smooth(p) + 2.2 * sin(2.46 * t),
+            by = (height(bx - 20) + height(bx + 20) + height(bx)) / 3
+          const tilt = (height(bx + 29) - height(bx - 29)) * 0.79
+          pos(q('ship'), bx, by + 0.7, 'rotate(' + tilt + ') scale(.95)')
+          pos(
+            q('sun'),
+            33,
+            -36,
+            'scale(' + (1 + 0.092 * sin(5 * t) + 0.49 * ease(0.93, 1, p)) + ')',
+          )
+          const fy = y + depth * (0.57 + 0.06 * sin(3 * t))
+          pos(
+            q('fish'),
+            210 + 94 * smooth(p),
+            fy,
+            'rotate(' + 3.8 * sin(3.8 * t) + ')',
+          )
+          q('tail').setAttribute(
+            'transform',
+            'translate(-11 0) scale(' +
+              (1 + 0.21 * sin(t * 13)) +
+              ',1) translate(11 0)',
+          )
+          pearl.forEach((point, i) =>
+            point(
+              110 + ((i * 71.2) % 285) + 4 * sin(i + t),
+              299 - ((i * 39.73 + t * 6.3) % 176),
+              0.47 + ((i * 0.326) % 1),
+              0.39 + 0.4 * sin(i + 2 * t),
+            ),
+          )
+          const hit = height(ix),
+            head = 1 + (hit - 1) * cutoff ** 2
+          const dy = 4 + (hit - 4) * enddrop ** 2
+          pos(q('last'), jet(dy), dy)
+          alpha('last', ease(0.16, 0.62, enddrop) * (1 - ease(0.93, 1, enddrop)))
+          alpha('run', 1 - ease(0.91, 1, cutoff))
+          let l = '',
+            r = '',
+            streak = '',
+            spark = ''
+          for (let i = 0; i <= 40; i++) {
+            const s = i / 40,
+              h = head + (hit - head) * s,
+              x = jet(h),
+              w =
+                (6.9 -
+                  3.8 * sqrt(h / 265) +
+                  0.75 * sin(0.12 * h - 12 * t) +
+                  0.28 * sin(h * 0.29 - t * 14) +
+                  1.4 * s ** 9) *
+                (1 - 0.69 * cutoff)
+            l += (i ? 'L' : 'M') + (x - w).toFixed(2) + ' ' + h.toFixed(2)
+            r = 'L' + (x + w).toFixed(2) + ' ' + h.toFixed(2) + r
+            streak +=
+              (i ? 'L' : 'M') + (x - 0.48 * w).toFixed(2) + ' ' + h.toFixed(2)
+            spark +=
+              (i ? 'L' : 'M') + (x + 0.64 * w).toFixed(2) + ' ' + h.toFixed(2)
+          }
+          d('ribbon', l + r + 'Z')
+          d('thread', streak)
+          d('flash', spark)
+          q('flash').setAttribute('stroke-dashoffset', -412 * t)
+          alpha('pour', f)
+          alpha('impact', f)
+          pos(q('impact'), ix, hit)
+          const age = (t * 2.2) % 1
+          q('ring').setAttribute('rx', 15 + age * 29)
+          alpha('ring', 1 - age)
+          froth.forEach((pt, i) =>
+            pt(
+              14 * sin(17 * i + 3 * t),
+              3 * sin(i * 1.1 + 12 * t),
+              1.6 + 1.3 * cos(5 * t + i),
+              0.43 + 0.46 * sin(i + 8 * t),
+            ),
+          )
+          drops.forEach((pt, i) => {
+            const u = (t * (1.64 + (i % 3) * 0.47) + i * 0.276) % 1
+            pt(
+              ix + (i % 2 ? -1 : 1) * (5 + u * (16 + i * 1.16)),
+              hit - (12 + (i % 5) * 2.9) * 4 * u * (1 - u),
+              1.07 + (i % 3) * 0.54,
+              sin(PI * u),
+            )
+          })
+          fizz.forEach((pt, i) => {
+            const u = (i * 0.727 + t * (0.83 + (i % 7) * 0.091)) % 1
+            if (i < 23)
+              pt(
+                ix +
+                  (i % 2 ? 1 : -1) * (u * (12 + i * 1.35)) +
+                  7 * u * sin(u * 6 + i),
+                hit + min(depth - 4, 15 + 3.26 * i) * sin(PI * u),
+                1.1 + (i % 5) * 0.48,
+                f * sin(PI * u),
+              )
+            else
+              pt(
+                328 + 13 * sin(i * 6.72 + u * 4),
+                291 - u * depth,
+                1 + (i % 4) * 0.85,
+                0.8 * sin(PI * u),
+              )
+          })
+        }
+        let target = 0.16,
+          display = 0,
+          t = 0,
+          isReady = false,
+          finishAt = -1,
+          exiting = false,
+          removed = false,
+          raf = 0,
+          last = performance.now()
+        function cleanup() {
+          if (removed) return
+          removed = true
+          cancelAnimationFrame(raf)
+          root.remove()
+          document.documentElement.classList.remove('aq-loading', 'aq-fading')
+          delete window.__aq
+        }
+        function dismiss(instant = false) {
+          if (exiting || removed) return
+          exiting = true
+          if (instant || reduced || document.body.classList.contains('paused')) {
+            cleanup()
+            return
+          }
+          document.documentElement.classList.add('aq-fading')
+          root.classList.add('aq-exit')
+          root.addEventListener('transitionend', cleanup, { once: true })
+          setTimeout(cleanup, 750)
+        }
+        function step(now) {
+          if (removed) return
+          const dt = min(0.05, max(0, (now - last) / 1000))
+          last = now
+          t += dt
+          const goal = isReady ? 1 : min(0.92, max(target, min(0.36, t * 0.18)))
+          if (isReady) {
+            display = min(1, display + dt * 0.48)
+          } else {
+            const delta = (goal - display) * (1 - exp(-dt * 4.5))
+            display = min(goal, display + min(dt * 0.52, max(0, delta)))
+          }
+          const fill = 0.66 * display + 0.34 * smooth(display)
+          if (isReady && display >= 0.89 && finishAt < 0) finishAt = t
+          const since = finishAt < 0 ? -1 : t - finishAt
+          const cutoff = since < 0 ? 0 : clamp(since / 0.31)
+          const enddrop = since < 0 ? 0 : clamp((since - 0.136) / 0.272)
+          const flow = since < 0 ? 1 : 1 - ease(0.35, 0.62, since)
+          paint(fill, t, flow, cutoff, enddrop)
+          if (since >= 0.56) dismiss(false)
+          if (!removed) raf = requestAnimationFrame(step)
+        }
+        if (reduced) {
+          paint(0.74, 0, 0, 1, 1)
+        } else {
+          paint(0, 0, 1, 0, 0)
+          raf = requestAnimationFrame(step)
+        }
+        const safety = setTimeout(() => {
+          isReady = true
+          if (reduced) dismiss(true)
+        }, 9000)
+        window.__aq = {
+          set(v) {
+            if (v > target) target = min(0.96, v)
+          },
+          done(instant = false) {
+            clearTimeout(safety)
+            isReady = true
+            target = 1
+            if (instant || reduced) {
+              if (reduced && !instant) paint(1, 0, 0, 1, 1)
+              dismiss(true)
+            }
+          },
+        }
+      })()
+    </script>
     <main id="home">
       <canvas id="lake" aria-hidden="true"></canvas>
       <div class="shade"></div>
@@ -123,6 +1027,9 @@
       ><a class="fallback" href="work.html">Browse all work</a></noscript
     >
     <script src="vendor/three/three.r170.min.js"></script>
+    <script>
+      window.__aq && window.__aq.set(0.44)
+    </script>
     <script src="app.js"></script>
   </body>
 </html>

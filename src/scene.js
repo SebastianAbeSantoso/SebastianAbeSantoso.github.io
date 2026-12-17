@@ -43,9 +43,15 @@ export function studio({ asset, choose, rest, highlight, score }) {
   const sea = lake(scene),
     boat = createWoodenBoat(scene),
     deck = boat.group
-  const tools = workshop(asset, () => {
-      dirty = true
-    }),
+  const tools = workshop(
+      asset,
+      () => {
+        dirty = true
+      },
+      (done, total) => {
+        if (total > 0) window.__aq?.set(0.62 + 0.3 * (done / total))
+      },
+    ),
     { pending: loading } = tools,
     set = tools.props(deck),
     all = set.anchors
@@ -531,8 +537,10 @@ export function studio({ asset, choose, rest, highlight, score }) {
       ready &&
       !renderer.getContext().isContextLost() &&
       !document.body.classList.contains('ready')
-    )
+    ) {
       document.body.classList.add('ready')
+      window.__aq?.done()
+    }
   }
   Promise.all(loading).then(() => {
     ready = true

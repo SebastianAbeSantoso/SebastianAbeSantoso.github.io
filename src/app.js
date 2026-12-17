@@ -15,6 +15,7 @@ import {
 import works from '../data/works.json'
 const $ = (s) => document.querySelector(s),
   $$ = (s) => [...document.querySelectorAll(s)]
+window.__aq?.set(0.6)
 const asset = (p) => window.FILES?.[p] || p
 const audio = createAudioEngine(),
   viewer = $('#viewer'),
@@ -167,6 +168,7 @@ try {
 } catch (e) {
   console.warn('Showing the still lake.', e)
   body.classList.add('static')
+  window.__aq?.done(true)
 }
 $('#play').onclick = () => {
   labels(false)
@@ -518,6 +520,7 @@ function route() {
       upgradeIndex(paper)
     }
     if (!catalog.open) catalog.showModal()
+    window.__aq?.done(true)
     const target =
       document.getElementById(key) || document.getElementById('section-' + key)
     if (target) target.scrollIntoView()
