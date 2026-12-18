@@ -6,25 +6,53 @@ import { loadFigure } from './model.mjs'
 const T = window.THREE
 export function workshop(asset, changed, onProgress) {
   const cache = new Map(),
-    loader = new T.TextureLoader(),
-    pending = []
-  let settled = 0
-  function texture(path, pixel = false) {
-    if (cache.has(path)) return cache.get(path)
-    let finish
-    pending.push(new Promise((r) => (finish = r)))
-    const loaded = () => {
+    loader = new T.TextureLoader()
+  let pending = [],
+    total = 0,
+    settled = 0
+  function track() {
+    if (!pending) return () => {}
+    total++
+    let done = false
+    return () => {
+      if (done) return
+      done = true
       settled++
-      onProgress?.(settled, pending.length)
-      finish()
+      onProgress?.(settled, total)
+    }
+  }
+  function texture(path, pixel = false, shared = true) {
+    if (shared && cache.has(path)) return cache.get(path)
+    let finish
+    const mark = track()
+    pending?.push(new Promise((r) => (finish = r)))
+    const loaded = () => {
+      mark()
+      finish?.()
       changed()
     }
     const map = loader.load(asset(path), loaded, undefined, loaded)
     map.colorSpace = T.SRGBColorSpace
     map.anisotropy = pixel ? 1 : 4
     if (pixel) map.magFilter = T.NearestFilter
-    cache.set(path, map)
+    if (shared) cache.set(path, map)
     return map
+  }
+  // Each device owns its screen maps. A full set of three game stills fits
+  // without churn, and switching projects can release the old GPU textures.
+  function screenCache(limit, create) {
+    const maps = new Map()
+    return (key, ...args) => {
+      const map = maps.get(key) ?? create(...args)
+      maps.delete(key)
+      maps.set(key, map)
+      if (maps.size > limit) {
+        const oldest = maps.keys().next().value
+        maps.get(oldest).dispose()
+        maps.delete(oldest)
+      }
+      return map
+    }
   }
   const material = (color, more = {}) =>
     new T.MeshStandardMaterial({ color, roughness: 0.74, ...more })
@@ -149,11 +177,12 @@ export function workshop(asset, changed, onProgress) {
     disk(g, 0, 0.034, 0, 0.166, 0.007, gold)
     disk(g, 0, 0.039, 0, 0.153, 0.006, jade)
     const file = isMo ? 'art/mochi.bin' : 'art/figurine.bin'
-    const map = texture(isMo ? 'art/weave.png' : 'art/eyes.png', true)
+    const map = texture(isMo ? 'art/weave.png' : 'art/eyes.webp', true)
     const colors = [
       0x392e40, 0xffdcc6, 0xcdddf3, 0x923c35, 0x6e5367, 0xffffff, 0xbd915e,
       0xfad671,
     ]
+    const markModel = track()
     const model = loadFigure(file, asset)
       .then((groups) => {
         for (const { slot: i, position, uv } of groups) {
@@ -175,6 +204,7 @@ export function workshop(asset, changed, onProgress) {
             0,
           ).scale.setScalar(0.64)
         }
+        batch(g, { tint: true })
       })
       .catch((err) => {
         console.warn('Using the portfolio still for ' + file, err)
@@ -189,11 +219,10 @@ export function workshop(asset, changed, onProgress) {
         )
       })
       .finally(() => {
-        settled++
-        onProgress?.(settled, pending.length)
+        markModel()
         changed()
       })
-    pending.push(model)
+    pending?.push(model)
     return g
   }
   function handheld(path, placeholder) {
@@ -203,7 +232,7 @@ export function workshop(asset, changed, onProgress) {
     box(g, 0, 0.009, 0.051, 0.425, 0.261, 0.012, rubber)
     const gameMap = (path, placeholder) =>
       path
-        ? texture(path, true)
+        ? texture(path, true, false)
         : paint(800, 450, (c, w, h) => {
             c.fillStyle = '#173035'
             c.fillRect(0, 0, w, h)
@@ -223,14 +252,12 @@ export function workshop(asset, changed, onProgress) {
               }),
             )
           })
-    const map = gameMap(path, placeholder)
+    const still = screenCache(3, gameMap)
+    const map = still(path || placeholder, path, placeholder)
     const screen = card(g, 0, 0.009, 0.059, 0.392, 0.2205, map)
     screen.userData.command = 'view'
-    const images = new Map([[path, map]])
     g.display = (file, title) => {
-      const key = file || title
-      if (!images.has(key)) images.set(key, gameMap(file, title))
-      screen.material.map = images.get(key)
+      screen.material.map = still(file || title, file, title)
     }
     for (const s of [-1, 1]) {
       box(g, s * 0.233, 0.166, 0, 0.106, 0.019, 0.05, red)
@@ -306,7 +333,7 @@ export function workshop(asset, changed, onProgress) {
       0.016,
       label('A B E  /  0 1', '#f8dfb7', '#63352a'),
     )
-    return batch(g)
+    return batch(g, { tint: true })
   }
   function terminal(lines) {
     const g = mount()
@@ -341,12 +368,18 @@ export function workshop(asset, changed, onProgress) {
           c.fillText(line, 48, 162 + i * 69)
         })
       })
-    const pages = new Map()
-    const monitor = card(lid, 0, 0.172, 0.026, 0.493, 0.274, drawPage(lines))
-    pages.set(lines.join(), monitor.material.map)
+    const page = screenCache(2, drawPage)
+    const monitor = card(
+      lid,
+      0,
+      0.172,
+      0.026,
+      0.493,
+      0.274,
+      page(lines.join(), lines),
+    )
     g.display = (lines) => {
-      if (!pages.has(lines.join())) pages.set(lines.join(), drawPage(lines))
-      monitor.material.map = pages.get(lines.join())
+      monitor.material.map = page(lines.join(), lines)
     }
     const clay = material(0x503634)
     for (let j = 0; j < 4; j++)
@@ -397,7 +430,7 @@ export function workshop(asset, changed, onProgress) {
         0.008,
         i === 3 ? jade : bronze,
       )
-    return batch(g)
+    return batch(g, { tint: true })
   }
   function letter() {
     const g = mount()
@@ -414,13 +447,14 @@ export function workshop(asset, changed, onProgress) {
     put(g, flap, material(0xe3b987), 0, 0, 0)
     button(g, 0, -0.021, 0.019, 0.035, 0.013, red)
     button(g, 0, -0.021, 0.027, 0.024, 0.004, gold)
-    return g
+    return batch(g, { tint: true })
   }
   function props(deck) {
     const book = mount(deck, 0.135, 0.364, 0.271, -2.13)
     box(book, 0, 0.009, 0, 0.451, 0.02, 0.531, red)
     box(book, 0, 0.043, 0, 0.433, 0.052, 0.518, paper)
     box(book, 0, 0.074, 0, 0.451, 0.014, 0.531, red)
+    batch(book, { tint: true })
     const photo = print('art/Desk.png', 1, true)
     photo.scale.setScalar(0.655)
     book.add(photo)
@@ -435,7 +469,7 @@ export function workshop(asset, changed, onProgress) {
       a = figurine()
     art.add(a)
     const games = mount(deck, -0.2, 0.369, -0.56, -1.93),
-      hand = handheld('art/match3.png')
+      hand = handheld('art/match3.webp')
     games.add(hand)
     hand.rotation.x = -0.72
     hand.scale.setScalar(0.82)
@@ -467,7 +501,7 @@ export function workshop(asset, changed, onProgress) {
       disk(pen, 0, len + 0.018, 0, 0.014, 0.041, gold)
       put(pen, new T.ConeGeometry(0.015, 0.06, 10), bronze, 0, len + 0.066, 0)
     }
-    batch(brush)
+    batch(brush, { tint: true })
     const cardHolder = mount(mail, 0, 0.029, -0.089)
     const portrait = print('art/Stairs.jpg')
     portrait.position.y = 0.266
@@ -500,7 +534,7 @@ export function workshop(asset, changed, onProgress) {
       }
     }
     function replace(w, shot = 0, yaw = 0, mesh = false, dir = 0) {
-      if (w.section === 'art') {
+      if (w.mount === 'print') {
         if (!artCache.has(w.id)) {
           const p = print(w.image, w.ratio, w.medium === 'Pixel art')
           const h = Math.min(0.57 / w.ratio, 0.435)
@@ -516,7 +550,7 @@ export function workshop(asset, changed, onProgress) {
           flat.visible = !photo.visible
           shift = dir
         }
-      } else if (w.section === 'models') {
+      } else if (w.mount === 'figure') {
         if (!models.has(w.id)) models.set(w.id, figurine(true))
         if (modelId !== w.id) {
           setPose(0, false)
@@ -559,8 +593,8 @@ export function workshop(asset, changed, onProgress) {
       setPose,
       object(kind) {
         return {
-          art: upright,
-          models: figure,
+          print: upright,
+          figure,
           games: hand,
           software: computer,
           contact: portrait,
@@ -568,5 +602,12 @@ export function workshop(asset, changed, onProgress) {
       },
     }
   }
-  return { pending, props }
+  return {
+    props,
+    initialLoad() {
+      const loading = Promise.all(pending)
+      pending = null
+      return loading
+    },
+  }
 }

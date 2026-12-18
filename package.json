@@ -2,8 +2,9 @@
   "name": "abe-drifting",
   "private": true,
   "scripts": {
+    "preview": "node tools/preview.mjs",
     "build": "node generate.mjs",
-    "test": "node tools/pack-models.mjs --check && node tools/check.mjs && node tools/state.mjs && node tools/intro.mjs && node tools/performance.mjs"
+    "test": "node tools/pack-models.mjs --check && node tools/check.mjs && node tools/state.mjs && node tools/intro.mjs && node tools/performance.mjs && node tools/ripples.mjs && node tools/meter.mjs"
   },
   "devDependencies": {
     "esbuild": "0.28.2"

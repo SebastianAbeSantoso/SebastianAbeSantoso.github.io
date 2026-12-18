@@ -15,8 +15,8 @@ function glide(u) {
 }
 const profiles = {
   // anchor, yaw, elevation, width and height to reserve, viewing distance
-  art: [[0.285, 0.693, 0.332], -2.055, 0.47, 0.477, 0.54, 1.39],
-  models: [[0.35, 0.671, -0.52], -2.06, 0.368, 0.415, 0.768, 1.62],
+  print: [[0.285, 0.693, 0.332], -2.055, 0.47, 0.477, 0.54, 1.39],
+  figure: [[0.35, 0.671, -0.52], -2.06, 0.368, 0.415, 0.768, 1.62],
   games: [[-0.244, 0.405, -0.578], -1.995, 0.826, 0.59, 0.348, 1.09],
   software: [[-0.326, 0.492, 0.23], -1.63, 0.522, 0.535, 0.479, 1.21],
   contact: [[0.05, 0.624, -1.2], -2.21, 0.56, 0.42, 0.588, 1.41],
@@ -63,7 +63,7 @@ export function travel(deck, rest, redraw) {
   observer.observe(slot)
   function goto(w) {
     if (work?.id === w?.id) return
-    const same = work && work.section === w?.section
+    const same = work && work.section === w?.section && work.mount === w.mount
     change = !!work && !!w && !same
     // Only snapshot this mutable home pose at the start of a move.
     from =
@@ -84,13 +84,13 @@ export function travel(deck, rest, redraw) {
       end = goal
     } else if (work) {
       if (resizing) measure()
-      const [point, a, e, w, h, d] = profiles[work.section]
+      const [point, a, e, w, h, d] = profiles[work.mount || work.section]
       const width = rect.width || innerWidth * 0.55,
         height = rect.height || innerHeight * 0.56
       const at = new T.Vector3(...point)
       let frameW = w,
         frameH = h
-      if (work.section === 'art') {
+      if (work.mount === 'print') {
         const printW = Math.min(0.57, 0.435 * work.ratio),
           printH = printW / work.ratio
         at.y = 0.485 + printH * 0.478
@@ -105,10 +105,10 @@ export function travel(deck, rest, redraw) {
       // the prop width to preserve legibility instead of the full height.
       const portrait = aspect < 1 || innerWidth <= 680
       const minimum = portrait
-        ? work.section === 'art'
+        ? work.mount === 'print'
           ? 1.06
           : 1.22
-        : work.section === 'models'
+        : work.mount === 'figure'
           ? 1.19
           : work.section === 'games'
             ? 0.948

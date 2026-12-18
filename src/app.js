@@ -1,7 +1,8 @@
-import { installInterface, upgradeIndex } from './interface.js'
+import { bindFolio } from './folio.js'
+import { installInterface } from './interface.js'
 import { previews } from './previews.js'
 import { studio } from './scene.js'
-import { memory, save, chosen } from './memory.js'
+import { memory, save, chosen, remember, mounted } from './memory.js'
 import { createAudioEngine } from './audio.js'
 import {
   groups,
@@ -49,8 +50,7 @@ const makeSvg = (d) =>
   '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + d + '"/></svg>'
 const prev = makeSvg('M21 12H3m8-8-8 8 8 8'),
   next = makeSvg('M3 12h18M13 4l8 8-8 8')
-const sections = ['art', 'models', 'games', 'software']
-const toKey = (s) => (s === 'models' ? 'ayu' : s)
+const sections = ['art', 'games', 'software']
 const two = (n) => String(n).padStart(2, '0')
 function control(el, title, html) {
   el.setAttribute('aria-label', title)
@@ -118,17 +118,19 @@ const objects = {
   games: 'Games',
   art: 'Art',
   software: 'Software',
-  ayu: '3D',
+  ayu: mounted('figure').title,
   contact: 'Contact',
   light: 'Day / night',
 }
 function highlight(id = '') {
+  if (id === 'ayu') id = 'art'
   for (const a of $$('[data-item]'))
     a.classList.toggle('active', a.dataset.item === id)
 }
 function choose(k) {
   if (k === 'light') return light.click()
-  location.hash = k === 'ayu' ? 'models' : k
+  location.hash =
+    k === 'ayu' ? mounted('figure').id : k === 'art' ? mounted('print').id : k
 }
 function labels(force) {
   const active = body.classList.toggle('labeled', force)
@@ -149,26 +151,35 @@ for (const [key, name] of Object.entries(objects)) {
 for (const el of $$('[data-item]')) {
   el.insertAdjacentHTML('beforeend', arrow)
   for (const type of ['mouseenter', 'focus'])
-    el.addEventListener(type, () => scene?.hover(el.dataset.item))
+    el.addEventListener(type, () =>
+      scene?.hover(
+        el.dataset.item === 'art' && chosen('art').mount === 'figure'
+          ? 'ayu'
+          : el.dataset.item,
+      ),
+    )
   for (const type of ['mouseleave', 'blur'])
     el.addEventListener(type, () => scene?.hover(''))
 }
 previews(asset, rest)
 body.classList.toggle('night', memory.night)
 sync()
-try {
-  scene = studio({
-    asset,
-    choose,
-    rest,
-    score: (i) =>
-      audio.playChime([329.63, 659.26, 493.88, 587.33, 783.99, 392][i], 0.09),
-    highlight,
-  })
-} catch (e) {
-  console.warn('Showing the still lake.', e)
-  body.classList.add('static')
-  window.__aq?.done(true)
+function startLake() {
+  if (scene || body.classList.contains('static')) return
+  try {
+    scene = studio({
+      asset,
+      choose,
+      rest,
+      score: (i) =>
+        audio.playChime([329.63, 659.26, 493.88, 587.33, 783.99, 392][i], 0.09),
+      highlight,
+    })
+  } catch (e) {
+    console.warn('Showing the still lake.', e)
+    body.classList.add('static')
+    window.__aq?.done(true)
+  }
 }
 $('#play').onclick = () => {
   labels(false)
@@ -207,7 +218,7 @@ zoom.onclose = () => {
 }
 function drawStage(reveal = true, delay = 0) {
   const s = work.section,
-    model = s === 'models',
+    model = work.mount === 'figure',
     shots = work.shots || []
   const still = !scene || body.classList.contains('static')
   $('#stage').classList.toggle('still', still)
@@ -306,14 +317,18 @@ function drawStage(reveal = true, delay = 0) {
 function render(w) {
   const section = w.section
   const first = !viewer.open
-  const travelling = work?.section !== section
+  const travelling = work?.section !== section || work?.mount !== w.mount
   const priorButton =
     document.activeElement?.closest?.('[data-advance]')?.dataset.advance
   const priorRail = document.activeElement?.closest?.('.rail [data-to]')
   if (first) {
     previous = document.activeElement
     fromIndex = catalog.open
-    if (catalog.open) catalog.close()
+    if (catalog.open) {
+      indexReturn = showFolio.current()
+      showFolio.dismiss()
+      catalog.close()
+    }
     for (const el of $$('#home .intro,#home header,#home footer,#tags')) {
       for (const anim of el.getAnimations()) anim.cancel()
     }
@@ -325,8 +340,8 @@ function render(w) {
   pos = items.indexOf(w)
   shot = memory.shots[w.id] || 0
   if (sections.includes(section)) {
-    memory.selection[section] = w.id
-    save()
+    remember(w)
+    if (w.mount === 'figure') $('[data-pin=ayu]').textContent = w.title
   }
   const isLetter = section === 'contact'
   $('.back').lastChild.textContent = fromIndex
@@ -430,6 +445,7 @@ function render(w) {
   )
   $('#sheet').scrollTop = 0
   viewer.dataset.section = section
+  viewer.dataset.mount = w.mount || section
   if (first) viewer.showModal()
   viewer.scrollTop = 0
   if ($('.rail .selected')) {
@@ -463,8 +479,8 @@ function render(w) {
   else if (priorRail) $('.rail .selected')?.focus({ preventScroll: true })
   if (first)
     audio.playChime(
-      { games: 523, models: 494, software: 392, art: 659, contact: 587 }[
-        section
+      { games: 523, figure: 494, software: 392, print: 659, contact: 587 }[
+        w.mount || section
       ],
     )
   else audio.playChime(523, 0.045)
@@ -491,16 +507,23 @@ function hide() {
     if (!fromIndex) previous?.focus?.({ preventScroll: true })
   }
 }
+let showFolio, indexReturn
 function route() {
   scene?.stop(false)
   const id = location.hash.slice(1),
-    key = id === 'ayu' ? 'models' : id
+    key = ['ayu', 'models', '3d'].includes(id)
+      ? mounted('figure').id
+      : ['section-models', 'section-3d'].includes(id)
+        ? 'section-art'
+        : id
+  if (id !== key) history.replaceState(history.state, '', '#' + key)
   if (zoom.open) zoom.close()
   const found =
     key === 'contact'
       ? postcard
       : works.find((w) => w.id === key) || chosen(key)
   if (found && found.section !== 'other') {
+    startLake()
     // Keep a visit to a collection in history as the work actually seen.
     // Back and Forward should not re-resolve yesterday's link to today's choice.
     if (sections.includes(key)) history.replaceState(null, '', '#' + found.id)
@@ -514,23 +537,33 @@ function route() {
     key === 'credentials' ||
     key === 'other'
   ) {
-    if (!catalog.querySelector('section')) {
-      const paper = catalog.querySelector('.paper')
-      paper.innerHTML = indexView(asset, true)
-      upgradeIndex(paper)
+    if (!__PORTABLE__) {
+      const suffix =
+        key === 'index'
+          ? ''
+          : '#' + (key.startsWith('section-') ? key : 'section-' + key)
+      location.replace('work.html' + suffix)
+    } else {
+      if (!catalog.querySelector('section')) {
+        const paper = catalog.querySelector('.paper')
+        paper.innerHTML = indexView(asset, true)
+        showFolio = bindFolio(paper)
+      }
+      if (!catalog.open) catalog.showModal()
+      window.__aq?.done(true)
+      showFolio.go(key)
     }
-    if (!catalog.open) catalog.showModal()
-    window.__aq?.done(true)
-    const target =
-      document.getElementById(key) || document.getElementById('section-' + key)
-    if (target) target.scrollIntoView()
     return
   }
-  if (catalog.open) catalog.close()
+  if (catalog.open) {
+    showFolio.dismiss()
+    catalog.close()
+  }
+  startLake()
   scene?.refresh()
 }
 function close() {
-  const to = viewer.open && fromIndex ? '#index' : ''
+  const to = viewer.open && fromIndex ? '#' + (indexReturn || 'index') : ''
   history.replaceState(null, '', location.href.split('#')[0] + to)
   route()
 }
@@ -572,7 +605,7 @@ prop.onpointerdown = (e) => {
   hold = { x: e.clientX, y: e.clientY, last: e.clientX, id: work.id }
 }
 prop.onpointermove = (e) => {
-  if (!hold || hold.id !== work.id || work.section !== 'models') return
+  if (!hold || hold.id !== work.id || work.mount !== 'figure') return
   rotate((e.clientX - hold.last) * 0.012, false)
   hold.last = e.clientX
 }
@@ -581,7 +614,7 @@ prop.onpointerup = (e) => {
   const dx = e.clientX - hold.x,
     dy = e.clientY - hold.y
   hold = null
-  if (work.section === 'models') {
+  if (work.mount === 'figure') {
     save()
     return
   }

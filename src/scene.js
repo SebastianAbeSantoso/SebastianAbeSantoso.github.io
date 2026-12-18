@@ -1,8 +1,11 @@
+import { performanceMeter } from './meter.mjs'
+import { breeze as createBreeze, gust } from './breeze.js'
+import { canopy } from './canopy.js'
 import { cadence, scaleFor, softwareGL } from './performance.mjs'
 import { casting, dissolve } from './cast.js'
 import { lens } from './lens.js'
 import { travel } from './onboard.js'
-import { chosen, memory } from './memory.js'
+import { mounted, memory } from './memory.js'
 import { framing, duration, shots } from './film.js'
 import { createWoodenBoat } from './boat.js'
 import { lake } from './lake.js'
@@ -25,7 +28,7 @@ export function studio({ asset, choose, rest, highlight, score }) {
     camera = new T.OrthographicCamera(-3, 3, 2, -2, 0.05, 50),
     clock = new T.Clock()
   renderer.shadowMap.enabled = true
-  renderer.shadowMap.type = T.PCFSoftShadowMap
+  renderer.shadowMap.type = T.PCFShadowMap
   renderer.shadowMap.autoUpdate = false
   renderer.toneMapping = T.ACESFilmicToneMapping
   renderer.toneMappingExposure = 1.14
@@ -41,57 +44,64 @@ export function studio({ asset, choose, rest, highlight, score }) {
     near: 0.01,
     far: 12,
   })
+  sun.shadow.radius = soft ? 1.35 : 2.25
   sun.shadow.normalBias = 0.005
   sun.shadow.bias = -0.0003
   const sky = new T.HemisphereLight(0xfff4e2, 0x93bfc9, 1.55)
   scene.add(sun, sky)
   const sea = lake(scene, renderer),
-    boat = createWoodenBoat(scene),
+    boat = createWoodenBoat(scene, sea.u),
     deck = boat.group
+  const frameLeaves = canopy(scene, sea.u)
+  const petals = createBreeze(scene, sea.u)
   let topology = true,
     shapeChanged = true
   const tools = workshop(
       asset,
       () => {
         dirty = topology = shapeChanged = true
+        requestFrame()
       },
       (done, total) => {
         if (total > 0) window.__aq?.set(0.62 + 0.3 * (done / total))
       },
     ),
-    { pending: loading } = tools,
     set = tools.props(deck),
     all = set.anchors
-  for (const kind of ['art', 'games', 'models', 'software']) {
-    const w = chosen(kind)
+  for (const kind of ['print', 'games', 'figure', 'software']) {
+    const w = mounted(kind)
     set.replace(w, memory.shots[w.id], memory.poses[w.id]?.yaw, false)
   }
   const trip = travel(deck, rest, () => {
     dirty = true
+    requestFrame()
   })
   const focusLens = lens(renderer, scene, deck)
   const bands = {
-    models: 0.237,
+    figure: 0.237,
     contact: 0.264,
     software: 0.195,
     games: 0.107,
-    art: 0.082,
+    print: 0.082,
   }
   let focused = null,
     renderCam = camera
   const softbox = new T.DirectionalLight(0xffefe0, 0)
   scene.add(softbox)
   function focus(w, dir = 0) {
-    if (focused?.section === 'models' && w?.section !== 'models')
+    if (focused?.mount === 'figure' && w?.mount !== 'figure')
       set.setPose(memory.poses[focused.id].yaw, false)
     pendingPointer = null
     if (w) {
       canvas.dataset.hot = ''
       canvas.style.cursor = 'default'
-      if (w.section === 'models') names.ayu = w.title + ' · 3D'
+      if (w.mount === 'figure') names.ayu = w.title + ' · Art'
       const pose = memory.poses[w.id]
       const k =
-        focused?.section === w.section && focused.id !== w.id && !rest()
+        focused?.section === w.section &&
+        focused.mount === w.mount &&
+        focused.id !== w.id &&
+        !rest()
           ? dir || 1
           : 0
       set.replace(w, memory.shots[w.id], pose?.yaw, pose?.mesh, k)
@@ -112,7 +122,10 @@ export function studio({ asset, choose, rest, highlight, score }) {
       { x: (2 * x) / innerWidth - 1, y: 1 - (2 * y) / innerHeight },
       renderCam,
     )
-    const hit = ray.intersectObject(set.object(focused.section), true)[0]
+    const hit = ray.intersectObject(
+      set.object(focused.mount || focused.section),
+      true,
+    )[0]
     if (!hit) return
     return hit.object.userData.command || 'view'
   }
@@ -157,20 +170,24 @@ export function studio({ asset, choose, rest, highlight, score }) {
   glow.raycast = () => {}
   boat.lanternPivot.add(glow)
   let night = 0
-  const warm = new T.Color(0xffdeac),
-    cold = new T.Color(0x90afff),
-    blue = new T.Color(0x87bcfb),
-    cream = new T.Color(0xfff4df)
+  const warm = new T.Color(0xffdfa9),
+    cold = new T.Color(0x8ec5ff),
+    blue = new T.Color(0x7aafff),
+    cream = new T.Color(0xc0e3f5)
   function light(dt) {
     const n = document.body.classList.contains('night') ? 1 : 0
     night = rest() ? n : night + (n - night) * (1 - Math.exp(-dt * 3.5))
     sun.color.copy(warm).lerp(cold, night)
-    sun.intensity = 2.88 - night * 1.66
+    sun.intensity = 3.26 - night * 1.84
     sky.color.copy(cream).lerp(blue, night)
-    sky.intensity = 1.54 - night * 0.66
+    sky.intensity = 1.58 - night * 0.72
     sea.u.night.value = night
     glow.material.opacity = 0.48 + 0.49 * night
   }
+  // Keep the exact picking ray independent of damped camera motion.
+  const gaze = new T.Vector2(),
+    aim = new T.Vector2()
+  let touchUntil = 0
   const pointer = new T.Vector2(),
     ray = new T.Raycaster(),
     target = new V(),
@@ -197,11 +214,22 @@ export function studio({ asset, choose, rest, highlight, score }) {
   const deckToShadow = new T.Matrix4(),
     inverseDeck = new T.Matrix4()
   let shadowValid = false
+  // Keep at most one outstanding frame. A paused lake, a sleeping software
+  // renderer or a modal covering the lake needs no recurring browser callback.
+  let scheduled = false
+  function requestFrame() {
+    if (scheduled || lost || document.hidden || catalog.open || zoomDialog.open)
+      return
+    scheduled = true
+    requestAnimationFrame(draw)
+  }
   function wake(ms = 380) {
     fastUntil = Math.max(fastUntil, performance.now() + ms)
+    requestFrame()
   }
   function animate(ms = 900) {
     animationUntil = Math.max(animationUntil, performance.now() + ms)
+    requestFrame()
   }
   function movingProp() {
     shadowUntil = t + 0.7
@@ -231,6 +259,7 @@ export function studio({ asset, choose, rest, highlight, score }) {
       .addScaledVector(side, mobile ? 0 : -0.17 * scale * ratio)
       .addScaledVector(up, mobile ? -0.136 * scale : 0.037 * scale)
     dirty = true
+    requestFrame()
   }
   size()
   addEventListener('resize', size)
@@ -241,7 +270,7 @@ export function studio({ asset, choose, rest, highlight, score }) {
       art: 'Sketchbook',
       games: 'Games',
       software: 'Software',
-      ayu: chosen('models').title + ' · 3D',
+      ayu: mounted('figure').title + ' · Art',
     }
   const tags = [...document.querySelectorAll('[data-pin]')]
 
@@ -299,6 +328,37 @@ export function studio({ asset, choose, rest, highlight, score }) {
       return choice
     }
   }
+  window.addEventListener(
+    'pointermove',
+    (e) => {
+      if (
+        e.pointerType === 'touch' ||
+        film ||
+        focused ||
+        rest() ||
+        catalog.open ||
+        zoomDialog.open
+      )
+        return
+      touchUntil = 0
+      aim.set(
+        (2 * e.clientX) / innerWidth - 1,
+        1 - (2 * e.clientY) / innerHeight,
+      )
+      wake(210)
+      animate(950)
+    },
+    { passive: true },
+  )
+  function centerGaze() {
+    aim.set(0, 0)
+    animate(950)
+  }
+  window.addEventListener('blur', centerGaze)
+  // Touch fires pointerleave on lift, immediately after placing the ripple.
+  document.documentElement.addEventListener('pointerleave', (event) => {
+    if (event.pointerType !== 'touch') centerGaze()
+  })
   canvas.onpointermove = (e) => {
     if (e.pointerType === 'touch' || film || focused) return
     pendingPointer = e
@@ -386,8 +446,12 @@ export function studio({ asset, choose, rest, highlight, score }) {
     else {
       let point = ray.intersectObject(sea.sea)[0]?.point
       if (point && !rest()) {
-        sea.u.hit.value.set(point.x, point.z, t)
-        animate(2000)
+        sea.ripples.enqueue(point.x, point.z)
+        requestFrame()
+        if (e.pointerType === 'touch') {
+          aim.copy(pointer).multiplyScalar(0.68)
+          touchUntil = performance.now() + 490
+        }
       }
     }
   }
@@ -406,7 +470,7 @@ export function studio({ asset, choose, rest, highlight, score }) {
     },
     { passive: true },
   )
-  const cast = casting(set, chosen, memory),
+  const cast = casting(set, mounted, memory),
     swap = dissolve(renderer)
   const frame = framing(),
     stopButton = document.querySelector('#skip'),
@@ -424,6 +488,7 @@ export function studio({ asset, choose, rest, highlight, score }) {
     swap.dispose()
     document.body.classList.remove('landing')
     dirty = true
+    requestFrame()
     document.body.classList.remove('film')
     next = t + 14
     beatStart = -12
@@ -436,6 +501,7 @@ export function studio({ asset, choose, rest, highlight, score }) {
     pendingPointer = null
     cast.start()
     dirty = topology = shapeChanged = true
+    requestFrame()
     cut = -1
     stamp = 0
     desired = zoom = 0
@@ -448,13 +514,30 @@ export function studio({ asset, choose, rest, highlight, score }) {
   }
   let ready = false,
     parked = false
-  document.addEventListener('visibilitychange', () => {
+  function resume() {
     stamp = 0
     parked = true
     pace.reset()
-    if (!document.hidden) dirty = true
-  })
+    requestFrame()
+  }
+  document.addEventListener('visibilitychange', resume)
+  catalog.addEventListener('close', resume)
+  zoomDialog.addEventListener('close', resume)
+  const meter = performanceMeter(
+    renderer,
+    () => {
+      if (lost) return 'Context lost'
+      if (document.hidden || catalog.open || zoomDialog.open) return 'Covered'
+      if (rest() && !film) return 'Paused'
+      return ''
+    },
+    () => {
+      pace.reset()
+      requestFrame()
+    },
+  )
   function draw(now) {
+    scheduled = false
     if (lost || document.hidden || catalog.open || zoomDialog.open) {
       parked = true
       return
@@ -469,12 +552,24 @@ export function studio({ asset, choose, rest, highlight, score }) {
     const stopped = rest() && !film
     if (stopped && !dirty && !pendingPointer) return
     const fast = film || trip.moving || now < fastUntil
-    const animating = now < animationUntil
+    const animating = now < animationUntil || sea.ripples.busy
     if (
+      !meter.uncapped &&
       pace.asleep(now, !ready || dirty || pendingPointer || fast || animating)
     )
       return
-    if (!pace.accept(now, dirty || stopped, fast, !!focused, animating)) return
+    if (!stopped) requestFrame()
+    if (
+      !meter.uncapped &&
+      !pace.accept(
+        now,
+        dirty || stopped || sea.ripples.due(now),
+        fast,
+        !!focused,
+        animating,
+      )
+    )
+      return
     if (pendingPointer) {
       const e = pendingPointer
       pendingPointer = null
@@ -482,7 +577,7 @@ export function studio({ asset, choose, rest, highlight, score }) {
       if (stopped && !dirty) return
     }
     const dt = Math.min(0.15, clock.getDelta())
-    if (ready && !stopped && pace.adjust(now)) {
+    if (ready && !stopped && !meter.uncapped && pace.adjust(now)) {
       focusLens.release()
       pixels(
         canvas.clientWidth || innerWidth,
@@ -503,21 +598,26 @@ export function studio({ asset, choose, rest, highlight, score }) {
       if (elapsed >= duration) stop()
     }
     if (!rest() || film) t += dt
+    if (rest() || film || focused || (touchUntil && now >= touchUntil)) {
+      aim.set(0, 0)
+      touchUntil = 0
+    }
+    gaze.lerp(aim, rest() || film ? 1 : 1 - Math.exp(-dt * 5.1))
     if (!soft && !trip.active && !film && t > next) {
       animate(4600)
       beatStart = t
       next = t + 10 + 10 * Math.random()
       activity = 1 - activity
-      sea.u.hit.value.set(-0.93, activity ? 1.06 : -0.6, t)
+      if (!sea.ripples.busy) sea.ripples.enqueue(-0.93, activity ? 1.06 : -0.6)
     }
     light(dt)
-    sea.update(t)
+    sea.update(t, now, stopped)
     boat.update(
       t,
       dt,
       sea,
       {
-        lanternIntensity: 0.39 + night * 2.35,
+        lanternIntensity: 0.68 + night * 1.94,
         lanternEmissive: 1.55 + night * 2.2,
       },
       rest() && !film,
@@ -533,6 +633,7 @@ export function studio({ asset, choose, rest, highlight, score }) {
         (1 - Math.exp(-dt * 10))
     }
     sea.u.yaw.value = boat.state.yaw
+    sea.u.lantern.value.copy(boat.lanternWorldPos)
     zoom += (desired - zoom) * (1 - Math.exp(-dt * 4))
     // A small, time-based push across the boat on idle beats. Wheel input takes priority.
     const beat =
@@ -552,13 +653,19 @@ export function studio({ asset, choose, rest, highlight, score }) {
     camera.position
       .copy(c)
       .addScaledVector(dir, 8)
-      .addScaledVector(side, rest() ? 0 : pointer.x * 0.14)
-      .addScaledVector(up, rest() ? 0 : pointer.y * 0.12)
+      .addScaledVector(side, gaze.x * 0.28)
+      .addScaledVector(up, gaze.y * 0.22)
     camera.lookAt(c)
     renderCam = film
       ? frame(elapsed, deck, camera, target, scale)
       : trip.camera(now, camera, c, scale)
     const mix = film ? renderCam.userData.homeMix : 0
+    const breeze = gust(t)
+    const opening = film
+      ? T.MathUtils.smoothstep(elapsed, 11.86, duration - 0.04)
+      : 1 - T.MathUtils.smoothstep(trip.weight, 0, 0.32)
+    frameLeaves(camera, gaze, opening, breeze, zoom + beat * 0.046)
+    petals(t, opening)
     const blending = film && cast.different && mix > 0 && mix < 1
     if (film) cast.showOriginal(mix < 1)
     set.tick(
@@ -591,6 +698,7 @@ export function studio({ asset, choose, rest, highlight, score }) {
         inverseDeck.copy(deck.matrixWorld).invert(),
       )
     }
+    meter.begin(pace.target)
     renderer.render(scene, renderCam)
     if (blending) {
       swap.capture()
@@ -612,10 +720,11 @@ export function studio({ asset, choose, rest, highlight, score }) {
       focusLens.apply(
         renderCam,
         0.74 * trip.weight ** 2,
-        bands[focused?.section] || 0.2,
+        bands[focused?.mount || focused?.section] || 0.2,
         !trip.moving && !dirty && !shapeChanged && now >= fastUntil,
       )
     } else if (!film) focusLens.release()
+    meter.end()
     shapeChanged = false
     if (document.body.classList.contains('labeled'))
       for (const el of tags) {
@@ -633,11 +742,11 @@ export function studio({ asset, choose, rest, highlight, score }) {
       window.__aq?.done()
     }
   }
-  Promise.all(loading).then(() => {
+  tools.initialLoad().then(() => {
     ready = true
     dirty = true
+    requestFrame()
   })
-  renderer.setAnimationLoop(draw)
   canvas.addEventListener('webglcontextrestored', () => {
     lost = false
     shadowValid = false
@@ -646,6 +755,7 @@ export function studio({ asset, choose, rest, highlight, score }) {
     pace.reset()
     document.body.classList.remove('static')
     dirty = topology = shapeChanged = true
+    requestFrame()
   })
   canvas.addEventListener('webglcontextlost', () => {
     lost = true

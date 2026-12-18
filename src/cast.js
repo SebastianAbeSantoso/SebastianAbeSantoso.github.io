@@ -4,7 +4,7 @@ import works from '../data/works.json'
 const scarf = works.find((w) => w.id === 'piece0')
 const ayu = works.find((w) => w.id === 'piece2')
 
-export function casting(mounts, chosen, memory) {
+export function casting(mounts, mounted, memory) {
   let saved = null,
     original = false
   function showOriginal(on) {
@@ -15,8 +15,12 @@ export function casting(mounts, chosen, memory) {
   }
   return {
     start() {
-      const figure = chosen('models')
-      saved = { print: chosen('art'), figure, yaw: memory.poses[figure.id].yaw }
+      const figure = mounted('figure')
+      saved = {
+        print: mounted('print'),
+        figure,
+        yaw: memory.poses[figure.id].yaw,
+      }
       showOriginal(true)
     },
     get different() {

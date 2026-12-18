@@ -24,7 +24,6 @@ const selected = {
   art: 'piece5',
   games: 'project02',
   software: 'project06',
-  models: 'piece4',
 }
 Object.assign(tab.memory.selection, selected)
 tab.memory.poses.piece4 = { yaw: -0.8, mesh: true }
@@ -58,4 +57,26 @@ tab.save()
 assert.equal(tab.chosen('art').id, 'piece1')
 console.log(
   'Saved selections, per-item settings, invalid data and blocked storage checked.',
+)
+const legacy = {
+  selection: { art: 'piece5', models: 'piece4' },
+  poses: { piece4: { mesh: true, yaw: 0.4 } },
+}
+storage.setItem('abe.drifting.boat.v1', JSON.stringify(legacy))
+tab = open(storage)
+assert.equal(tab.mounted('print').id, 'piece5')
+assert.equal(tab.mounted('figure').id, 'piece4')
+tab.remember(tab.mounted('figure'))
+tab = open(storage)
+assert.equal(tab.chosen('art').id, 'piece4')
+assert.equal(tab.mounted('print').id, 'piece5')
+assert.equal(tab.memory.poses.piece4.yaw, 0.4)
+assert.equal(tab.memory.selection.models, undefined)
+tab.remember(tab.mounted('print'))
+tab = open(storage)
+assert.equal(tab.chosen('art').id, 'piece5')
+assert.equal(tab.mounted('figure').id, 'piece4')
+assert.equal(tab.memory.poses.piece4.mesh, true)
+console.log(
+  'Art keeps both deck objects through migration, reload and switching.',
 )

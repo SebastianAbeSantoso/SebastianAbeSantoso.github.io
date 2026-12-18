@@ -1,0 +1,237 @@
+{
+  "selected": [
+    "piece3",
+    "project02",
+    "project05",
+    "project01",
+    "piece2",
+    "project06"
+  ],
+  "art": [
+    "piece0",
+    "piece1",
+    "piece2",
+    "piece3",
+    "piece4",
+    "piece5",
+    "piece6",
+    "piece7",
+    "piece8",
+    "piece9",
+    "piece10",
+    "piece11",
+    "piece12"
+  ],
+  "games": ["project02", "project01", "project03", "project04", "project14"],
+  "software": ["project05", "project06", "project10", "project07", "project08"],
+  "labels": {
+    "piece3": [
+      "Illustration",
+      "I repainted an old drawing in memory of Sayuri.",
+      "A small figure with a guitar at the top of sunlit steps, framed by a blue sky."
+    ],
+    "piece0": [
+      "Illustration",
+      "My first painterly portrait after a long break.",
+      "A dark-haired girl in a burgundy scarf against a wintry landscape."
+    ],
+    "piece1": [
+      "Pixel art",
+      "I fit a sleepy classroom scene into 128 × 128 pixels.",
+      "A student rests her head on a desk as the light comes through a window."
+    ],
+    "piece2": [
+      "Character modeling",
+      "I modeled Ayu in Blender with 2,928 triangles.",
+      "A small low-poly girl with dark hair, a white blouse and red skirt."
+    ],
+    "piece4": [
+      "Character modeling",
+      "Kiri got a new name on her sixteenth iteration.",
+      "A blonde character model in a long cream dress."
+    ],
+    "piece5": [
+      "Pixel art",
+      "A moving landscape framed by a train window.",
+      "Green trees through the window of a train carriage."
+    ],
+    "piece6": [
+      "Illustration",
+      "I painted late sunlight spilling across a café floor.",
+      "Afternoon light on the chairs and floor of a café."
+    ],
+    "piece7": [
+      "Pixel art",
+      "A portrait built around the light from a vending machine.",
+      "A blue-haired character in front of a vending machine."
+    ],
+    "piece8": [
+      "Pixel art",
+      "I designed a family of creatures around a crystal motif.",
+      "Little cave creatures with crystals growing out of their backs."
+    ],
+    "piece9": [
+      "Pixel art",
+      "I drew a dungeon battle screen at 320 × 180 pixels.",
+      "A card grid in a pixel art dungeon."
+    ],
+    "piece10": [
+      "Pixel art",
+      "A portrait study with a limited palette.",
+      "Lavender portrait in pixel art."
+    ],
+    "piece11": [
+      "Vector art",
+      "I built a game prop from flat shapes.",
+      "An illustrated treasure chest."
+    ],
+    "piece12": [
+      "Illustration",
+      "A character study of Reze.",
+      "Illustration of Reze."
+    ],
+    "project01": [
+      "Level designer",
+      "I mainly designed the dungeon levels and drew early prototype art as a junior artist to help the main artists.",
+      "A memory card battle in a pixel art dungeon.",
+      "GAMESEED 2025 · Student top 10"
+    ],
+    "project02": [
+      "Level designer",
+      "I mainly designed tile paths around the beat, and drew prototype art to help the main artists.",
+      "Glowing yellow tiles in a branching R*bert level.",
+      "GIMERSIA Inspire 2025 · Top 40"
+    ],
+    "project03": [
+      "Level designer",
+      "I mainly designed puzzles around moving and rotating furniture, and drew prototype art to help the main artists.",
+      "An apartment puzzle with boxes and scattered items."
+    ],
+    "project04": [
+      "Solo developer",
+      "I built a Godot bakery sim about cash flow and debt.",
+      "",
+      "PIDI 4.0 × DIGDAYA 2026 · National top 480"
+    ],
+    "project05": [
+      "Lead AI/ML engineer",
+      "I led work on an offline model that reads orders in Indonesian.",
+      ""
+    ],
+    "project06": [
+      "Solo developer",
+      "I built an Android checkout that works offline.",
+      ""
+    ],
+    "project07": [
+      "Android",
+      "A reading app where finishing chapters unlocks avatar outfits.",
+      ""
+    ],
+    "project08": [
+      "JavaFX",
+      "A desktop prototype that turns price data into plain English.",
+      ""
+    ],
+    "project10": [
+      "Team lead",
+      "I led a team of three building a guide to my hometown.",
+      ""
+    ],
+    "project14": [
+      "PM · Game designer · 3D",
+      "I led the project as PM and game designer, and created the 3D assets for a batik workshop game.",
+      ""
+    ]
+  },
+  "studies": {
+    "project05": [
+      "Sample order",
+      "“Pesan resoles 50 biji”",
+      [
+        ["Item", "resoles"],
+        ["Quantity", "50"],
+        ["Unit", "biji"],
+        ["Variant", "Ask which kind"]
+      ],
+      "On-device language model"
+    ],
+    "project06": [
+      "Offline checkout",
+      "Lola POS",
+      [
+        ["01", "Take an order"],
+        ["02", "Save it in SQLite"],
+        ["03", "Finish the sale"],
+        ["Online", "Back up the record"]
+      ],
+      "Android · Kotlin"
+    ],
+    "project07": [
+      "Reading loop",
+      "Read’em",
+      [
+        ["01", "Choose a story"],
+        ["02", "Read a chapter"],
+        ["03", "Earn points"],
+        ["04", "Dress your avatar"]
+      ],
+      "Android · Jetpack Compose"
+    ],
+    "project08": [
+      "Prototype",
+      "Asteria",
+      [
+        ["Source", "Daily prices"],
+        ["Java", "Calculate indicators"],
+        ["Rules", "Find signals"],
+        ["LLM", "Explain the result"]
+      ],
+      "JavaFX · Desktop"
+    ],
+    "project10": [
+      "City guide",
+      "Banjarmasin",
+      [
+        ["Team", "Wasaka WebDev"],
+        ["Members", "3"],
+        ["My role", "Team lead"],
+        ["Format", "Responsive web"]
+      ],
+      "FKIP · Universitas Sebelas Maret"
+    ],
+    "project04": [
+      "A day in the bakery",
+      "Daily Grind",
+      [
+        ["01", "Prepare the dough"],
+        ["02", "Serve customers"],
+        ["03", "Count the cash"],
+        ["04", "Pay back the loan"]
+      ],
+      "Godot · Simulation"
+    ],
+    "project14": [
+      "Workshop prototype",
+      "Canting Cloth",
+      [
+        ["Lead", "PM & game designer"],
+        ["Assets", "3D modeling"],
+        ["Loop", "Draw, sew & explore"]
+      ],
+      "Unreal Engine · GIMERSIA Inspire"
+    ]
+  },
+  "context": {
+    "project03": "GIMJAM · DCBA",
+    "project05": "COMPFEST AI Innovation Challenge 18",
+    "project10": "BytesFest Website Design Competition",
+    "project14": "GIMERSIA Inspire · Unreal Engine"
+  },
+  "evidence": {
+    "project10": {
+      "image": "assets/images/bytesfest-2025-certificate.webp",
+      "name": "Wasaka WebDev team certificate"
+    }
+  }
+}

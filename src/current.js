@@ -32,17 +32,20 @@ export function current(scene, uniforms) {
     vec3 ivory=vec3(.99,.94,.745),coral=vec3(.98,.32,.119);
     float spots=sin(27.*p.y+red*3.)+.6*sin(p.x*31.+z*16.)+.25*cos(x*71.-z*58.);
     vec3 c=mix(ivory,coral,smoothstep(.28-red,.37-red,spots)*body);
-    c*=.88+.15*cos(x*20.);c=mix(c,vec3(.06,.13,.14),1.-smoothstep(.009,.014,length(vec2(x-.075,z-.122))));
-    c=mix(c,vec3(.07,.58,.65),.16+night*.06);
-    gl_FragColor=vec4(c,depth*fill*(.79-.24*night));}`,
+    c*=.84+.19*cos(x*19.);
+    float spine=1.-smoothstep(.002,.022,abs(p.x-.018));
+    c+=vec3(.13,.125,.064)*spine*smoothstep(.72,.08+.72,1.-z);
+    c=mix(c,vec3(.06,.13,.14),1.-smoothstep(.009,.014,length(vec2(x-.075,z-.122))));
+    c=mix(c,vec3(.07,.53,.57),.11+night*.09);
+    gl_FragColor=vec4(c,depth*fill*(.86-.19*night));}`,
       }),
     )
     g.add(fish)
     school.push({ g, phase, offset, depth })
   }
-  koi(0.25, 1.04, 0.22)
-  koi(0.66, 0.74, 0.87)
-  koi(3.94, 0.78, -0.6)
+  koi(-0.055, 1.07, 0.22)
+  koi(0.28, 0.79, 0.87)
+  koi(3.54, 0.84, -0.6)
   const count = 68,
     stars = new T.BufferGeometry(),
     points = []
@@ -74,13 +77,13 @@ export function current(scene, uniforms) {
     for (const { g, phase, offset, depth } of school) {
       const a = offset + t * 0.119
       const u = 2.24 * Math.sin(a),
-        v = -1.92 * Math.cos(a) + 0.27 * Math.sin(3 * a + offset)
+        v = -1.68 * Math.cos(a) + 0.19 * Math.sin(3 * a + offset)
       g.position.set(-0.53 * u + 0.848 * v, 0.001, 0.848 * u + 0.53 * v)
       const du = 2.24 * Math.cos(a),
-        dv = 1.92 * Math.sin(a) + 0.81 * Math.cos(3 * a + offset)
+        dv = 1.68 * Math.sin(a) + 0.57 * Math.cos(3 * a + offset)
       g.rotation.y = Math.atan2(0.53 * du - 0.848 * dv, -0.848 * du - 0.53 * dv)
       phase.value = 3.7 * t + offset * 18
-      depth.value = 0.68 + 0.18 * Math.sin(t * 0.62 + offset * 9)
+      depth.value = 0.8 + 0.13 * Math.sin(t * 0.62 + offset * 9)
     }
   }
 }

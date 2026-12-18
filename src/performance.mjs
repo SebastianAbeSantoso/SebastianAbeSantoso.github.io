@@ -31,6 +31,9 @@ export function cadence(soft) {
     sleepAt = 0
   const steps = soft ? [1, 0.84, 0.72] : [1, 0.86, 0.74, 0.64]
   return {
+    get target() {
+      return interval ? Math.round(1000 / interval) : 0
+    },
     get quality() {
       return steps[level]
     },

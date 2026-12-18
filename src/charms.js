@@ -143,7 +143,7 @@ function laptop(w) {
    [56, 156, 6],
  ])}`
 }
-const art = { art: paint, models: figure, games: arcade, software: laptop }
+const art = { art: paint, games: arcade, software: laptop }
 export function charm(w, source) {
   return `<svg viewBox="0 0 300 190" focusable="false">
  <g class="wake" stroke="${gold}" stroke-width=".9">
@@ -151,6 +151,6 @@ export function charm(w, source) {
   <path d="M113 172C67 176 106 180 151 180S240 175 191 171" opacity=".9"/>
   <path d="M254 172L279 172M42 179H26M69 165H55" />
  </g>
- <g class="miniature">${art[w.section](w, source)}</g>
+ <g class="miniature">${(w.mount === 'figure' ? figure : art[w.section])(w, source)}</g>
  </svg>`
 }

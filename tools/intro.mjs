@@ -13,13 +13,14 @@ const env = {}
 runInNewContext(outputFiles[0].text, env)
 const works = JSON.parse(fs.readFileSync('data/works.json', 'utf8'))
 let cases = 0
-for (const art of works.filter((w) => w.section === 'art')) {
-  for (const models of works.filter((w) => w.section === 'models')) {
+for (const art of works.filter((w) => w.mount === 'print')) {
+  for (const models of works.filter((w) => w.mount === 'figure')) {
     for (const yaw of [0, 1.19]) {
-      const saved = { art, models }
+      const saved = { print: art, figure: models }
       const memory = {
         poses: { [models.id]: { yaw, mesh: true } },
-        selection: { art: art.id, models: models.id },
+        selection: { art: models.id },
+        mounts: { print: art.id, figure: models.id },
       }
       const initial = JSON.stringify(memory)
       const deck = {}
@@ -27,8 +28,8 @@ for (const art of works.filter((w) => w.section === 'art')) {
       const film = casting(
         {
           replace(w, shot, a, mesh) {
-            deck[w.section] = w.title
-            if (w.section === 'models') Object.assign(deck, { yaw: a, mesh })
+            deck[w.mount] = w.title
+            if (w.mount === 'figure') Object.assign(deck, { yaw: a, mesh })
           },
         },
         (k) => saved[k],
@@ -36,10 +37,10 @@ for (const art of works.filter((w) => w.section === 'art')) {
       )
       for (const finish of ['skip', 'blend', 'complete']) {
         film.start()
-        const original = { art: 'Scarf', models: 'Ayu', yaw: 0, mesh: false }
+        const original = { print: 'Scarf', figure: 'Ayu', yaw: 0, mesh: false }
         const restored = {
-          art: art.title,
-          models: models.title,
+          print: art.title,
+          figure: models.title,
           yaw,
           mesh: false,
         }

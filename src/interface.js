@@ -4,6 +4,7 @@ export function upgradeIndex(root) {
   for (const link of root.querySelectorAll('a[href]')) {
     const button = document.createElement('button')
     button.type = 'button'
+    button.className = link.className
     button.setAttribute('role', 'link')
     button.dataset.to = link.getAttribute('href')
     button.append(...link.childNodes)

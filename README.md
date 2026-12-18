@@ -1,6 +1,6 @@
-# Drifting Optimized
+# Drifting · Under the leaves
 
-Sebastian Abe Santoso’s fullscreen portfolio. The four category links preview the current selection on hover or keyboard focus. Tap a link to open its object directly. The bow is clear, and the introduction runs when the visitor selects Play intro.
+Sebastian Abe Santoso’s fullscreen portfolio. The three category links for Art, Games and Software preview the current selection on hover or keyboard focus. Tap a link to open its object directly. The bow is clear, and the introduction runs when the visitor selects Play intro.
 
 ## Run
 
@@ -8,30 +8,90 @@ The compiled app.js and static work.html are included. Use `python -m http.serve
 
 The scene uses Three.js r170. Fonts, artwork and scripts are local. The page only opens external sites when a visitor selects an external link. JavaScript is optional on work.html. The interactive page uses WebGL 2 and falls back to a still lake with selectable collections if rendering is unavailable.
 
+## Measure the lake
+
+Press **P** on the lake or in a 3D project view. Press it again to hide the monitor and restore the normal frame caps. The monitor starts off each time you load the page.
+
+- **Shift + P** switches between normal pacing and uncapped rendering at the current buffer size. The latter bypasses the app’s caps and adaptive downscaling, including software-renderer sleep. The browser and display can still limit it. Pause, a hidden tab and full-image mode still take priority. Close the monitor to leave this test mode.
+- **FPS** counts scene frames submitted over the latest second. An intro dissolve or focus pass still counts as one frame. A sleeping lake, a fully covered scene or paused motion can read zero. The chart updates about twice per second.
+- **GPU / frame** times a sample of WebGL draws using [WebGL 2 timer queries](https://registry.khronos.org/webgl/extensions/EXT_disjoint_timer_query_webgl2/). Results arrive asynchronously. A dash means no valid recent sample. Some drivers disable this timer. The renderer label helps identify software rendering.
+- **CPU submit** measures the elapsed time the main thread spends submitting the render passes, including any driver stalls. The remaining counters show the drawing buffer in pixels, the last frame’s calls and triangles across passes, and resident WebGL texture count.
+
+### System GPU percentage on Windows
+
+1. Extract the whole ZIP. In the extracted folder, run `npm run preview` with Node.js 18 or newer. The preview uses only built-in modules and needs no package installation.
+2. Open the printed `http://127.0.0.1` address and press **P**. Give Windows a few seconds for the first sample. Opening the standalone HTML or the published site directly has no connection to this helper. In that case the System GPU field says “Win preview”.
+3. The preview samples Windows [typeperf](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/typeperf) while the monitor is on. It adds process utilization for each physical GPU engine and reports the busiest engine across all adapters, including other applications. See [Microsoft’s explanation of GPU engines](https://devblogs.microsoft.com/directx/gpus-in-the-task-manager/). The helper binds to loopback and sends only a number or an unavailable status. Stop it with **Ctrl + C**.
+4. If the counter is missing or localized, check Task Manager under Performance → GPU. The reading can vary with the sampling window, other applications and the adapter driving the display. For comparisons, keep browser zoom, viewport, buffer size, light and camera state consistent.
+
+## Work index
+
+Both versions open on the lake. Choose Work index at the top for the lightweight portfolio. The hosted `work.html` page has no WebGL dependency. The portable Drifting-Index.html embeds both views. Opening it with `#index` goes straight to the index and defers the lake until you request it.
+
+The Selected gallery leads with Stairs, followed by R*bert and Nyatet. “Show 3 more projects” reveals A Match Made in Dungeon, Ayu and Lola POS in place. This first row uses the first three IDs in `data/folio.json` under `selected`. The Stairs caption sits on the dark steps, so check the crop if changing the lead image. The arrow keys and direct links reach all six picks. Opening one of the additional projects expands the row so you can return to it.
+
+The hierarchy draws on [The Guardian’s digital design guide](https://design.theguardian.com/) for varying the prominence of stories and [It’s Nice That](https://www.itsnicethat.com/) for short creative credits. [Smashing Magazine’s research on Load More](https://www.smashingmagazine.com/2016/03/pagination-infinite-scrolling-load-more-buttons/) informed the return behavior.
+
+List shows all six selections with aligned contributions and project results. The browser remembers this choice. The filters cover 13 works of Art, 5 Games and 5 Software projects. Selected shares its entries with those groups. Posters & research holds three more entries. The Credentials link jumps to nine highlights. Other records groups 37 more entries by topic. Without JavaScript, the discipline links jump to each section and project summaries expand in place.
+
+Open a project for credits, images and links. Use the arrow keys or the controls to move between projects, and Escape to return. Click a still to enlarge it. The address identifies both the group and project, for example `work.html#section-art/piece2`. The Art viewer on the lake uses the same order. The sketchbook and figurine each open their own current piece within Art.
+
+- R*bert includes a switchable example of a route back to a missed tile. Sebastian mainly designed levels and drew prototype art to help the main artists (the prototype art did not appear in the final game). The screenshot shows the team's game. Its GIMERSIA Inspire 2025 result and A Match Made in Dungeon’s GAMESEED 2025 placement are listed with their respective projects.
+- Ayu and Mo Chi pair renders with wireframe projections of their exported triangles. Run `node tools/mesh-prints.mjs` in Node 22 or later after changing those meshes. The generated images are included. The index loads no WebGL code.
+- The software covers and examples are explanatory graphics. The Nyatet example shows which parts of a chat order the offline model can identify before asking about the variant.
+- Edit `selected`, `labels`, `context`, `evidence` and `studies` in data/folio.json for the featured IDs, contributions, competition details, certificates and explanatory graphics. Independent records live in data/profile.json. Each Art piece in data/works.json uses `mount` to select the physical print or figure. Keep the Art sequence in sync between the two data files and rebuild after editing.
+
+The index separates project navigation from the Gallery and List controls. [Pentagram’s work directory](https://www.pentagram.com/work) informed discipline browsing, [Brittany Chiang’s archive](https://brittanychiang.com/archive) the aligned scan lines and [Nielsen Norman Group’s visual hierarchy guide](https://www.nngroup.com/articles/visual-hierarchy-ux-definition/) the spacing, scale and emphasis.
+
+Highlights displays the highest-ranked credential once under the group switch. Select its image for a larger view or follow the issuer link for verification. The other eight highlights expand beside it. Other records has five topics with live counts taken from the records. Wide screens show one topic at a time. On phones and without JavaScript, the same groups open as disclosures. No records are copied.
+
+[Credly’s Cisco credential](https://www.credly.com/org/cisco/badge/data-analytics-essentials) informed the emphasis on proof and issuer. [Microsoft’s list and details guidance](https://learn.microsoft.com/en-us/windows/apps/develop/ui/controls/list-details) informed the topic index. [IBM Carbon](https://carbondesignsystem.com/components/data-table/usage/) informed the expandable rows.
+
+The `highlight` number in `data/profile.json` orders the primary list. It includes a professional certification, a digital badge, advanced or graded technical courses, a 36-hour UX course and documented hackathon participation. Participation is labelled explicitly. The `archive` name assigns each remaining entry to one secondary topic. Use exactly one field per record. A project-specific award stays with its project. Direct links are `#section-credentials` and `#section-archive`.
+
+The index draws on [Nicky Case](https://ncase.me/) for illustrated project introductions, [Dennis Snellenberg](https://dennissnellenberg.com/work) for the list and gallery, [Jasper Oprel](https://oprel.work/level-design) for level design examples and [Mayank Kinger](https://www.kingermayank.com/) for hover previews.
+
+## Light and movement
+
+Move across the lake to look past two layers of leaves. The near leaves respond more strongly and have softer edges. Water taps on a phone briefly shift the view toward the tap. The camera eases toward its target while hit testing uses the actual pointer. Pause motion or enable reduced motion for a still view.
+
+A breeze lifts the tips of the branches. Two petals drift down, make their own small rings and float away. The rings never consume slots in the click queue. Both layers of foliage retreat during object close-ups and return at the end of the intro. The lantern reflection moves with the skiff, and the night switch changes the leaves and water along with the deck lighting.
+
+The mood reference was [The Pond by Egret Studios](https://www.threads.com/@egret.studios/post/DhDA0aQEezZ). [pixivision’s dappled sunlight gallery](https://www.pixivision.net/en/a/10332) informed the canopy lighting. [Bruno Simon’s Three.js walkthrough](https://tympanus.net/codrops/2022/01/05/crafting-scroll-based-animations-in-three-js/) shows the cursor parallax approach. The scene runs locally without downloading assets from those sites.
+
+## Tapping the lake
+
+Tap open water to send a few drops above the surface. A broken rim catches sunlight or moonlight, then a smaller ripple follows as the water settles. Each tap keeps its place on the lake. Rapid taps play in order, at least 200 ms apart, even when they land on the same spot. If a frame runs late, the next tap waits for its own frame. Pause motion and reduced motion disable new splashes.
+
+Each wave lasts 1.8 seconds, so at most nine waves overlap. The waiting list is separate from those nine positions. An automatic ripple can start only when the lake has no active or waiting taps. The shader combines the bends from nearby waves before sampling the reflection, with no extra texture, render pass or timer. The idle lake skips the ripple loop.
+
+The interaction references were [Evan Wallace’s WebGL Water](https://madebyevan.com/webgl-water/) and [Tommy Dräger’s Water-ripples in WebGL](https://fenixfox-studios.com/content/water_ripple_webgl/). [AaronSimon’s splash study](https://realtimevfx.com/t/splashy-water-stream-vfx-feedback/23514) informed how the droplets separate from the expanding wave.
+
 ## Rendering and performance
 
-The water runs in WebGL. A cached texture holds sky, cloud and sunlight values in lake coordinates. The moving surface samples that texture, so ripples, reflections, fish, the lantern and day or night lighting still respond to the scene. There is no video to download or decode.
+The water runs in WebGL. A cached texture holds sky, cloud, sunlight and canopy values in lake coordinates. The moving surface samples that texture, so ripples, reflections, fish, the lantern and day or night lighting still respond to the scene. There is no video to download or decode.
 
 On a typical GPU the lake targets 20 frames per second at rest, 15 while reading a work and up to 60 during camera travel or interaction. Ripples and the occasional camera push target 30. These are ceilings. The renderer limits the canvas to 1.48 million pixels and lowers resolution after sustained missed frames. It also pauses scene rendering under the enlarged image, inline work index and hidden tabs. The viewer computes depth when framing or geometry changes and gathers blur at half width and height. The selected work keeps the sharp image.
 
 On a recognized software renderer such as SwiftShader, the app uses a 560,000-pixel ceiling, smaller shadows and no focus blur. It skips automatic camera pushes and holds the last frame after 2.6 seconds of inactivity. Pointer movement on the lake, taps, navigation and Play intro wake the scene. The renderer check runs locally. If the browser withholds the device description the normal adaptive path still works.
 
-### Before and after
+### Under the leaves performance check before the monitor and index update
 
-These are Three.js draw calls per frame for the same 1440 × 900 views in the previous Drifting Clean build and this build. The comparison used a fixed clock, full-quality settings and every render pass, including blur in the viewer. The first home row and all close-ups exclude shadow refreshes. Motion, different selections and screen sizes can change the counts.
+Both builds used the same camera, a fixed scene clock and an 800 × 520 canvas. Chromium ran WebGL 2 on SwiftShader with the normal GPU settings forced for this comparison, including the focus pass. Three.js counted all draw calls in each frame. The tested lake already included the foreground leaves and tap queue.
 
-| Frame | Clean | Optimized |
+| Measurement | Before | After |
 | --- | ---: | ---: |
-| Home | 142 | 84 |
-| Home with shadow refresh | 227 | 141 |
-| Art after settling | 165 | 60 |
-| 3D after settling | 199 | 71 |
-| Games after settling | 163 | 61 |
-| Software after settling | 221 | 74 |
+| First lake frame with shadows | 144 calls | 88 calls |
+| Lake between shadow updates | 87 calls | 55 calls |
+| Art print after the camera settles | 58 calls | 35 calls |
+| Initial desktop assets including HTML, before HTTP compression | 1,305,676 bytes | 1,066,557 bytes |
+| Offline HTML | 5,538,723 bytes | 3,563,475 bytes |
 
-On a fresh hosted visit, app.js and the initial Ayu mesh together occupy 158,883 bytes, down from 751,081 bytes in the old script. This comparison excludes the unchanged Three.js runtime, photos, fonts and other assets. Using gzip level 6 locally, the same two totals are 69,643 and 122,439 bytes respectively. The server determines actual compression. Mo Chi loads on selection or restoration. Both models are embedded in the offline HTML.
+The skiff keeps its moving controls separate. Fixed parts share buffers by material and shadow settings. All 46 lily pads share three draws and keep their four drift patterns. Each wave sets a bit in the rows and columns it reaches. At each point on the water, the shader tests only waves whose rows and columns overlap there.
 
-A separate headless Chromium test used SwiftShader at a 1440 × 900 viewport with each build’s own adaptive settings. After six seconds of settling, the original drew 59 main views over eight idle seconds. This version drew zero and resumed on click. The test measures the software fallback. It cannot predict a visitor’s GPU frame rate or CPU percentage.
+The handheld retains three screen textures and the laptop retains two. In a separate reduced-motion test at 820 × 520, cycling through all game stills and software pages and returning to the first game left 16 WebGL textures allocated, down from 27. Paused motion and the full-image dialog no longer request continuous scene frames. The intro and pointer controls wake the renderer when needed.
+
+Draw counts and file sizes describe the work saved. Timings on the software renderer varied, especially for close-ups. Test the target GPU to judge frame rate.
 
 To compare on your computer, serve each folder separately at the same viewport size. Check the WebGL status on the browser’s GPU diagnostics page. Compare 15 seconds of idle time, a full intro, and an open collection in the browser’s performance profiler. In the Network panel on a fresh visit, look for `figurine.bin` on load and `mochi.bin` when you switch to Mo Chi.
 
@@ -39,11 +99,11 @@ To compare on your computer, serve each folder separately at the same viewport s
 
 - Play intro sits below the category links and runs the five-shot camera sequence on demand. Hovering or focusing a category raises the name and tagline together. Escape or Skip intro returns immediately. Sound is opt-in.
 - Tap the paper lantern or use the moon control to change the light. Click the lake for a ripple.
-- Select Show objects or press H to label the six targets. The print, figurine, handheld, laptop and letter open their collections. For keyboard use, tab through the text links or the visible labels.
+- Select Show objects or press H to label the six targets. The print and figurine open Art. The handheld opens Games, the laptop opens Software and the letter opens Contact. For keyboard use, tab through the text links or the visible labels.
 - Turn the characters with a drag or the two turn buttons. Mesh shows the exported triangles. Render opens the separate still.
 - Use the previous and next buttons or the left and right arrow keys to move between works. Swipe on prints, the handheld or laptop. Game thumbnails cycle stills. The A and B buttons move between games. The itch.io links open the games.
 - The laptop shows a short, hand-authored example for each app. Nyatet displays an example from its public documentation.
-- Direct links include `#art`, `#models`, `#piece4`, `#project01`, `#software` and `#contact`. Work index leads to work.html. The single-file edition opens an inline copy.
+- Direct links include `#art`, `#piece2`, `#piece4`, `#project01`, `#software` and `#contact`. Work index leads to work.html. The single-file edition opens an inline copy.
 
 ## Browser interactions
 
@@ -74,23 +134,31 @@ From 10.98 to 11.74 seconds the print and figurine blend into the saved pair, in
 
 ## Inside the boat
 
-One WebGL canvas shows the wide view and all five close-ups. Choose an object or use the collection links. The lens moves with the deck, following the target into the space beside the caption or above it on a phone. Entering a collection takes 1.48 seconds. The framing shifts toward the piece before the lens settles. Back widens the view first and returns to centre in 1.32 seconds. Switching sections glides across the deck in 1.08 seconds at a steadier height. Within a section the print, figurine or display changes in place. Escape pulls back to the same arrangement. Reduced motion and Pause motion make transitions immediate.
+One WebGL canvas shows the wide view and all five close-ups. Choose an object or use the collection links. The lens moves with the deck, following the target into the space beside the caption or above it on a phone. Entering a collection takes 1.48 seconds. The framing shifts toward the piece before the lens settles. Back widens the view first and returns to centre in 1.32 seconds. Changing physical objects glides across the deck in 1.08 seconds. Two works on the same object replace one another in place. Escape pulls back to the same arrangement. Reduced motion and Pause motion make transitions immediate.
 
-The browser saves one selection per collection, game screenshot numbers, the rotation and mesh preference for each figurine, day or night and the pause setting. The wide view always shows solid figurines. Mesh mode returns when you inspect one. Audio stays opt-in.
+Older links and saved selections for figurines still work in Art. The browser saves one selection per collection, separate print and figurine choices, game screenshot numbers, the rotation and mesh preference for each figurine, day or night and the pause setting. The wide view always shows solid figurines. Mesh mode returns when you inspect one. Audio stays opt-in.
 
 Opening the base address starts wide. A collection link such as `#art` resumes the local selection. An explicit work such as `#piece5` opens that item and updates the selection. The address follows the work for sharing or reloading. Preferences live under `abe.drifting.boat.v1` in local storage. If storage is unavailable, the open tab keeps its choices until reload. Local file storage varies by browser and file path. Run the site over HTTP for predictable persistence.
 
 ## Edit
 
-Install Node.js and run `npm install`, `npm run build` and `npm test` from this directory. The build generates both binary meshes, app.js, list.js and work.html. Keep the two JSON exports in art for future rebuilds and as a fallback if the host cannot serve a binary file. Tests check vertex and UV fidelity, file references, index coverage, selection persistence, intro restoration, frame pacing and sleep behavior. Run `python tools/standalone.py` after the build to create Drifting-Optimized.html for offline review.
+Install Node.js and run `npm install`, `npm run build` and `npm test` from this directory. The build generates both binary meshes, app.js, list.js and work.html. Keep the two JSON exports in art for future rebuilds and as a fallback if the host cannot serve a binary file. Tests check vertex and UV fidelity, file references, index coverage, selection persistence, intro restoration, frame pacing, sleep behavior and the order, timing and expiry of queued ripples. Run `python tools/standalone.py` after the build to create Drifting-Index.html for offline review.
+
+The browser bundle includes the Three.js r170 exports used by the scene. If you add imports, use the existing `T.Name` or `THREE.Name` notation and run `node tools/vendor.mjs path/to/three.module.js` with a local copy of the r170 ES module. Then rebuild the site and the standalone file. Ordinary edits use the included runtime.
+
+The three certificates, the gallery PNGs, the two sets of game screenshots and the eye texture were encoded as lossless WebP. The decoded pixel values were checked against the original exports.
 
 | File | Purpose |
 | --- | --- |
 | data/works.json | Titles, captions, game stills, software notes, roles and destination links |
 | data/profile.json | Credential and participation entries |
-| src/index-view.js | Shared contact information and plain index |
+| data/folio.json | Selection, display order, credits, captions and diagrams |
+| src/index-view.js | Shared contact information, work entries and static index |
+| src/covers.js | Illustrated project covers and diagrams |
+| src/folio.js and folio.css | Views, filters, detail pages, keyboard controls, example route and zoom |
+| tools/mesh-prints.mjs | Offline wireframe projections for the two figurines |
 | src/app.js | Work viewer, keyboard controls and URL handling |
-| src/interface.js and src/list.js | Activation, gesture handling and the optional enhancement for the plain index |
+| src/interface.js and src/list.js | Activation, gesture handling and the optional enhancement for the work index |
 | src/previews.js | Link hover, keyboard preview and selection-aware artwork |
 | src/charms.js | Brush sweep, orbit, handheld and laptop illustrations, filled from the selected work |
 | src/cast.js | Temporary intro objects and the blend back to saved selections |
@@ -103,7 +171,12 @@ Install Node.js and run `npm install`, `npm run build` and `npm test` from this 
 | src/lens.js | Depth-based focus on the selected object, disabled at the lowest quality setting |
 | src/objects.js | Physical holders, swappable prints, models and device screens |
 | src/memory.js | Browser storage, validated defaults and remembered choices |
-| src/lake.js and src/current.js | Surface shader, lilies, swimming koi and fireflies |
+| src/lake.js and src/current.js | Surface, reflected light, swimming koi and fireflies |
+| src/canopy.js | Leaf strips, two foreground depths, wind and edge softness |
+| src/meter.mjs | Toggle, frame samples, render counters and asynchronous GPU timings |
+| tools/preview.mjs and tools/gpu-counter.mjs | Optional local Windows GPU monitor |
+| src/lilies.js and src/breeze.js | Batched water lilies, glints, falling petals and their landing rings |
+| src/ripples.mjs and src/ripple-shader.js | Tap order, timing, droplets and reflection distortion |
 | src/boat.js and src/materials.js | Skiff and procedural materials |
 
 Art ratio is width divided by height. Keep stable IDs when revising the catalogue. Capture new art/wide.webp and art/tall.webp without the interface if the main scene changes. 
@@ -114,8 +187,9 @@ Sebastian’s work and team projects retain their original ownership. The work i
 
 The project descriptions use the team pages and official project READMEs listed below. Review the personal captions and public credentials before deployment. Daily Grind and Canting Cloth use custom title cards since no gameplay stills were available for them.
 
-- [A Match Made in Dungeon](https://wasakagames.itch.io/a-match-made-in-dungeon), Wasaka Games. Artist credit and three public gameplay stills.
-- [R*bert](https://wasakagames.itch.io/rhythm-qubert), Wasaka Games. Level designer and artist credit and three public gameplay stills.
-- [Personal Space](https://orizyn.itch.io/personal-space), DCBA. Level designer credit and three public gameplay stills.
+- [A Match Made in Dungeon](https://wasakagames.itch.io/a-match-made-in-dungeon), Wasaka Games. Level designer first and junior artist second; prototype drawings did not appear in the final game. Three public gameplay stills.
+- [R*bert](https://wasakagames.itch.io/rhythm-qubert), Wasaka Games. Mainly level designer, plus prototype art to help the main artists (did not appear in the final game). Three public gameplay stills.
+- [Personal Space](https://orizyn.itch.io/personal-space), DCBA (GIMJAM 2026). Mainly level designer, plus prototype art to help the main artists (did not appear in the final game). Three public gameplay stills.
+- Canting Cloth, GIMERSIA Inspire prototype. Project manager, game designer, and 3D asset creator.
 - [Nyatet](https://github.com/SebastianAbeSantoso/Nyatet), [Lola POS](https://github.com/SebastianAbeSantoso/Project-Lola), [Read’em](https://github.com/SebastianAbeSantoso/Read-em), [Asteria](https://github.com/SebastianAbeSantoso/Project-Asteria) and [Kenali Banjarmasin](https://github.com/SebastianAbeSantoso/BytesFestWebDesign).
 - [Meng To’s skills](https://github.com/mengto/skills) informed the inspection controls, boat materials, water, lighting and camera movement. Three.js, font and reference license files are included in vendor and fonts.

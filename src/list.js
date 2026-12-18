@@ -1,3 +1,4 @@
-import { installInterface, upgradeIndex } from './interface.js'
-upgradeIndex(document.querySelector('.paper'))
+import { installInterface } from './interface.js'
+import { bindFolio } from './folio.js'
+bindFolio(document.querySelector('.paper'))
 installInterface()

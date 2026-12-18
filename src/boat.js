@@ -167,12 +167,13 @@ function buildRibTube(u) {
   return new THREE.TubeGeometry(curve, 16, 0.018, 6, false)
 }
 
-export function createWoodenBoat(scene) {
+export function createWoodenBoat(scene, lighting) {
   const boat = new THREE.Group()
   boat.name = 'wooden-skiff'
 
   // Procedural MengTo timber & hardware materials
   const hullWood = createWoodMaterial({
+    lighting,
     species: 'keyaki',
     axis: 2,
     finish: 'oil',
@@ -182,14 +183,16 @@ export function createWoodenBoat(scene) {
     dark: '#402512',
   })
   const deckWood = createWoodMaterial({
+    lighting,
     species: 'sugi',
     axis: 2,
     finish: 'wax',
     ringFreq: 9.0,
-    pale: '#b9784d',
-    dark: '#65321d',
+    pale: '#b87541',
+    dark: '#733722',
   })
   const darkTrimWood = createWoodMaterial({
+    lighting,
     species: 'kuri',
     axis: 2,
     finish: 'oil',
@@ -577,8 +580,8 @@ export function createWoodenBoat(scene) {
   lanternPivot.add(lanternLight)
 
   // The hanging assembly moves separately from the rigid hull.
-  batch(boat, false, true)
-  batch(lanternPivot, false, true)
+  batch(boat, { skiff: true })
+  batch(lanternPivot, { skiff: true })
   boat.add(lanternPivot)
   scene.add(boat)
 

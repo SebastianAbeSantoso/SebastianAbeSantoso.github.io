@@ -1,4 +1,6 @@
-import { batch } from './batch.js'
+import { makeRipples } from './ripples.mjs'
+import { rippleShader } from './ripple-shader.js'
+import { lilies } from './lilies.js'
 import { current } from './current.js'
 const T = window.THREE
 // Only the sample coordinates change with time. Cache these three smooth fields
@@ -6,11 +8,16 @@ const T = window.THREE
 const functions = ` float hash(vec2 a){vec3 p=fract(a.xyx*.1031);p+=dot(p,p.yzx+33.33);return fract((p.x+p.y)*p.z);}
  float n(vec2 a){vec2 i=floor(a),f=fract(a);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);}
 
- vec3 lighting(vec2 w){
-  float sky=smoothstep(-2.4,3.8,w.y+.27*w.x+.7*n(w*2.));
- float cloud=n(w*.92)+.43*n(w*2.4)+.15*n(w*6.5);
- float sun=exp(-pow(abs(w.x-.44+.16*w.y),2.)*.83)*smoothstep(-2.,3.6,w.y);
- return vec3(sky,cloud,sun);
+ vec4 lighting(vec2 w){
+   // A clearing in the canopy. Small gaps break up its soft diagonal shadow.
+   vec2 drift=vec2(.71*w.x+.38*w.y,.69*w.y-.27*w.x);
+   float veil=.54*n(drift*1.85)+.28*n(drift*5.)+.18*n(drift*13.);
+   float cloud=n(w*.92)+.43*n(w*2.4)+.15*n(w*6.5);
+   float sky=smoothstep(-2.55,3.66,w.y+.19*w.x+.78*cloud);
+   float path=w.x-.66+.2*w.y;
+   float sun=exp(-path*path*1.21)*smoothstep(-2.4,3.8,w.y);
+   float openSky=smoothstep(.31,.67,veil+.19*sun);
+   return vec4(sky,cloud/1.58,sun,openSky);
  }`
 
 function lightMap(renderer) {
@@ -32,8 +39,7 @@ function lightMap(renderer) {
         functions +
         `
     void main(){
-     vec3 rgb=lighting((gl_FragCoord.xy/768.-.5)*16.);
-     gl_FragColor=vec4(rgb*vec3(1.,1./1.58,1.),1.);
+     gl_FragColor=lighting((gl_FragCoord.xy/768.-.5)*16.);
     }`,
     })
     const quad = new T.Mesh(new T.PlaneGeometry(2, 2), mat)
@@ -58,49 +64,102 @@ function lightMap(renderer) {
 
 export function lake(scene, renderer) {
   const light = lightMap(renderer)
+  const ripples = makeRipples()
   const u = {
     baked: { value: light.texture },
     night: { value: 0 },
     clock: { value: 0 },
-    hit: { value: new T.Vector3(0, 0, -100) },
+    pulses: { value: ripples.data },
+    pulseX: { value: ripples.columns },
+    pulseZ: { value: ripples.rows },
+    pulseCount: { value: 0 },
     yaw: { value: 0 },
+    keel: { value: new T.Vector2() },
+    lantern: { value: new T.Vector3() },
   }
   const sea = new T.Mesh(
     new T.PlaneGeometry(64, 64),
     new T.ShaderMaterial({
       uniforms: u,
       vertexShader: `varying vec2 pt;void main(){vec4 p=modelMatrix*vec4(position,1.);pt=p.xz;gl_Position=projectionMatrix*viewMatrix*p;}`,
-      fragmentShader: `varying vec2 pt; uniform float clock,yaw,night;uniform vec3 hit;
+      fragmentShader: `varying vec2 pt; uniform float clock,yaw,night;
  uniform sampler2D baked;
+ uniform vec2 keel;
+ uniform vec3 lantern;
  ${functions}
+ ${rippleShader}
  void main(){
- float t=clock*.54;vec2 q=mat2(-.56,.83,.83,.56)*pt;vec2 a=q*vec2(1.6,7.);
+ float t=clock*.54;vec2 q=waterBasis*pt;vec2 a=q*vec2(1.6,7.);
  float swell=n(a+vec2(t*.31,t*.48))+n(a*2.7-vec2(t*.43,t*.9))*.42+n(a*7.+t*.64)*.14;
- vec2 w=q+vec2(swell-.7,swell-.7)*vec2(.19,.27);
- vec3 fields;
- if(max(abs(w.x),abs(w.y))<7.98){
-  fields=texture2D(baked,w/16.+.5).rgb*vec3(1.,1.58,1.);
- }else{
-  fields=lighting(w);
+ vec2 bend=vec2(0.);
+ vec3 ink=vec3(0.);
+ int mask=0;
+ if(pulseCount>0){
+   // Evaluate derivatives before any pixel-dependent branches.
+   float aa=clamp(.4*length(fwidth(q)),.0015,.016);
+   mask=nearby(pt);
+   if(mask!=0) waterDrops(q,swell,aa,mask,bend,ink);
+   bend=clamp(bend,vec2(-.24),vec2(.24));
+   // Tilt the glints along with the clouds.
+   swell+=dot(bend,vec2(.48,1.19));
  }
- float sky=fields.x,cloud=fields.y,sun=fields.z;
- vec3 col=mix(vec3(.027,.115,.19),vec3(.063,.496,.53),sky*(.56+.52*cloud));
- col+=vec3(.26,.27,.19)*smoothstep(.66,1.24,cloud)*sky*sky;
- col+=vec3(.94,.615,.294)*sun*(.33+smoothstep(.82,1.32,swell));
- float glint=smoothstep(1.04,1.2,swell+.14*n(a*12.+t));col+=glint*(.15+sun*2.)*vec3(1.,.95,.69);
- float fleck=pow(max(0.,(n(a*4.3+t*.4)-.73)*3.7),3.)*smoothstep(.6,1.16,swell);
- vec3 dusk=mix(vec3(.025,.042,.117),vec3(.066,.21,.366),sky*(cloud*.54+.55));
- dusk+=vec3(.064,.29,.42)*sun*(.39+smoothstep(.77,1.36,swell))+.42*glint*vec3(.4,.7,1.)*sun;
+ vec2 w=q+vec2(swell-.7,swell-.7)*vec2(.21,.23)+bend;
+ vec4 fields;
+ if(max(abs(w.x),abs(w.y))<7.98){
+   fields=texture2D(baked,w/16.+.5);
+ }else{
+   fields=lighting(w);
+ }
+ float sky=fields.x,cloud=fields.y*1.58,sun=fields.z,canopyLight=fields.w;
+ float glitter=n(a*vec2(9.,4.)+t*.52);
+ float glint=smoothstep(.998,1.24,swell+.16*glitter);
+ float reflection=smoothstep(.51,1.12,cloud+.12*(swell-.7));
+ float high=smoothstep(.72,1.21,swell+.1*glitter);
+ float channel=.23+.77*canopyLight;
+ float pool=clamp(sky*(.33+.64*reflection+.29*canopyLight),0.,1.);
+ vec3 col=mix(vec3(.026,.117,.184),vec3(.069,.48,.526),pool);
+ col+=vec3(.045,.102,.079)*canopyLight*reflection;
+ col+=vec3(.153,.144,.149)*sky*sky*(.3+.7*canopyLight);
+ // Warm, narrow highlights leave the shape of the bow legible.
+ float ribbon=sun*(.42+high*.47)*(.43+.57*channel);
+ col=mix(col,vec3(1.,.847,.576),ribbon*.97);
+ col+=vec3(.31,.156,.088)*ribbon*high;
+ col+=vec3(.88,.85,.66)*glint*(.083+.275*sun+.117*canopyLight);
+ vec3 dusk=mix(vec3(.018,.041,.107),vec3(.075,.25,.42),pool);
+ dusk+=vec3(.068,.119,.18)*sky*sky*channel;
+ dusk+=vec3(.113,.314,.421)*ribbon+glint*(.04+.58*sun+.085*canopyLight)*vec3(.7,.93,1.);
  col=mix(col,dusk,night);
- col+=mix(vec3(1.,.79,.37),vec3(.32,.67,1.),night)*fleck*1.4;
- float f=length((pt-hit.xy)*vec2(1.,1.)),age=clock-hit.z;
- if(age<2.)col+=.32*vec3(.7,1.,1.)*exp(-abs(f-age*.54)*11.)*pow(.5+.5*cos(95.*(f-age*.54)),4.)*(1.-age*.5);
- vec2 p=mat2(cos(yaw),sin(yaw),-sin(yaw),cos(yaw))*pt;
- float hull=length((p+vec2(.15,.06))*vec2(1.25,.5))+(swell-.7)*.1;
- col*=.34+.66*smoothstep(.75,1.37,hull);
- float ring=abs(fract(hull*4.-t*.19)-.5);col+=vec3(.16,.32,.31)*(1.-smoothstep(.018,.057,ring))*smoothstep(.86,1.12,hull)*(1.-smoothstep(1.08,1.68,hull))*smoothstep(.62,1.,swell);
- float flame=length((q-vec2(-1.04,-1.42)+vec2(swell-.7,.0)*.29)*vec2(2.,1.));
- col+=vec3(1.,.52,.15)*exp(-flame*(3.35-night))*(.28+glint+smoothstep(.7,.91,swell))*(.66+night*.89);
+ float fleck=pow(max(0.,(n(a*4.3+t*.4)-.76)*3.7),3.)*smoothstep(.67,1.16,swell);
+ col+=mix(vec3(1.,.83,.49),vec3(.53,.87,1.),night)*fleck*.94;
+ if(mask!=0){
+   vec3 shade=mix(vec3(.013,.17,.22),vec3(.012,.055,.127),night);
+   vec3 crest=mix(mix(vec3(.57,1.,.93),vec3(1.,.94,.68),sun),vec3(.36,.78,1.),night);
+   col=mix(col,shade,min(.64,ink.x));
+   col=mix(col,crest,min(.9,ink.y));
+   col=mix(col,mix(vec3(1.,1.,.875),vec3(.84,.97,1.),night),ink.z);
+ }
+ mat2 inverseHull=mat2(cos(yaw),sin(yaw),-sin(yaw),cos(yaw));
+ vec2 p=inverseHull*(pt-keel);
+ vec2 ray=vec2(viewMatrix[0].z,viewMatrix[2].z)/max(.39,viewMatrix[1].z);
+ // The hull and lantern sit at different heights. Their reflected positions
+ // separate on low camera angles and travel with the skiff during its drift.
+ vec2 mirrored=p-inverseHull*ray*.195+vec2(.11,.14)*(swell-.72)+bend*.4;
+ float edge=length(mirrored*vec2(1.49,.536));
+ float hull=length(p*vec2(1.29,.508))+(swell-.7)*.086;
+ float timber=1.-smoothstep(.83,1.1,edge);
+ col*=.46+.54*smoothstep(.66,1.25,hull);
+ col=mix(col,mix(vec3(.105,.098,.098),vec3(.038,.031,.061),night),timber*.43);
+ float wake=length((p+vec2(.10,.06)+.057*(swell-.72))*vec2(1.29,.528));
+ float line=abs(fract(wake*4.7-t*.176)-.5);
+ float foam=(1.-smoothstep(.015,.053,line))*smoothstep(.78,1.,wake)*(1.-smoothstep(.97,1.39,wake));
+ col+=mix(vec3(.21,.46,.43),vec3(.09,.29,.38),night)*foam*smoothstep(.67,1.,swell)*(.39+.61*glitter);
+ vec2 lamp=waterBasis*(pt-lantern.xz-ray*lantern.y*.66)+bend+vec2(.24,.37)*(swell-.73);
+ float flame=length(lamp*vec2(2.66,.86));
+ float wick=exp(-flame*3.)*(.32+.94*high+.52*glint)+.09*exp(-flame*1.37);
+ col+=vec3(1.,.586,.202)*wick*(.45+night*1.05);
+ // Soft aerial light at the far end of the lake.
+ float haze=sun*sky*.16;
+ col=mix(col,mix(vec3(1.,.835,.55),vec3(.26,.44,.74),night),haze);
  float grain=(fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.005837))))-.5)*.022;
  gl_FragColor=vec4(col+grain,1.);}`,
     }),
@@ -109,113 +168,23 @@ export function lake(scene, renderer) {
   // Solid props write depth first. The koi, transparent cards and glow still follow.
   sea.renderOrder = 100
   scene.add(sea)
-  let seed = 23
-  const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647
-  const pads = Array.from({ length: 4 }, () => {
-    const g = new T.Group()
-    scene.add(g)
-    return g
-  })
-  let leafCount = 0
-  function pad(x, z, r, bloom) {
-    const g = new T.Group()
-    pads[leafCount++ % pads.length].add(g)
-    g.position.set(x, 0.011 + rand() * 0.007, z)
-    g.rotation.y = rand() * 6.28
-
-    const geo = new T.CircleGeometry(r, 38, 0.22, 5.94)
-    geo.rotateX(-Math.PI / 2)
-    const leaf = new T.Mesh(
-      geo,
-      new T.MeshStandardMaterial({
-        color: [0x186854, 0x428547, 0x91a943, 0x236853][Math.floor(rand() * 4)],
-        side: T.DoubleSide,
-        roughness: 0.56,
-      }),
-    )
-    g.add(leaf)
-    const pos = geo.attributes.position
-    for (let j = 1; j < pos.count; j++) {
-      pos.setY(j, r * 0.045 * (1 + Math.cos(j * 1.01)))
-    }
-    geo.computeVertexNormals()
-    const colors = [0.99, 0.9, 0.52]
-    for (let i = 1; i < pos.count; i++) {
-      const a = 0.53 + 0.38 * Math.cos(i * 0.61) ** 2
-      colors.push(a, a * 0.99, 0.88 * a)
-    }
-    geo.setAttribute('color', new T.Float32BufferAttribute(colors, 3))
-    leaf.material.vertexColors = true
-    const shade = new T.Mesh(
-      new T.CircleGeometry(r * 1.05, 20),
-      new T.MeshBasicMaterial({
-        color: 0x021d29,
-        transparent: true,
-        opacity: 0.6,
-      }),
-    )
-    shade.rotation.x = -Math.PI / 2
-    shade.position.set(-0.02, -g.position.y + 0.003, -0.03)
-    g.add(shade)
-    if (!bloom) return
-    for (let j = 0; j < 17; j++) {
-      const a = j * 2.4,
-        rad = r * (j < 9 ? 0.37 : 0.19)
-      const petal = new T.Mesh(
-        new T.SphereGeometry(1, 7, 4),
-        new T.MeshStandardMaterial({ color: j < 9 ? 0xff7477 : 0xffdec4 }),
-      )
-      petal.scale.set(r * 0.166, r * 0.1, r * 0.387)
-      petal.position.set(
-        rad * Math.sin(a),
-        j < 9 ? r * 0.18 : r * 0.26,
-        rad * Math.cos(a),
-      )
-      petal.rotation.order = 'YXZ'
-      petal.rotation.set(j < 9 ? -0.4 : -0.86, a, 0)
-      g.add(petal)
-    }
-    const pollen = new T.Mesh(
-      new T.SphereGeometry(r * 0.14, 9, 6),
-      new T.MeshBasicMaterial({ color: 0xffbd41 }),
-    )
-    pollen.position.y = r * 0.34
-    g.add(pollen)
-  }
-  for (const [a, b, count] of [
-    [3.72, -0.91, 9],
-    [-1.2, 2.1, 8],
-    [-1.86, -1.47, 5],
-    [1.4, 2, 6],
-    [2.65, 0.5, 5],
-    [-2.24, 1.04, 7],
-    [-0.5, -3.5, 6],
-  ]) {
-    for (let i = 0; i < count; i++) {
-      let d = 0.28 * Math.sqrt(i)
-      pad(
-        a + Math.sin(i * 2.4) * d,
-        b + Math.cos(i * 2.4) * d,
-        i === 0 ? 0.202 : 0.07 + rand() * 0.09,
-        i === 0,
-      )
-    }
-  }
-  pads.forEach((g) => batch(g, true))
+  const pads = lilies(scene)
   const swim = current(scene, u)
   return {
     sea,
+    ripples,
     restore: light.bake,
     u,
     heightAt: (x, z, t) =>
       0.016 * Math.sin(x * 2.1 + t) + 0.014 * Math.cos(z * 1.8 + t * 1.4),
-    setBoatPosition() {},
-    update(t) {
+    setBoatPosition(x, z) {
+      u.keel.value.set(x, z)
+    },
+    update(t, now, stopped) {
+      if (!stopped && ripples.busy) u.pulseCount.value = ripples.update(now)
       u.clock.value = t
       swim(t)
-      pads.forEach(
-        (g, i) => (g.position.y = 0.0019 + 0.00155 * Math.sin(t + i)),
-      )
+      pads(t)
     },
   }
 }

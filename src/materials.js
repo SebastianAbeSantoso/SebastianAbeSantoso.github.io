@@ -181,6 +181,7 @@ export function createChamferBox(w, h, d, radius = null, segs = 3) {
  * roughness variation, and waterline wetness darkening.
  */
 export function createWoodMaterial({
+  lighting,
   species = 'keyaki',
   axis = 2, // 0=X, 1=Y, 2=Z
   finish = 'oil', // 'raw' | 'oil' | 'wax' | 'urushi'
@@ -225,6 +226,8 @@ export function createWoodMaterial({
   mat.customProgramCacheKey = () => cacheKey
 
   mat.onBeforeCompile = (shader) => {
+    shader.uniforms.uClock = lighting?.clock ?? { value: 0 }
+    shader.uniforms.uDusk = lighting?.night ?? { value: 0 }
     shader.uniforms.uWoodNoise = { value: noiseTex }
     shader.uniforms.uPale = { value: paleCol }
     shader.uniforms.uDark = { value: darkCol }
@@ -239,11 +242,13 @@ export function createWoodMaterial({
         attribute vec3 grainPosition,grainNormal;
         varying vec3 vWoodOP;
         varying vec3 vWoodON;
+        varying vec3 vDeck;
         varying vec3 vWoodWP;`,
       )
       .replace(
         '#include <begin_vertex>',
         `#include <begin_vertex>
+        vDeck = transformed;
         vWoodOP = grainPosition;
         vWoodON = normalize(grainNormal);
         vWoodWP = (modelMatrix * vec4(transformed, 1.0)).xyz;`,
@@ -254,6 +259,7 @@ export function createWoodMaterial({
         '#include <common>',
         `#include <common>
         uniform sampler2D uWoodNoise;
+        uniform float uClock,uDusk;
         uniform vec3 uPale;
         uniform vec3 uDark;
         uniform float uSeed;
@@ -261,7 +267,15 @@ export function createWoodMaterial({
         uniform float uRays;
         varying vec3 vWoodOP;
         varying vec3 vWoodON;
+        varying vec3 vDeck;
         varying vec3 vWoodWP;
+
+        // Penumbra of a rounded footprint, in stable local deck coordinates.
+        float contact(vec2 local,vec2 span,float angle){
+          vec2 q=abs(mat2(cos(angle),-sin(angle),sin(angle),cos(angle))*local)-span;
+          float d=length(max(q,0.))+min(max(q.x,q.y),0.);
+          return 1.-smoothstep(-.026,.063,d);
+        }
 
         struct WoodSample { vec3 col; float rough; float wet; };
 
@@ -300,7 +314,8 @@ export function createWoodMaterial({
           float rayFade = 1.0 - smoothstep(0.08, 0.35, max(length(dFdx(rayUV)), length(dFdy(rayUV))));
           float rays = smoothstep(0.65, 0.80, texture2D(uWoodNoise, rayUV).g) * uRays * rayFade * (1.0 - endgrain);
 
-          float tone = 0.10 + late * 0.42 + pores * 0.22 + (broad.g - 0.5) * 0.24 - rays * 0.20;
+          float fibres=texture2D(uWoodNoise,vec2(1.7*cross2.x+.024*broad.r,along*.16)).a;
+          float tone = 0.185 + late * 0.29 + pores * 0.26 + (broad.g - 0.5) * 0.47 + (fibres-.5)*.17 - rays * 0.21;
           vec3 col = mix(uPale, uDark, clamp(tone, 0.04, 0.88));
           col *= (0.94 + annual * 0.09);
           col *= (1.0 - endgrain * (0.14 + pores * 0.12));
@@ -323,7 +338,36 @@ export function createWoodMaterial({
         '#include <map_fragment>',
         `#include <map_fragment>
         WoodSample _ws = evalWood(vWoodOP, normalize(vWoodON));
-        diffuseColor.rgb *= _ws.col;`,
+        vec2 lightUV=vWoodWP.xz*.39+vec2(.459,.178)+vWoodWP.y*.23;
+        lightUV+=.014*vec2(sin(uClock*.61+vWoodWP.z),cos(.69*uClock+vWoodWP.x));
+        vec4 leaves=texture2D(uWoodNoise,lightUV);
+        float dapple=smoothstep(.39,.63,.74*leaves.g+.26*leaves.a);
+        float filtered=(1.-dapple)*(.93-.66*uDusk);
+        diffuseColor.rgb *= _ws.col*mix(vec3(1.13,1.07,1.0),vec3(.46,.57,.73),filtered);
+        ${
+          species === 'sugi'
+            ? `
+        vec2 deck=vDeck.xz;
+        float stamp=contact(deck-vec2(-.009,-1.246),vec2(.174,.108),-2.24);
+        float book=contact(deck-vec2(.135,.271),vec2(.22,.262),-2.13);
+        float laptop=contact(deck-vec2(-.352,.23),vec2(.206,.156),-1.55);
+        float base=1.-smoothstep(.175,.235,length(deck-vec2(.35,-.52)));
+        float cushion=max(max(book,stamp),max(base,laptop));
+        diffuseColor.rgb *= 1.-.63*cushion;
+        if(deck.y>.918 && vDeck.y>.31){
+          // Five boards across the bow. Edges catch reflected sky.
+          float s=deck.x/.206+.5;
+          float line=abs(fract(s)-.5);
+          float aa=max(.005,fwidth(s)*.6);
+          float joint=1.-smoothstep(.006,.012+aa,line);
+          float stain=abs(floor(s))*.055;
+          diffuseColor.rgb*=1.-.51*joint-stain;
+          float beam=.74*pow(max(0.,1.-pow(min(1.,deck.y*.5),2.05)),.62);
+          diffuseColor.rgb*=.63+.37*smoothstep(0.,.165,beam-abs(deck.x));
+        }`
+            : ''
+        }
+        `,
       )
       .replace(
         '#include <roughnessmap_fragment>',
@@ -506,7 +550,9 @@ export function createWashiLanternMaterial() {
         vec4 wf2 = texture2D(uWashiNoise, vWashiUv * vec2(12.0, 3.0));
         float centreGlow = smoothstep(0.0, 0.45, sin(vWashiUv.y * 3.14159));
         float trans = (0.72 + (0.5 - wf.g) * 0.55 - smoothstep(0.68, 0.86, wf2.a) * 0.25) * (0.55 + 0.55 * centreGlow);
-        totalEmissiveRadiance *= trans;`,
+        float core=sin(3.14159*vWashiUv.y);
+        totalEmissiveRadiance *= trans*mix(vec3(.77,.39,.12),vec3(1.14,.99,.72),core);
+        diffuseColor.rgb*=.45+.55*core;`,
       )
   }
   return mat
