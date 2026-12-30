@@ -78,3 +78,53 @@ for (let t = 0; t <= 4000; t += 50) {
   }
 }
 assert.ok(field.columns.every((x) => !x) && field.rows.every((x) => !x))
+
+// Releasing between frames keeps the initial contact but never echoes it.
+const water = makeRipples()
+let target = { x: 2, z: 3 }, samples = 0
+const sample = () => { samples++; return target }
+water.hold(1, 1, sample)
+water.release()
+assert.equal(water.update(0), 1)
+assert.equal(water.update(800), 1)
+assert.equal(samples, 0)
+assert.equal(water.update(lifetime), 0)
+
+// Hold at one point, move, cross a control and re-enter the water.
+water.hold(2, 3, sample)
+assert.equal(water.update(2000), 1)
+assert.ok(!water.due(2399) && water.due(2400))
+assert.equal(water.update(2400), 2)
+assert.deepEqual([...water.data.slice(4, 6)], [2, 3])
+target = { x: 5, z: -4 }
+assert.equal(water.update(2800), 3)
+assert.deepEqual([...water.data.slice(8, 10)], [5, -4])
+target = null
+assert.equal(water.update(3200), 3)
+assert.equal(water.update(3260), 3)
+assert.equal(samples, 3)
+target = { x: 4, z: 6 }
+assert.equal(water.update(6500), 1)
+assert.equal(water.update(6501), 1)
+assert.deepEqual([...water.data.slice(0, 2)], [4, 6])
+water.release()
+assert.equal(water.update(6900), 1)
+assert.equal(water.update(8300), 0)
+assert.equal(samples, 4)
+assert.equal(water.busy, false)
+
+// A held finger cannot overtake queued taps or schedule a burst after release.
+water.enqueue(1, 0)
+water.enqueue(2, 0)
+water.hold(3, 0, sample)
+for (let i = 0; i < 3; i++) {
+  assert.equal(water.update(9000 + i * interval), i + 1)
+  assert.equal(water.data[4 * i], i + 1)
+}
+assert.equal(samples, 4)
+assert.equal(water.update(9799), 3)
+assert.equal(water.update(9800), 4)
+water.release()
+assert.equal(water.update(12000), 0)
+assert.equal(samples, 5)
+console.log('Single taps, held ripples, movement, missed frames and release passed.')

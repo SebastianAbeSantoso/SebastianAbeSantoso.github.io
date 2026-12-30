@@ -94,6 +94,7 @@ export function studio({ asset, choose, rest, highlight, score }) {
   const softbox = new T.DirectionalLight(0xffefe0, 0)
   scene.add(softbox)
   function focus(w, dir = 0) {
+    cancelPress()
     if (focused?.mount === 'figure' && w?.mount !== 'figure')
       set.setPose(memory.poses[focused.id].yaw, false)
     pendingPointer = null
@@ -363,6 +364,7 @@ export function studio({ asset, choose, rest, highlight, score }) {
     { passive: true },
   )
   function centerGaze() {
+    cancelPress()
     aim.set(0, 0)
     animate(950)
   }
@@ -372,6 +374,11 @@ export function studio({ asset, choose, rest, highlight, score }) {
     if (event.pointerType !== 'touch') centerGaze()
   })
   canvas.onpointermove = (e) => {
+    if (press?.pointerId === e.pointerId && !press.action) {
+      if (!(e.buttons & 1)) cancelPress()
+      else press.latest = e
+      return
+    }
     if (e.pointerType === 'touch' || film || focused) return
     pendingPointer = e
     wake(230)
@@ -435,37 +442,53 @@ export function studio({ asset, choose, rest, highlight, score }) {
     highlight('')
     canvas.dataset.hot = ''
   }
-  canvas.onpointerdown = (e) => {
-    press = e.isPrimary && e.button === 0 ? [e.clientX, e.clientY] : null
-  }
-  canvas.onpointercancel = () => {
+  function cancelPress() {
+    if (!press) return
+    const { pointerId } = press
     press = null
+    sea.ripples.release()
+    if (canvas.hasPointerCapture(pointerId)) canvas.releasePointerCapture(pointerId)
+  }
+  function heldPoint() {
+    const e = press.latest
+    // Capture keeps release reliable over another control. Only the lake
+    // should receive drops, even if the pointer crossed a prop or the menu.
+    if (document.elementFromPoint(e.clientX, e.clientY) !== canvas || hit(e)) return
+    return ray.intersectObject(sea.sea)[0]?.point
+  }
+  canvas.onpointerdown = (e) => {
+    cancelPress()
+    if (!e.isPrimary || e.button !== 0 || film || focused) return
+    pendingPointer = null
+    const action = hit(e)
+    if (action) {
+      press = { pointerId: e.pointerId, action, x: e.clientX, y: e.clientY }
+      return
+    }
+    if (rest()) return
+    const point = ray.intersectObject(sea.sea)[0]?.point
+    if (!point) return
+    press = { pointerId: e.pointerId, latest: e }
+    canvas.setPointerCapture(e.pointerId)
+    sea.ripples.hold(point.x, point.z, heldPoint)
+    requestFrame()
+    if (e.pointerType === 'touch') {
+      aim.copy(pointer).multiplyScalar(0.68)
+      touchUntil = performance.now() + 490
+    }
+  }
+  canvas.onpointercancel = canvas.onlostpointercapture = (e) => {
+    if (press?.pointerId === e.pointerId) cancelPress()
   }
   canvas.onpointerup = (e) => {
+    if (press?.pointerId !== e.pointerId) return
     const start = press
-    press = null
-    if (
-      !start ||
-      e.button !== 0 ||
-      !e.isPrimary ||
-      Math.hypot(e.clientX - start[0], e.clientY - start[1]) > 9
-    )
-      return
+    cancelPress()
+    if (!start.action || e.button !== 0 ||
+        Math.hypot(e.clientX - start.x, e.clientY - start.y) > 9) return
     pendingPointer = null
-    const k = hit(e)
     hint.textContent = ''
-    if (k) choose(k)
-    else {
-      let point = ray.intersectObject(sea.sea)[0]?.point
-      if (point && !rest()) {
-        sea.ripples.enqueue(point.x, point.z)
-        requestFrame()
-        if (e.pointerType === 'touch') {
-          aim.copy(pointer).multiplyScalar(0.68)
-          touchUntil = performance.now() + 490
-        }
-      }
-    }
+    if (hit(e) === start.action) choose(start.action)
   }
   canvas.addEventListener(
     'wheel',
@@ -508,6 +531,7 @@ export function studio({ asset, choose, rest, highlight, score }) {
   }
   function play() {
     if (film) return
+    cancelPress()
     film = true
     elapsed = 0
     pendingPointer = null
@@ -527,6 +551,7 @@ export function studio({ asset, choose, rest, highlight, score }) {
   let ready = false,
     parked = false
   function resume() {
+    cancelPress()
     stamp = 0
     parked = true
     pace.reset()
@@ -552,6 +577,7 @@ export function studio({ asset, choose, rest, highlight, score }) {
   function draw(now) {
     scheduled = false
     if (lost || covered()) {
+      cancelPress()
       parked = true
       return
     }
@@ -782,6 +808,7 @@ export function studio({ asset, choose, rest, highlight, score }) {
     requestFrame()
   })
   canvas.addEventListener('webglcontextlost', () => {
+    cancelPress()
     lost = true
     stop()
     document.body.classList.remove('ready')
@@ -816,6 +843,7 @@ export function studio({ asset, choose, rest, highlight, score }) {
     pin,
     hover,
     refresh() {
+      if (rest()) cancelPress()
       animate(1350)
       dirty = shapeChanged = true
       if (rest() || document.body.classList.contains('labeled'))

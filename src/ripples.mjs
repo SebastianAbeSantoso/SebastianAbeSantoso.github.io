@@ -1,5 +1,6 @@
 // The queue holds world-space positions, so a moving camera never retargets a tap.
 export const interval = 200
+const holdInterval = 400
 export const lifetime = 1800
 export const capacity = Math.ceil(lifetime / interval)
 // One bit per live drop. Outside the central 8 units the outermost bins
@@ -20,7 +21,7 @@ export function makeRipples() {
   const data = new Float32Array(capacity * 4)
   const columns = new Int32Array(bins)
   const rows = new Int32Array(bins)
-  let next = -Infinity
+  let next = -Infinity, repeatAt = -Infinity, held = null
   let phase = 0
 
   return {
@@ -28,24 +29,39 @@ export function makeRipples() {
     columns,
     rows,
     get busy() {
-      return pending.length > 0 || live.length > 0
+      return pending.length > 0 || live.length > 0 || !!held
     },
     enqueue(x, z) {
       pending.push({ x, z, born: 0, phase })
       // Rotate glints between strokes, including repeated taps on the same spot.
       phase = (phase + 2.4) % (2 * Math.PI)
     },
+    // Queue the first contact just like a tap. Sample any further drops
+    // only when they can play immediately, so release never leaves a backlog.
+    hold(x, z, sample) {
+      this.enqueue(x, z)
+      held = sample
+    },
+    release() {
+      held = null
+    },
     due(now) {
-      return pending.length > 0 && now >= next
+      return pending.length ? now >= next : !!held && now >= repeatAt
     },
     update(now) {
       while (live.length && now - live[0].born >= lifetime) live.shift()
       // Measure from the actual start. A late frame must never release a burst.
-      if (this.due(now) && live.length < capacity) {
+      if (held && !pending.length && now >= repeatAt) {
+        const point = held()
+        if (point) this.enqueue(point.x, point.z)
+        else repeatAt = now + interval
+      }
+      if (pending.length && now >= next && live.length < capacity) {
         const drop = pending.shift()
         drop.born = now
         live.push(drop)
         next = now + interval
+        repeatAt = now + holdInterval
       }
       columns.fill(0)
       rows.fill(0)

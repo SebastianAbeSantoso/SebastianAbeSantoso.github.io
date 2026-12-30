@@ -131,7 +131,7 @@ The mood reference was [The Pond by Egret Studios](https://www.threads.com/@egre
 
 ## Tapping the lake
 
-Tap open water to send a few drops above the surface. A broken rim catches sunlight or moonlight, then a smaller ripple follows as the water settles. Each tap keeps its place on the lake. Rapid taps play in order, at least 200 ms apart, even when they land on the same spot. If a frame runs late, the next tap waits for its own frame. Pause motion and reduced motion disable new splashes.
+Press open water for an immediate splash. Hold to repeat roughly every 400 ms, or drag to leave ripples along your path. Moving over a control suspends the effect. Release to let the existing waves fade. A broken rim catches sunlight or moonlight, then a smaller ripple follows as the water settles. Each tap keeps its place on the lake. Rapid taps play in order, at least 200 ms apart, even when they land on the same spot. If a frame runs late, the next tap waits for its own frame. Pause motion and reduced motion disable new splashes.
 
 Each wave lasts 1.8 seconds, so at most nine waves overlap. The waiting list is separate from those nine positions. An automatic ripple can start only when the lake has no active or waiting taps. The shader combines the bends from nearby waves before sampling the reflection, with no extra texture, render pass or timer. The idle lake skips the ripple loop.
 
@@ -168,7 +168,7 @@ To compare on your computer, serve each folder separately at the same viewport s
 ## Explore
 
 - Play intro sits below the category links and runs the five-shot camera sequence on demand. Hovering or focusing a category raises the name and tagline together. Escape or Skip intro returns immediately. Sound is opt-in.
-- Tap the paper lantern or use the moon control to change the light. Click the lake for a ripple.
+- Tap the paper lantern or use the moon control to change the light. Tap the lake once, hold for repeated ripples or drag through the water.
 - Select Show objects or press H to label the six targets. The print and figurine open Art. The handheld opens Games, the laptop opens Software and the letter opens Contact. For keyboard use, tab through the text links or the visible labels.
 - Turn the characters with a drag or the two turn buttons. Mesh shows the exported triangles. Render opens the separate still.
 - Use the previous and next buttons or the left and right arrow keys to move between works. Swipe on prints, the handheld or laptop. Game thumbnails cycle stills. The A and B buttons move between games. The itch.io links open the games.
@@ -212,7 +212,7 @@ Opening the base address starts wide. A collection link such as `#art` resumes t
 
 ## Edit
 
-Install Node.js and run `npm install`, `npm run build` and `npm test` from this directory. The build generates both binary meshes, app.js, list.js and work.html. Keep the two JSON exports in art for future rebuilds and as a fallback if the host cannot serve a binary file. Tests check vertex and UV fidelity, file references, index coverage, selection persistence, intro restoration, frame pacing, sleep behavior the order, timing and expiry of queued ripples, camera handoffs and reversible sketchbook turns. Run `python tools/standalone.py` after the build to create Drifting-Index.html for offline review.
+Install Node.js and run `npm install`, `npm run build` and `npm test` from this directory. The build generates both binary meshes, app.js, list.js and work.html. Keep the two JSON exports in art for future rebuilds and as a fallback if the host cannot serve a binary file. Tests check vertex and UV fidelity, file references, index coverage, selection persistence, intro restoration, frame pacing, sleep behavior, tap and hold timing, ripple expiry, camera handoffs and reversible sketchbook turns. Run `python tools/standalone.py` after the build to create Drifting-Index.html for offline review.
 
 The browser bundle includes the Three.js r170 exports used by the scene. If you add imports, use the existing `T.Name` or `THREE.Name` notation and run `node tools/vendor.mjs path/to/three.module.js` with a local copy of the r170 ES module. Then rebuild the site and the standalone file. Ordinary edits use the included runtime.
 
@@ -247,7 +247,7 @@ The three certificates, the gallery PNGs, the two sets of game screenshots and t
 | src/meter.mjs | Toggle, frame samples, render counters and asynchronous GPU timings |
 | tools/preview.mjs and tools/gpu-counter.mjs | Optional local Windows GPU monitor |
 | src/lilies.js and src/breeze.js | Batched water lilies, glints, falling petals and their landing rings |
-| src/ripples.mjs and src/ripple-shader.js | Tap order, timing, droplets and reflection distortion |
+| src/ripples.mjs and src/ripple-shader.js | Tap order, press-and-hold timing, droplets and reflection distortion |
 | src/boat.js and src/materials.js | Skiff and procedural materials |
 
 Art ratio is width divided by height. Keep stable IDs when revising the catalogue. Capture new art/wide.webp and art/tall.webp without the interface if the main scene changes. 

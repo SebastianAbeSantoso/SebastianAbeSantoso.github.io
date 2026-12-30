@@ -148,7 +148,7 @@ h3 {
 }
 #lake {
   opacity: 0;
-  touch-action: manipulation;
+  touch-action: pinch-zoom;
 }
 .ready #lake {
   opacity: 1;
