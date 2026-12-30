@@ -1,3 +1,4 @@
+import { portfolioLaptop } from './laptop/portfolio.js'
 import { createGameControls, mountGamePager } from './console/controls.mjs'
 import { rbertStudy } from './console/rbert.mjs'
 import { mountStudy } from './console/study.mjs'
@@ -171,10 +172,17 @@ function startLake() {
       asset,
       choose,
       rest,
+      laptop,
       score: (i) =>
         audio.playChime([329.63, 659.26, 493.88, 587.33, 783.99, 392][i], 0.09),
       highlight,
     })
+    // The scene must update the fallback state before we remount the screen.
+    for (const event of ['webglcontextlost', 'webglcontextrestored']) {
+      $('#lake').addEventListener(event, () => {
+        if (viewer.open) drawStage(false)
+      })
+    }
   } catch (e) {
     console.warn('Showing the still lake.', e)
     body.classList.add('static')
@@ -195,6 +203,10 @@ $('#sections').innerHTML = sections
   )
   .join('')
 const sequence = (k) => works.filter((w) => w.section === k)
+const laptop = portfolioLaptop({
+  items: sequence('software'), viewer, still: $('#still'), reduced: rest,
+  select(project) { location.hash = project.id },
+})
 const games = createGameControls({
   games: sequence('games'),
   current: () => ({ id: work?.id, shot }),
@@ -250,16 +262,14 @@ function drawStage(reveal = true, delay = 0) {
     shots = work.shots || []
   const still = !scene || body.classList.contains('static')
   $('#stage').classList.toggle('still', still)
-  if (still) {
+  if (still && s !== 'software') {
     $('#still').innerHTML = media()
       ? '<button id="stillImage"><img draggable="false" src="' +
         asset(media()) +
         '" alt="' +
         esc(work.title) +
         '"></button>'
-      : work.screen
-        ? '<pre>' + esc(work.screen.join('\n')) + '</pre>'
-        : '<div class="titleCard">' + esc(work.title) + '</div>'
+      : '<div class="titleCard">' + esc(work.title) + '</div>'
     if ($('#stillImage')) $('#stillImage').onclick = full
   }
   const tools = $('#tools')
@@ -294,14 +304,8 @@ function drawStage(reveal = true, delay = 0) {
         makeSvg('M3 10V3h7m4 0h7v7M3 14v7h7m4 0h7v-7') +
         (model ? 'Render' : 'Full image') +
         '</button>'
-      : '') +
-    (s === 'software'
-      ? '<span>' +
-        (work.id === 'project05'
-          ? 'Annotated example · offline order parser'
-          : 'Project notes') +
-        '</span>'
       : '')
+  laptop.display(work, tools, still)
   if (s === 'art' && !still) {
     if (model || work.hasModel) {
       const link = document.createElement('button')
@@ -342,7 +346,8 @@ function drawStage(reveal = true, delay = 0) {
   if (reveal && !paused) {
     for (const anim of $('#sheet').getAnimations()) anim.cancel()
     // The title and controls respond before the camera finishes framing.
-    const copy = s === 'games' || work.mount === 'print' ? $('#sheet p') || $('#sheet') : $('#sheet')
+    const quick = s === 'games' || s === 'software' || work.mount === 'print'
+    const copy = quick ? $('#sheet p') || $('#sheet') : $('#sheet')
     copy.animate(
       [
         { opacity: 0, transform: 'translateY(15px)' },
@@ -350,7 +355,7 @@ function drawStage(reveal = true, delay = 0) {
       ],
       {
         duration: s === 'games' ? 215 : 370,
-        delay: s === 'games' || work.mount === 'print' ? 0 : delay,
+        delay: quick ? 0 : delay,
         fill: 'backwards',
         easing: 'cubic-bezier(.19,1,.3,1)',
       },
@@ -520,6 +525,14 @@ function render(w) {
     picker.onchange = () => { location.hash = picker.value }
     $('.pager').append(picker)
   }
+  if (section === 'software') {
+    const keys = document.createElement('span')
+    keys.className = 'laptop-shortcuts'
+    keys.innerHTML = '<kbd>1</kbd>–<kbd>' + Math.min(9, items.length) + '</kbd> Select project'
+    $('.pager .rail').replaceWith(keys)
+    $('[data-advance="-1"]').setAttribute('aria-label', 'Previous project')
+    $('[data-advance="1"]').setAttribute('aria-label', 'Next project')
+  }
   if (section === 'art') {
     $('[data-advance="-1"]').setAttribute('aria-label', 'Previous page')
     $('[data-advance="1"]').setAttribute('aria-label', 'Next page')
@@ -572,6 +585,7 @@ function render(w) {
   else audio.playChime(523, 0.045)
 }
 function hide() {
+  laptop.restore()
   if (zoom.open) zoom.close()
   if (viewer.open) {
     if (hold) {
@@ -669,7 +683,8 @@ document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') scene.stop()
     return
   }
-  if (e.ctrlKey || e.altKey || e.metaKey || zoom.open || catalog.open || study.open) return
+  if (e.defaultPrevented || e.ctrlKey || e.altKey || e.metaKey || zoom.open || catalog.open || study.open) return
+  if (viewer.open && work?.section === 'software' && laptop.key(e)) return
   if (viewer.open && work?.section === 'games') {
     games.key(e)
     return
@@ -722,10 +737,11 @@ prop.onpointerdown = (e) => {
 prop.onpointermove = (e) => {
   if (!e.isPrimary) return
   const book = work.mount === 'print'
-  if (!hold && e.pointerType !== 'touch' && (work.section === 'games' || book) &&
+  const software = work.section === 'software'
+  if (!hold && e.pointerType !== 'touch' && (work.section === 'games' || book || software) &&
       scene && !body.classList.contains('static')) {
-    const cmd = book ? scene.pick(e.clientX, e.clientY) : gameAction(e)
-    const label = book
+    const cmd = book || software ? scene.pick(e.clientX, e.clientY) : gameAction(e)
+    const label = software ? laptop.label(cmd) || '' : book
       ? ({ next: 'Next page', prev: 'Previous page' }[cmd] || '')
       : gameActions[cmd] || ''
     if (label !== gameHint.textContent) gameHint.textContent = label
@@ -762,6 +778,7 @@ prop.onpointerup = (e) => {
   if (Math.hypot(dx, dy) > 9) return
   if (work.section === 'games') return games.send(gameAction(e))
   const cmd = scene.pick(e.clientX, e.clientY)
+  if (work.section === 'software') return laptop.press(cmd)
   if (cmd === 'prev' || cmd === 'next') advance(cmd === 'next' ? 1 : -1)
   else if (cmd === 'view') full()
 }
@@ -774,10 +791,5 @@ prop.onlostpointercapture = prop.onpointercancel = () => {
 window.addEventListener('pagehide', () => {
   if (hold) save()
 })
-for (const event of ['webglcontextlost', 'webglcontextrestored']) {
-  $('#lake').addEventListener(event, () => {
-    if (viewer.open) drawStage(false)
-  })
-}
 window.onhashchange = route
 route()

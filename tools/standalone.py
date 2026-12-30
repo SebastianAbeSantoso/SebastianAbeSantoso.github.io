@@ -21,6 +21,7 @@ html = Path('index.html').read_text(encoding='utf-8').replace('</head>','<style>
 html = re.sub(r'<link rel="stylesheet" href="styles.css"\s*/?>', lambda _:'<style>'+css+'</style><script>window.FILES='+json.dumps(files)+'</script>', html)
 html = html.replace('<link rel="stylesheet" href="src/console/controls.css" />', '<style>'+Path('src/console/controls.css').read_text(encoding='utf-8')+'</style>')
 html = re.sub(r'<link rel="preload"[^>]*>', '', html)
+html = html.replace('<link rel="stylesheet" href="src/laptop/browser.css" />', '<style>'+Path('src/laptop/browser.css').read_text(encoding='utf-8')+'</style>')
 for script in ['vendor/three/three.r170.min.js','app.js']:
     js = subprocess.check_output(['node','generate.mjs','--portable']).decode() if script=='app.js' else Path(script).read_text(encoding='utf-8')
     js = js.replace('</script','<\\/script')

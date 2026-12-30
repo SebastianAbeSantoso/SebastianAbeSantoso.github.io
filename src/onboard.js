@@ -18,7 +18,7 @@ const profiles = {
   print: [[0.222, 0.834, 0.292], -2.096, 0.50, 0.795, 0.493, 1.47],
   figure: [[0.35, 0.671, -0.52], -2.06, 0.368, 0.415, 0.768, 1.62],
   games: [[-0.234, 0.506, -0.574], -1.97, 0.79, 0.566, 0.315, 1.09],
-  software: [[-0.326, 0.492, 0.23], -1.63, 0.522, 0.535, 0.479, 1.21],
+  software: [[-0.334, 0.51, 0.23], -1.602, 0.44, 0.482, 0.407, 1.31],
   contact: [[0.05, 0.624, -1.2], -2.21, 0.56, 0.42, 0.588, 1.41],
 }
 export function travel(deck, rest, redraw) {
@@ -38,6 +38,7 @@ export function travel(deck, rest, redraw) {
     letter: 0,
     lift: 0,
     book: 0,
+    laptop: 0,
     weight: 0,
   }
   let projection = null,
@@ -68,7 +69,7 @@ export function travel(deck, rest, redraw) {
     if (work?.id === w?.id && work?.mount === w?.mount) return
     const same = work && work.section === w?.section && work.mount === w.mount
     // Changing the contents of an open object keeps its camera in motion.
-    if (same && (w.section === 'games' || w.mount === 'print')) {
+    if (same && (w.section === 'games' || w.section === 'software' || w.mount === 'print')) {
       work = w
       return
     }
@@ -109,14 +110,15 @@ export function travel(deck, rest, redraw) {
       // Retain nearby landmarks and keep the caption clear. On phones use
       // the prop width to preserve legibility instead of the full height.
       const portrait = aspect < 1 || innerWidth <= 680
-      const minimum = work.mount === 'print' ? 0.59 : portrait
+      const laptop = work.section === 'software'
+      const minimum = laptop ? 0.5 : work.mount === 'print' ? 0.59 : portrait
         ? 1.22
         : work.mount === 'figure'
           ? 1.19
           : work.section === 'games'
             ? 0.8
             : 1.01
-      const visible = Math.max(minimum, required * (work.mount === 'print' ? 1.035 : portrait ? 1.075 : 1.135))
+      const visible = Math.max(minimum, required * (laptop ? 1.015 : work.mount === 'print' ? 1.035 : portrait ? 1.075 : 1.135))
       const shiftX = 1 - (2 * (rect.left + width * 0.5)) / innerWidth
       const shiftY = (2 * (rect.top + height * 0.5)) / innerHeight - 1
       const safety = (visible * (1 + shiftY)) / (2 * Math.tan(e - 0.091))
@@ -134,6 +136,7 @@ export function travel(deck, rest, redraw) {
         letter: work.section === 'contact' ? 1 : 0,
         lift: work.section === 'games' ? 1 : 0,
         book: work.mount === 'print' ? 1 : 0,
+        laptop: laptop ? 1 : 0,
         weight: 1,
       }
       goal = end
@@ -195,7 +198,7 @@ export function travel(deck, rest, redraw) {
           : k + 0.13 * k * (1 - k)
       const dir = from.dir.clone().lerp(end.dir, pan).normalize()
       current = { at: from.at.clone().lerp(end.at, change ? k : pan), dir }
-      for (const key of ['x', 'y', 'letter', 'weight', 'lift', 'book'])
+      for (const key of ['x', 'y', 'letter', 'weight', 'lift', 'book', 'laptop'])
         current[key] = mix(from[key], end[key], pan)
       // Interpolate lens coverage, keeping the projected object size between
       // its two endpoints. No height bounce while moving across the deck.
@@ -264,6 +267,12 @@ export function travel(deck, rest, redraw) {
     },
     get active() {
       return !!work || !!from
+    },
+    get targetHeight() {
+      return goal?.fov
+    },
+    get laptop() {
+      return current?.laptop || 0
     },
     get book() {
       return current?.book || 0

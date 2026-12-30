@@ -8,6 +8,35 @@ The compiled app.js and static work.html are included. Use `python -m http.serve
 
 The scene uses Three.js r170. Fonts, artwork and scripts are local. The page only opens external sites when a visitor selects an external link. JavaScript is optional on work.html. The interactive page uses WebGL 2 and falls back to a still lake with selectable collections if rendering is unavailable.
 
+## Software laptop
+
+Open Software or select the laptop. Choose a file on the display to see its example, notes and GitHub link. The laptop’s number keys and trackpad arrows work, as do keys 1–5, arrow keys, Home, End and horizontal swipes. **Expand screen** opens the same browser at reading size. Escape or the restore icon returns to the laptop with the current file selected. A narrow laptop shows the files first. The browser also works on the still lake without WebGL.
+
+### Reuse the browser in another theme
+
+Load `src/laptop/browser.css` and give the host a width and height. The browser uses container queries. It needs no Three.js scene, router or portfolio data.
+
+```html
+<div id="projects" style="width: min(100%, 760px); height: 480px; --laptop-side: #28194d; --laptop-selection: #d9b8ff; --laptop-banner: #c7d8ff"></div>
+<script type="module">
+  import { mountProjectBrowser } from './src/laptop/browser.mjs'
+  const browser = mountProjectBrowser(document.querySelector('#projects'), {
+    projects: [
+      { id: 'first', title: 'First draft', note: 'Concept and sketches' },
+      { id: 'second', title: 'Prototype', rows: [['Status', 'In review']] },
+    ],
+    onSelect(project) { console.log(project.id) },
+  })
+  browser.show('second')
+</script>
+```
+
+Supply a unique `id` and a `title` for each project. Optional fields are `heading`, `subtitle`, `rows` (label and value pairs), `note`, `tint`, `link` and `linkLabel`. Pass `icon(project)` to return a fresh DOM element or leave it out for numbered files. Use `--laptop-font`, `--laptop-ink`, `--laptop-paper` and `--laptop-light` to change typography and foreground colors.
+
+`show(id)` syncs a host selection silently. `select(index)` and `step(±1)` notify the host on change. The browser handles keys inside it. Forward `key(event)` for shortcuts elsewhere in your viewer. Pass `onExpand` to supply your own larger view and call `expanded(boolean)` to update the icon. Call `dispose()` on teardown.
+
+For another 3D theme, use `workshop().laptop({ projects, materials })` or your own plane. The supplied device exposes `screen`, `display(id)` and `commandAt(hit)` for key and trackpad picks. Make an overlay at the canvas origin with `transform-origin: 0 0` and call `projectPanel(THREE, plane, overlay)` from `src/laptop/projection.mjs` once. Call the returned function after rendering with the camera, CSS viewport width and height, and visibility from 0 to 1. An optional fifth argument gives the final vertical framing in world units to keep the layout stable through a camera move. The lake’s data mapping, illustrations, links and expand dialog live separately in `src/laptop/portfolio.js` and `icons.mjs`.
+
 ## Sketchbook
 
 Open Art or select the sketchbook. Drag left to turn forward or right to turn back. Drag back toward the starting point before releasing to keep the current spread. You can also tap an outer page edge, use the arrow keys or select any thumbnail. Tap the artwork for the full image. Each spread pairs the original with a detail and five colors sampled from the image. Reduced motion switches pages immediately.
@@ -212,7 +241,7 @@ Opening the base address starts wide. A collection link such as `#art` resumes t
 
 ## Edit
 
-Install Node.js and run `npm install`, `npm run build` and `npm test` from this directory. The build generates both binary meshes, app.js, list.js and work.html. Keep the two JSON exports in art for future rebuilds and as a fallback if the host cannot serve a binary file. Tests check vertex and UV fidelity, file references, index coverage, selection persistence, intro restoration, frame pacing, sleep behavior, tap and hold timing, ripple expiry, camera handoffs and reversible sketchbook turns. Run `python tools/standalone.py` after the build to create Drifting-Index.html for offline review.
+Install Node.js and run `npm install`, `npm run build` and `npm test` from this directory. The build generates both binary meshes, app.js, list.js and work.html. Keep the two JSON exports in art for future rebuilds and as a fallback if the host cannot serve a binary file. Tests check vertex and UV fidelity, file references, index coverage, selection persistence, intro restoration, frame pacing, sleep behavior, tap and hold timing, ripple expiry, camera handoffs, reversible sketchbook turns, project navigation and laptop screen alignment. Run `python tools/standalone.py` after the build to create Drifting-Index.html for offline review.
 
 The browser bundle includes the Three.js r170 exports used by the scene. If you add imports, use the existing `T.Name` or `THREE.Name` notation and run `node tools/vendor.mjs path/to/three.module.js` with a local copy of the r170 ES module. Then rebuild the site and the standalone file. Ordinary edits use the included runtime.
 
@@ -229,6 +258,7 @@ The three certificates, the gallery PNGs, the two sets of game screenshots and t
 | tools/mesh-prints.mjs | Offline wireframe projections for the two figurines |
 | src/app.js | Work viewer, keyboard controls and URL handling |
 | src/interface.js and src/list.js | Activation, gesture handling and the optional enhancement for the work index |
+| src/laptop/ | Project browser, pixel icons, laptop model, screen projection and portfolio integration |
 | src/sketchbook/ | Three.js book, page layout, turn motion and sheet geometry |
 | src/previews.js | Link hover, keyboard preview and selection-aware artwork |
 | src/charms.js | Brush sweep, orbit, handheld and laptop illustrations, filled from the selected work |

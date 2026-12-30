@@ -30,6 +30,7 @@ const files = new Set([
   'list.js',
   'styles.css',
   'src/console/controls.css',
+  'src/laptop/browser.css',
   'folio.css',
   'vendor/three/three.r170.min.js',
 ])

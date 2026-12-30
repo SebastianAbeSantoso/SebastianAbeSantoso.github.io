@@ -1,3 +1,4 @@
+import { projectPanel } from './laptop/projection.mjs'
 import { performanceMeter } from './meter.mjs'
 import { breeze as createBreeze, gust } from './breeze.js'
 import { canopy } from './canopy.js'
@@ -12,7 +13,7 @@ import { lake } from './lake.js'
 import { workshop } from './objects.js'
 const T = window.THREE,
   V = T?.Vector3
-export function studio({ asset, choose, rest, highlight, score }) {
+export function studio({ asset, choose, rest, highlight, score, laptop }) {
   const canvas = document.querySelector('#lake'),
     renderer = new T.WebGLRenderer({
       canvas,
@@ -25,7 +26,7 @@ export function studio({ asset, choose, rest, highlight, score }) {
     catalog = document.getElementById('catalog'),
     zoomDialog = document.getElementById('zoom'),
     study = document.getElementById('game-study')
-  const covered = () => document.hidden || catalog.open || zoomDialog.open || study.open
+  const covered = () => document.hidden || catalog.open || zoomDialog.open || study.open || laptop.panel.open
   const scene = new T.Scene(),
     camera = new T.OrthographicCamera(-3, 3, 2, -2, 0.05, 50),
     clock = new T.Clock()
@@ -80,6 +81,7 @@ export function studio({ asset, choose, rest, highlight, score }) {
     dirty = true
     requestFrame()
   })
+  const alignLaptop = projectPanel(T, set.object('software').screen, laptop.face)
   const focusLens = lens(renderer, scene, deck)
   const bands = {
     figure: 0.237,
@@ -137,7 +139,8 @@ export function studio({ asset, choose, rest, highlight, score }) {
     ).find(hit => hit.object.visible)
     if (!hit) return
     if (focused.mount === 'print') return set.album.commandAt(hit)
-    if (focused.section === 'games') return set.object('games').commandAt(hit)
+    if (focused.section === 'games' || focused.section === 'software')
+      return set.object(focused.section).commandAt(hit)
     return hit.object.userData.command || 'view'
   }
   const refs = Object.entries({
@@ -205,6 +208,7 @@ export function studio({ asset, choose, rest, highlight, score }) {
     dir = new V(-4, 4.3, -2.5).normalize(),
     side = new V().crossVectors(new V(0, 1, 0), dir).normalize(),
     up = new V().crossVectors(dir, side)
+  let viewportWidth, viewportHeight
   let scale = 1,
     t = 0,
     press,
@@ -256,6 +260,8 @@ export function studio({ asset, choose, rest, highlight, score }) {
       h = canvas.clientHeight || innerHeight,
       ratio = w / h,
       mobile = ratio < 0.94
+    viewportWidth = w
+    viewportHeight = h
     scale = mobile ? Math.max(4.43 / ratio, 6.45) : Math.max(3.43, 6.03 / ratio)
     camera.left = (-scale * ratio) / 2
     camera.right = -camera.left
@@ -561,6 +567,7 @@ export function studio({ asset, choose, rest, highlight, score }) {
   catalog.addEventListener('close', resume)
   zoomDialog.addEventListener('close', resume)
   study.addEventListener('close', resume)
+  laptop.panel.addEventListener('close', resume)
   const meter = performanceMeter(
     renderer,
     () => {
@@ -750,6 +757,8 @@ export function studio({ asset, choose, rest, highlight, score }) {
     }
     meter.begin(pace.target)
     renderer.render(scene, renderCam)
+    if (!film && (trip.laptop || focused?.section === 'software'))
+      alignLaptop(renderCam, viewportWidth, viewportHeight, trip.laptop, trip.targetHeight)
     if (blending) {
       swap.capture()
       cast.showOriginal(false)
