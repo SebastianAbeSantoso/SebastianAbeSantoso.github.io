@@ -8,6 +8,35 @@ The compiled app.js and static work.html are included. Use `python -m http.serve
 
 The scene uses Three.js r170. Fonts, artwork and scripts are local. The page only opens external sites when a visitor selects an external link. JavaScript is optional on work.html. The interactive page uses WebGL 2 and falls back to a still lake with selectable collections if rendering is unavailable.
 
+## Sketchbook
+
+Open Art or select the sketchbook. Drag left to turn forward or right to turn back. Drag back toward the starting point before releasing to keep the current spread. You can also tap an outer page edge, use the arrow keys or select any thumbnail. Tap the artwork for the full image. Each spread pairs the original with a detail and five colors sampled from the image. Reduced motion switches pages immediately.
+
+Ayu and Mo Chi have a **Rotate model** button. **Sketchbook** returns to the matching spread. The links `#piece2` and `#piece4` still open the models. Share `#book/piece2` and `#book/piece4` for their printed versions. The figurine on deck keeps its own selection and pose.
+
+### Reuse the book in another Three.js scene
+
+Copy `src/sketchbook/` and provide a browser, Three.js, a lit scene and a nonempty array of pages. Each page needs `title` and `image`. Optional fields include `medium`, `pixel` for nearest-neighbor drawing and `detail: [x, y]` for the crop position from 0 to 1. Use same-origin or CORS-enabled images. The host owns the camera, controls, drawing loop and selection.
+
+```js
+import { createSketchbook } from './src/sketchbook/book.mjs'
+
+const book = createSketchbook({
+  THREE, pages,
+  style: { cover: '#245ad5', paper: '#f2fcff', ribbon: '#22446b' },
+})
+scene.add(book.group)
+book.show(0) // Initial spread, zero-based
+
+// In the existing frame loop, before renderer.render(scene, camera)
+book.update(deltaMilliseconds, { open: 1, reduced: prefersReducedMotion })
+```
+
+- The spine is at the origin, with +Y up and +Z facing the reader. The open cover spans roughly 0.79 × 0.49 scene units. Scale and position `book.group` to fit. Animate `open` from 0 to 1 to unfold the left side.
+- Call `book.show(index, direction)` with +1 for forward, −1 for backward or 0 for an immediate change. While dragging, send the signed fraction of a turn to `book.drag(fraction)`. On release call `show` for the destination or `book.cancel()` to roll back. For taps, pass a visible Three.js raycast hit to `book.commandAt(hit)` for `prev`, `next` or `view`.
+- Pass `asset(path)` to resolve image paths and `invalidate()` to request a redraw after image loads and drag events. For on-demand rendering, schedule a frame on navigation and keep updating while `book.moving`. Call `book.dispose()` when removing it.
+- Customize `style` using the keys in `paperStyle` in `paper.mjs`. To replace the entire page layout, provide `paint({ left, right, entry, image, index, total, style, failed })` with your own drawing code. Both surfaces are 2D canvas contexts. Handle a null image during loading and on failure. The default width per page is 800 pixels and the turn lasts 690 ms. Override these with `resolution` and `duration`.
+
 ## Handheld
 
 Open Games or select the handheld. A and B move to the next and previous game. Left and right arrow keys, the matching buttons below the console, or a horizontal swipe also switch games. The D-pad and up/down keys browse screenshots. Select the screen to enlarge one. Daily Grind and Canting Cloth have title cards. Choose R*bert → Trace the route for the three-step level study. Escape leaves the study first, then the viewer.
@@ -80,7 +109,7 @@ Open a project for credits, images and links. Use the arrow keys or the controls
 - R*bert includes a switchable example of a route back to a missed tile. Sebastian mainly designed levels and drew prototype art to help the main artists (the prototype art did not appear in the final game). The screenshot shows the team's game. Its GIMERSIA Inspire 2025 result and A Match Made in Dungeon’s GAMESEED 2025 placement are listed with their respective projects.
 - Ayu and Mo Chi pair renders with wireframe projections of their exported triangles. Run `node tools/mesh-prints.mjs` in Node 22 or later after changing those meshes. The generated images are included. The index loads no WebGL code.
 - The software covers and examples are explanatory graphics. The Nyatet example shows which parts of a chat order the offline model can identify before asking about the variant.
-- Edit `selected`, `labels`, `context`, `evidence` and `studies` in data/folio.json for the featured IDs, contributions, competition details, certificates and explanatory graphics. Independent records live in data/profile.json. Each Art piece in data/works.json uses `mount` to select the physical print or figure. Keep the Art sequence in sync between the two data files and rebuild after editing.
+- Edit `selected`, `labels`, `context`, `evidence` and `studies` in data/folio.json for the featured IDs, contributions, competition details, certificates and explanatory graphics. Independent records live in data/profile.json. All Art pieces in data/works.json appear as pages. Use `mount` to set the default view of each direct link to print or figure. Keep the Art sequence in sync between the two data files and rebuild after editing.
 
 The index separates project navigation from the Gallery and List controls. [Pentagram’s work directory](https://www.pentagram.com/work) informed discipline browsing, [Brittany Chiang’s archive](https://brittanychiang.com/archive) the aligned scan lines and [Nielsen Norman Group’s visual hierarchy guide](https://www.nngroup.com/articles/visual-hierarchy-ux-definition/) the spacing, scale and emphasis.
 
@@ -183,7 +212,7 @@ Opening the base address starts wide. A collection link such as `#art` resumes t
 
 ## Edit
 
-Install Node.js and run `npm install`, `npm run build` and `npm test` from this directory. The build generates both binary meshes, app.js, list.js and work.html. Keep the two JSON exports in art for future rebuilds and as a fallback if the host cannot serve a binary file. Tests check vertex and UV fidelity, file references, index coverage, selection persistence, intro restoration, frame pacing, sleep behavior and the order, timing and expiry of queued ripples. Run `python tools/standalone.py` after the build to create Drifting-Index.html for offline review.
+Install Node.js and run `npm install`, `npm run build` and `npm test` from this directory. The build generates both binary meshes, app.js, list.js and work.html. Keep the two JSON exports in art for future rebuilds and as a fallback if the host cannot serve a binary file. Tests check vertex and UV fidelity, file references, index coverage, selection persistence, intro restoration, frame pacing, sleep behavior the order, timing and expiry of queued ripples, camera handoffs and reversible sketchbook turns. Run `python tools/standalone.py` after the build to create Drifting-Index.html for offline review.
 
 The browser bundle includes the Three.js r170 exports used by the scene. If you add imports, use the existing `T.Name` or `THREE.Name` notation and run `node tools/vendor.mjs path/to/three.module.js` with a local copy of the r170 ES module. Then rebuild the site and the standalone file. Ordinary edits use the included runtime.
 
@@ -200,6 +229,7 @@ The three certificates, the gallery PNGs, the two sets of game screenshots and t
 | tools/mesh-prints.mjs | Offline wireframe projections for the two figurines |
 | src/app.js | Work viewer, keyboard controls and URL handling |
 | src/interface.js and src/list.js | Activation, gesture handling and the optional enhancement for the work index |
+| src/sketchbook/ | Three.js book, page layout, turn motion and sheet geometry |
 | src/previews.js | Link hover, keyboard preview and selection-aware artwork |
 | src/charms.js | Brush sweep, orbit, handheld and laptop illustrations, filled from the selected work |
 | src/cast.js | Temporary intro objects and the blend back to saved selections |

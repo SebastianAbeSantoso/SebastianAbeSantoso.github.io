@@ -1,5 +1,5 @@
 import { charm } from './charms.js'
-import { chosen, memory } from './memory.js'
+import { chosen, memory, asPage } from './memory.js'
 import { esc } from './index-view.js'
 
 // Preview the work the link will actually open, including a selected game still.
@@ -27,7 +27,7 @@ export function previews(asset, rest) {
       document.body.classList.contains('film')
     )
       return hide()
-    const w = chosen(a.dataset.to.slice(1))
+    const w = asPage(chosen(a.dataset.to.slice(1)))
     if (!w || active === a) return
     const last = active
     active = a

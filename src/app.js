@@ -5,7 +5,7 @@ import { bindFolio } from './folio.js'
 import { installInterface } from './interface.js'
 import { previews } from './previews.js'
 import { studio } from './scene.js'
-import { memory, save, chosen, remember, mounted } from './memory.js'
+import { memory, save, chosen, remember, mounted, asPage, pageKey } from './memory.js'
 import { createAudioEngine } from './audio.js'
 import {
   groups,
@@ -134,7 +134,7 @@ function highlight(id = '') {
 function choose(k) {
   if (k === 'light') return light.click()
   location.hash =
-    k === 'ayu' ? mounted('figure').id : k === 'art' ? mounted('print').id : k
+    k === 'ayu' ? mounted('figure').id : k === 'art' ? pageKey(mounted('print')) : k
 }
 function labels(force) {
   const active = body.classList.toggle('labeled', force)
@@ -156,11 +156,7 @@ for (const el of $$('[data-item]')) {
   el.insertAdjacentHTML('beforeend', arrow)
   for (const type of ['mouseenter', 'focus'])
     el.addEventListener(type, () =>
-      scene?.hover(
-        el.dataset.item === 'art' && chosen('art').mount === 'figure'
-          ? 'ayu'
-          : el.dataset.item,
-      ),
+      scene?.hover(el.dataset.item),
     )
   for (const type of ['mouseleave', 'blur'])
     el.addEventListener(type, () => scene?.hover(''))
@@ -231,7 +227,7 @@ function advance(d) {
   if (!items?.length || items.length < 2) return
   const to = items[(pos + d + items.length) % items.length]
   turn = d
-  location.hash = to.id
+  location.hash = work.section === 'art' ? pageKey(to) : to.id
 }
 function media() {
   return work?.shots?.[shot] || work?.image
@@ -306,6 +302,22 @@ function drawStage(reveal = true, delay = 0) {
           : 'Project notes') +
         '</span>'
       : '')
+  if (s === 'art' && !still) {
+    if (model || work.hasModel) {
+      const link = document.createElement('button')
+      link.type = 'button'
+      link.className = 'book-switch'
+      link.textContent = model ? 'Sketchbook' : 'Rotate model'
+      link.dataset.to = '#' + (model ? pageKey(work) : work.id)
+      tools.prepend(link)
+    }
+    if (!model) {
+      const hint = document.createElement('span')
+      hint.className = 'book-drag'
+      hint.innerHTML = makeSvg('M2 12h20M8 6l-6 6 6 6m8-12 6 6-6 6') + 'Drag to flip'
+      tools.prepend(hint)
+    }
+  }
   if (!still) scene.focus(work, turn)
   if ($('#wire')) {
     const pose = memory.poses[work.id]
@@ -330,7 +342,7 @@ function drawStage(reveal = true, delay = 0) {
   if (reveal && !paused) {
     for (const anim of $('#sheet').getAnimations()) anim.cancel()
     // The title and controls respond before the camera finishes framing.
-    const copy = s === 'games' ? $('#sheet p') || $('#sheet') : $('#sheet')
+    const copy = s === 'games' || work.mount === 'print' ? $('#sheet p') || $('#sheet') : $('#sheet')
     copy.animate(
       [
         { opacity: 0, transform: 'translateY(15px)' },
@@ -338,7 +350,7 @@ function drawStage(reveal = true, delay = 0) {
       ],
       {
         duration: s === 'games' ? 215 : 370,
-        delay: s === 'games' ? 0 : delay,
+        delay: s === 'games' || work.mount === 'print' ? 0 : delay,
         fill: 'backwards',
         easing: 'cubic-bezier(.19,1,.3,1)',
       },
@@ -354,7 +366,7 @@ function centerSelection() {
     item.offsetLeft - container.clientWidth / 2 + item.clientWidth / 2
 }
 window.addEventListener('resize', () => {
-  if (viewer.open && work.section === 'games') centerSelection()
+  if (viewer.open) centerSelection()
 })
 function render(w) {
   const section = w.section
@@ -381,7 +393,10 @@ function render(w) {
   }
   work = w
   items = sequence(section)
-  pos = items.indexOf(w)
+  const previousIndex = pos
+  pos = items.findIndex(item => item.id === w.id)
+  if (!first && !travelling && w.mount === 'print' && !turn)
+    turn = Math.sign(pos - previousIndex)
   shot = memory.shots[w.id] || 0
   if (sections.includes(section)) {
     remember(w)
@@ -479,7 +494,7 @@ function render(w) {
             '<button type="button" ' +
             (i === pos ? 'class="selected" aria-current="true" ' : '') +
             'data-to="#' +
-            a.id +
+            (section === 'art' ? pageKey(a) : a.id) +
             '" aria-label="' +
             esc(a.title) +
             '">' +
@@ -504,6 +519,10 @@ function render(w) {
     picker.value = w.id
     picker.onchange = () => { location.hash = picker.value }
     $('.pager').append(picker)
+  }
+  if (section === 'art') {
+    $('[data-advance="-1"]').setAttribute('aria-label', 'Previous page')
+    $('[data-advance="1"]').setAttribute('aria-label', 'Next page')
   }
   $$('[data-advance]').forEach(
     (b) => (b.onclick = () => advance(Number(b.dataset.advance))),
@@ -589,15 +608,16 @@ function route() {
         : id
   if (id !== key) history.replaceState(history.state, '', '#' + key)
   if (zoom.open) zoom.close()
-  const found =
-    key === 'contact'
-      ? postcard
-      : works.find((w) => w.id === key) || chosen(key)
+  let found = key === 'contact' ? postcard : works.find(w => w.id === key) || chosen(key)
+  if (key === 'art') found = asPage(found)
+  if (key.startsWith('book/'))
+    found = asPage(works.find(w => w.section === 'art' && w.id === key.slice(5)))
   if (found && found.section !== 'other') {
     startLake()
     // Keep a visit to a collection in history as the work actually seen.
     // Back and Forward should not re-resolve yesterday's link to today's choice.
-    if (sections.includes(key)) history.replaceState(null, '', '#' + found.id)
+    if (sections.includes(key))
+      history.replaceState(null, '', '#' + (key === 'art' ? pageKey(found) : found.id))
     render(found)
     return
   }
@@ -700,21 +720,35 @@ prop.onpointerdown = (e) => {
   hold = { x: e.clientX, y: e.clientY, last: e.clientX, id: work.id }
 }
 prop.onpointermove = (e) => {
-  if (!hold && e.pointerType !== 'touch' && work.section === 'games' &&
+  if (!e.isPrimary) return
+  const book = work.mount === 'print'
+  if (!hold && e.pointerType !== 'touch' && (work.section === 'games' || book) &&
       scene && !body.classList.contains('static')) {
-    const cmd = gameAction(e)
-    const label = gameActions[cmd] || ''
+    const cmd = book ? scene.pick(e.clientX, e.clientY) : gameAction(e)
+    const label = book
+      ? ({ next: 'Next page', prev: 'Previous page' }[cmd] || '')
+      : gameActions[cmd] || ''
     if (label !== gameHint.textContent) gameHint.textContent = label
     prop.style.cursor = cmd === 'view' ? 'zoom-in' : cmd ? 'pointer' : ''
     gameHint.style.left = Math.min(innerWidth - 165, e.clientX + 12) + 'px'
     gameHint.style.top = Math.min(innerHeight - 50, e.clientY + 18) + 'px'
   }
-  if (!hold || hold.id !== work.id || work.mount !== 'figure') return
+  if (!hold || hold.id !== work.id) return
+  if (book && !paused) {
+    const dx = hold.x - e.clientX
+    if (Math.abs(dx) > 7 || hold.dragging) {
+      hold.dragging = true
+      scene.dragPage(dx / Math.max(1, prop.clientWidth * 0.7))
+    }
+    return
+  }
+  if (work.mount !== 'figure') return
   rotate((e.clientX - hold.last) * 0.012, false)
   hold.last = e.clientX
 }
 prop.onpointerup = (e) => {
-  if (!hold || hold.id !== work.id) return
+  if (!e.isPrimary || !hold || hold.id !== work.id) return
+  const dragging = hold.dragging
   const dx = e.clientX - hold.x,
     dy = e.clientY - hold.y
   hold = null
@@ -724,13 +758,16 @@ prop.onpointerup = (e) => {
   }
   if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy))
     return advance(dx > 0 ? -1 : 1)
+  if (dragging) return scene.cancelPage()
   if (Math.hypot(dx, dy) > 9) return
   if (work.section === 'games') return games.send(gameAction(e))
   const cmd = scene.pick(e.clientX, e.clientY)
   if (cmd === 'prev' || cmd === 'next') advance(cmd === 'next' ? 1 : -1)
   else if (cmd === 'view') full()
 }
-prop.onpointercancel = () => {
+prop.onlostpointercapture = prop.onpointercancel = () => {
+  if (!hold) return
+  if (hold.dragging) scene?.cancelPage()
   hold = null
   save()
 }

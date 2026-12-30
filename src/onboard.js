@@ -15,7 +15,7 @@ function glide(u) {
 }
 const profiles = {
   // anchor, yaw, elevation, width and height to reserve, viewing distance
-  print: [[0.285, 0.693, 0.332], -2.055, 0.47, 0.477, 0.54, 1.39],
+  print: [[0.222, 0.834, 0.292], -2.096, 0.50, 0.795, 0.493, 1.47],
   figure: [[0.35, 0.671, -0.52], -2.06, 0.368, 0.415, 0.768, 1.62],
   games: [[-0.234, 0.506, -0.574], -1.97, 0.79, 0.566, 0.315, 1.09],
   software: [[-0.326, 0.492, 0.23], -1.63, 0.522, 0.535, 0.479, 1.21],
@@ -37,6 +37,7 @@ export function travel(deck, rest, redraw) {
     y: 0,
     letter: 0,
     lift: 0,
+    book: 0,
     weight: 0,
   }
   let projection = null,
@@ -63,10 +64,10 @@ export function travel(deck, rest, redraw) {
   })
   observer.observe(slot)
   function goto(w) {
-    if (work?.id === w?.id) return
+    if (work?.id === w?.id && work?.mount === w?.mount) return
     const same = work && work.section === w?.section && work.mount === w.mount
-    // Swapping cartridges should never brake a flight already in progress.
-    if (same && w.section === 'games') {
+    // Changing the contents of an open object keeps its camera in motion.
+    if (same && (w.section === 'games' || w.mount === 'print')) {
       work = w
       return
     }
@@ -98,15 +99,7 @@ export function travel(deck, rest, redraw) {
       const width = rect.width || innerWidth * 0.55,
         height = rect.height || innerHeight * 0.56
       const at = new T.Vector3(...point)
-      let frameW = w,
-        frameH = h
-      if (work.mount === 'print') {
-        const printW = Math.min(0.57, 0.435 * work.ratio),
-          printH = printW / work.ratio
-        at.y = 0.485 + printH * 0.478
-        frameW = printW + 0.094
-        frameH = printH + 0.112
-      }
+      const frameW = w, frameH = h
       const required = Math.max(
         (frameW * innerWidth) / width / aspect,
         (frameH * innerHeight) / height,
@@ -114,16 +107,14 @@ export function travel(deck, rest, redraw) {
       // Retain nearby landmarks and keep the caption clear. On phones use
       // the prop width to preserve legibility instead of the full height.
       const portrait = aspect < 1 || innerWidth <= 680
-      const minimum = portrait
-        ? work.mount === 'print'
-          ? 1.06
-          : 1.22
+      const minimum = work.mount === 'print' ? 0.59 : portrait
+        ? 1.22
         : work.mount === 'figure'
           ? 1.19
           : work.section === 'games'
             ? 0.8
             : 1.01
-      const visible = Math.max(minimum, required * (portrait ? 1.075 : 1.135))
+      const visible = Math.max(minimum, required * (work.mount === 'print' ? 1.035 : portrait ? 1.075 : 1.135))
       const shiftX = 1 - (2 * (rect.left + width * 0.5)) / innerWidth
       const shiftY = (2 * (rect.top + height * 0.5)) / innerHeight - 1
       const safety = (visible * (1 + shiftY)) / (2 * Math.tan(e - 0.091))
@@ -140,6 +131,7 @@ export function travel(deck, rest, redraw) {
         y: shiftY,
         letter: work.section === 'contact' ? 1 : 0,
         lift: work.section === 'games' ? 1 : 0,
+        book: work.mount === 'print' ? 1 : 0,
         weight: 1,
       }
       goal = end
@@ -195,7 +187,7 @@ export function travel(deck, rest, redraw) {
           : k + 0.13 * k * (1 - k)
       const dir = from.dir.clone().lerp(end.dir, pan).normalize()
       current = { at: from.at.clone().lerp(end.at, change ? k : pan), dir }
-      for (const key of ['x', 'y', 'letter', 'weight', 'lift'])
+      for (const key of ['x', 'y', 'letter', 'weight', 'lift', 'book'])
         current[key] = mix(from[key], end[key], pan)
       // Interpolate lens coverage, keeping the projected object size between
       // its two endpoints. No height bounce while moving across the deck.
@@ -264,6 +256,9 @@ export function travel(deck, rest, redraw) {
     },
     get active() {
       return !!work || !!from
+    },
+    get book() {
+      return current?.book || 0
     },
     get lift() {
       return current?.lift || 0

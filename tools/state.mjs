@@ -80,3 +80,14 @@ assert.equal(tab.memory.poses.piece4.mesh, true)
 console.log(
   'Art keeps both deck objects through migration, reload and switching.',
 )
+
+const render = tab.asPage({ id: 'piece2', mount: 'figure', section: 'art' })
+tab.remember(render)
+tab = open(storage)
+assert.equal(tab.mounted('print').id, 'piece2')
+assert.equal(tab.mounted('print').hasModel, true)
+assert.equal(tab.mounted('figure').id, 'piece4')
+assert.equal(tab.pageKey(tab.mounted('print')), 'book/piece2')
+assert.equal(tab.pageKey(tab.asPage(tab.chosen('art'))), 'book/piece2')
+assert.equal(tab.pageKey({ id: 'piece0', mount: 'print' }), 'piece0')
+console.log('Model renders in the book preserve the independent figure selection.')

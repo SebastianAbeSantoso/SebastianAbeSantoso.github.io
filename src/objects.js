@@ -1,3 +1,5 @@
+import { createSketchbook } from './sketchbook/book.mjs'
+import works from '../data/works.json'
 import { createHandheld } from './console/handheld.js'
 import { batch } from './batch.js'
 // The deck owns each prop. Selection updates the holder or screen in place.
@@ -363,10 +365,23 @@ export function workshop(asset = path => path, changed = () => {}, onProgress) {
     photo.rotation.order = 'YXZ'
     photo.rotation.set(-1.57, 0.12, 0)
     photo.position.set(0.02, 0.096, 0.031)
-    const prints = print('art/Scarf.jpg')
-    book.add(prints)
-    prints.position.set(-0.028, 0.329, -0.16)
-    prints.rotation.x = -0.31
+    // Position the detail window over each work's subject. Keep creative
+    // choices in the portfolio, outside the reusable book renderer.
+    const details = {
+      piece0: [.56, .7], piece1: [0, .66], piece2: [.5, .14],
+      piece3: [.48, .78], piece4: [.54, .04], piece5: [.76, .48],
+      piece6: [.96, .31], piece7: [.4, .53], piece8: [.86, .34],
+      piece9: [.46, .38], piece10: [.55, .55], piece11: [.5, .42],
+      piece12: [.36, .08],
+    }
+    const pages = works.filter(w => w.section === 'art').map(w => ({
+      ...w, pixel: w.medium === 'Pixel art', detail: details[w.id],
+    }))
+    const album = createSketchbook({
+      THREE: T, pages, asset, invalidate: () => changed(false),
+      style: { titleFont: 'Book, serif', textFont: 'Sans, sans-serif' },
+    })
+    book.add(album.group)
     const art = mount(deck, 0.35, 0.33, -0.52, -2.01),
       a = figurine()
     art.add(a)
@@ -409,18 +424,9 @@ export function workshop(asset = path => path, changed = () => {}, onProgress) {
     portrait.position.y = 0.266
     cardHolder.add(portrait)
     cardHolder.visible = false
-    const artCache = new Map([['piece0', prints]])
     const models = new Map([['piece2', a]])
-    const flat = print('art/Scarf.jpg')
-    flat.rotation.copy(photo.rotation)
-    flat.position.copy(photo.position)
-    flat.scale.setScalar(0.59)
-    flat.visible = false
-    book.add(flat)
-    let upright = prints,
-      figure = a,
+    let figure = a,
       modelId = 'piece2',
-      shift = 0,
       spin = 0,
       wire = false,
       flash = 0
@@ -437,21 +443,7 @@ export function workshop(asset = path => path, changed = () => {}, onProgress) {
     }
     function replace(w, shot = 0, yaw = 0, mesh = false, dir = 0) {
       if (w.mount === 'print') {
-        if (!artCache.has(w.id)) {
-          const p = print(w.image, w.ratio, w.medium === 'Pixel art')
-          const h = Math.min(0.57 / w.ratio, 0.435)
-          p.position.set(-0.028, 0.121 + h * 0.478, -0.16)
-          p.rotation.x = -0.31
-          artCache.set(w.id, p)
-        }
-        if (upright !== artCache.get(w.id)) {
-          upright.removeFromParent()
-          upright = artCache.get(w.id)
-          book.add(upright)
-          photo.visible = w.id !== 'piece1'
-          flat.visible = !photo.visible
-          shift = dir
-        }
+        album.show(pages.findIndex(page => page.id === w.id), dir)
       } else if (w.mount === 'figure') {
         if (!models.has(w.id)) models.set(w.id, figurine(true))
         if (modelId !== w.id) {
@@ -468,10 +460,14 @@ export function workshop(asset = path => path, changed = () => {}, onProgress) {
     }
     function tick(dt, letterProgress, shot, consolePose) {
       hand.update(consolePose, shot?.press || 0)
-      shift *= Math.exp(-dt * 10)
       flash *= Math.exp(-dt * 8)
-      upright.rotation.y = shift * 0.44
-      upright.position.x = -0.028 + shift * 0.105
+      const open = consolePose?.book ?? 0
+      album.update(dt * 1000, { open, reduced: consolePose?.reduced })
+      // Slide the loose print into the stack as the book opens.
+      photo.position.y = 0.096 - 0.046 * open
+      const root = album.group
+      root.position.set(-0.028 - 0.1875 * (1 - open), 0.34 + 0.13 * open, -0.16 + 0.075 * open)
+      root.rotation.x = -0.31 - 0.11 * open
       figure.rotation.y =
         (modelId === 'piece4' ? Math.PI / 2 : 0) +
         spin +
@@ -482,6 +478,7 @@ export function workshop(asset = path => path, changed = () => {}, onProgress) {
       cardHolder.scale.setScalar(0.46 + letterProgress * 0.37)
     }
     return {
+      album,
       anchors: {
         art: book,
         ayu: art,
@@ -495,7 +492,7 @@ export function workshop(asset = path => path, changed = () => {}, onProgress) {
       setPose,
       object(kind) {
         return {
-          print: upright,
+          print: album.group,
           figure,
           games: hand,
           software: computer,

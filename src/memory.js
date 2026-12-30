@@ -25,7 +25,8 @@ for (const work of works) {
   if (work.mount) {
     const old = work.mount === 'figure' ? 'models' : 'art'
     const held = raw?.mounts?.[work.mount] ?? raw?.selection?.[old]
-    if (held === id || raw?.selection?.art === id) data.mounts[work.mount] = id
+    const selected = raw?.selection?.art === id && raw?.mounts?.print !== id
+    if (held === id || selected) data.mounts[work.mount] = id
   }
   if (work.mount === 'figure') {
     const pose = raw?.poses?.[id]
@@ -34,6 +35,15 @@ for (const work of works) {
       mesh: pose?.mesh === true,
     }
   }
+}
+// The book can hold the render of a model without replacing the figure.
+const savedPage = works.find(w => w.section === 'art' && w.id === raw?.mounts?.print)
+if (savedPage) data.mounts.print = savedPage.id
+export function asPage(w) {
+  return w?.mount === 'figure' ? { ...w, mount: 'print', hasModel: true } : w
+}
+export function pageKey(w) {
+  return w.mount === 'figure' || w.hasModel ? 'book/' + w.id : w.id
 }
 export const memory = data
 export function save() {
@@ -48,6 +58,10 @@ export function chosen(section) {
 // A single Art collection can move between two physical props on the deck.
 export function mounted(slot) {
   if (slot !== 'figure' && slot !== 'print') return chosen(slot)
+  if (slot === 'print') {
+    const art = works.filter(w => w.section === 'art')
+    return asPage(art.find(w => w.id === data.mounts.print) || art[0])
+  }
   const candidates = works.filter((w) => w.mount === slot)
   return candidates.find((w) => w.id === data.mounts[slot]) || candidates[0]
 }

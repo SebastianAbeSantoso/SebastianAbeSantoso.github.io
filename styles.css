@@ -1253,6 +1253,28 @@ body:has(#viewer[open]) .shade {
   touch-action: none;
   cursor: zoom-in;
 }
+#viewer[data-mount='print'] #prop { cursor: grab; }
+#viewer[data-mount='print'] #prop:active { cursor: grabbing; }
+#viewer #tools .book-switch {
+  color: var(--gold);
+  border-bottom: 1px solid currentColor;
+}
+#viewer #tools .book-drag {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #fff4d8;
+}
+#viewer #tools .book-drag svg { height: 17px; }
+#viewer[data-mount='print'] #tools { min-height: 42px; }
+@media (max-aspect-ratio: 1/1), (max-width: 680px) and (min-height: 540px) {
+  #viewer[data-mount='print'] #sheet { height: clamp(160px, 25dvh, 300px); }
+  #viewer[data-mount='print'] #stage { gap: 0; }
+}
+@media (max-width: 700px) {
+  #viewer[data-mount='print'] #tools:has(.book-switch) .book-drag { display: none; }
+  #viewer[data-mount='figure'] #tools span { display: none; }
+}
 #viewer[data-mount='figure'] #prop {
   cursor: grab;
 }

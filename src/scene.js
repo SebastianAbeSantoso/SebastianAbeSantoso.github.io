@@ -60,8 +60,10 @@ export function studio({ asset, choose, rest, highlight, score }) {
     shapeChanged = true
   const tools = workshop(
       asset,
-      () => {
-        dirty = topology = shapeChanged = true
+      (rebuild = true) => {
+        // Turning an existing sheet only needs a redraw.
+        dirty = true
+        if (rebuild) topology = shapeChanged = true
         requestFrame()
       },
       (done, total) => {
@@ -84,7 +86,7 @@ export function studio({ asset, choose, rest, highlight, score }) {
     contact: 0.264,
     software: 0.195,
     games: 0.107,
-    print: 0.082,
+    print: 0.38,
   }
   let focused = null,
     renderCam = camera
@@ -94,6 +96,7 @@ export function studio({ asset, choose, rest, highlight, score }) {
     if (focused?.mount === 'figure' && w?.mount !== 'figure')
       set.setPose(memory.poses[focused.id].yaw, false)
     pendingPointer = null
+    if (w?.mount !== 'print' && set.album.turning) set.album.cancel()
     if (w) {
       canvas.dataset.hot = ''
       canvas.style.cursor = 'default'
@@ -127,8 +130,9 @@ export function studio({ asset, choose, rest, highlight, score }) {
     const hit = ray.intersectObject(
       set.object(focused.mount || focused.section),
       true,
-    )[0]
+    ).find(hit => hit.object.visible)
     if (!hit) return
+    if (focused.mount === 'print') return set.album.commandAt(hit)
     if (focused.section === 'games') return set.object('games').commandAt(hit)
     return hit.object.userData.command || 'view'
   }
@@ -557,7 +561,7 @@ export function studio({ asset, choose, rest, highlight, score }) {
     }
     const stopped = rest() && !film
     if (stopped && !dirty && !pendingPointer) return
-    const fast = film || trip.moving || now < fastUntil
+    const fast = film || trip.moving || set.album.moving || now < fastUntil
     const animating = now < animationUntil || sea.ripples.busy
     if (
       !meter.uncapped &&
@@ -688,7 +692,7 @@ export function studio({ asset, choose, rest, highlight, score }) {
       rest() ? 10 : dt,
       film ? 0 : trip.letter,
       film ? renderCam.userData : null,
-      { now, wake: awake, reduced: rest() },
+      { now, wake: awake, reduced: rest(), book: film ? 0 : trip.book },
     )
     softbox.position.set(-2, 3, -0.45)
     softbox.intensity = film
@@ -700,7 +704,7 @@ export function studio({ asset, choose, rest, highlight, score }) {
     }
     // Carry the directional map with the skiff between shadow updates.
     // Its coordinates stay on the planks instead of sliding as the hull drifts.
-    const shifting = film || trip.moving || t < shadowUntil
+    const shifting = film || trip.moving || set.album.turning || t < shadowUntil
     const refreshShadow =
       !shadowValid ||
       shapeChanged ||
@@ -738,7 +742,7 @@ export function studio({ asset, choose, rest, highlight, score }) {
         renderCam,
         0.74 * trip.weight ** 2,
         bands[focused?.mount || focused?.section] || 0.2,
-        !trip.moving && !dirty && !shapeChanged && now >= fastUntil,
+        !trip.moving && !set.album.turning && !dirty && !shapeChanged && now >= fastUntil,
       )
     } else if (!film) focusLens.release()
     meter.end()
@@ -786,6 +790,15 @@ export function studio({ asset, choose, rest, highlight, score }) {
     stop,
     focus,
     pick,
+    dragPage(delta) {
+      if (rest() || focused?.mount !== 'print') return
+      set.album.drag(delta)
+      wake(320)
+    },
+    cancelPage() {
+      set.album.cancel()
+      wake(650)
+    },
     pressGame(action) {
       if (rest()) return
       set.object('games').press(action, performance.now())
