@@ -8,6 +8,47 @@ The compiled app.js and static work.html are included. Use `python -m http.serve
 
 The scene uses Three.js r170. Fonts, artwork and scripts are local. The page only opens external sites when a visitor selects an external link. JavaScript is optional on work.html. The interactive page uses WebGL 2 and falls back to a still lake with selectable collections if rendering is unavailable.
 
+## Handheld
+
+Open Games or select the handheld. A and B move to the next and previous game. Left and right arrow keys, the matching buttons below the console, or a horizontal swipe also switch games. The D-pad and up/down keys browse screenshots. Select the screen to enlarge one. Daily Grind and Canting Cloth have title cards. Choose R*bert → Trace the route for the three-step level study. Escape leaves the study first, then the viewer.
+
+### Reuse in another theme
+
+The navigation module needs a game list with stable IDs and optional screenshot paths. The host owns rendering, routing, storage and focus. A plain page can import `src/console/controls.mjs` and link `src/console/controls.css`. This example assumes a nonempty game list, a pager element and host functions for drawing and enlarging images.
+
+```js
+import { createGameControls, mountGamePager } from './src/console/controls.mjs'
+
+function attachGames(games, pager, draw, enlarge) {
+  let index = 0, shot = 0
+  const controls = createGameControls({
+    games,
+    current: () => ({ id: games[index].id, shot }),
+    select(game) {
+      index = games.indexOf(game)
+      shot = 0
+      update()
+    },
+    showShot(n) {
+      shot = n
+      draw(games[index], n)
+    },
+    enlarge,
+  })
+  function update() {
+    mountGamePager(pager, controls, index, games.length)
+    draw(games[index], shot)
+  }
+  update()
+  return controls
+}
+```
+
+- Forward key events to `controls.key(event)` only while the viewer is active. Bind custom inputs to `controls.send(action)` with `prev`, `next`, `backward`, `forward` or `view`. The optional `feedback(action)` hook runs before a navigation change. Keep keyboard focus on the matching control if replacing a focused pager.
+- Set `--console-text`, `--console-surface`, `--console-accent`, `--console-a`, `--console-b`, `--console-heading` and `--console-font` on the new host. The optional level study uses `mountStudy(panel, rbertStudy, game, { asset, close, reduced })`. The host opens and closes the dialog. The SVG annotations use the original tutorial still at `game.shots[1]`.
+- For a 3D theme, load the local Three.js build before importing `workshop` from `src/objects.js`. Create a group with `workshop(resolveAsset, requestRedraw).handheld({ badge, materials, background, ink })`. All options are optional. Pass Three.js materials as overrides, for example `{ ivory: new THREE.MeshStandardMaterial({ color: 0xeca2ab }) }`. The group can be attached to any scene. Call `device.display(game.shots?.[shot], game.title)` before rendering and `device.update({ now, wake, reduced })` on each frame. Use milliseconds for `now` and a brightness factor between 0 and 1 for `wake`. Route the first recursive raycast hit through `device.commandAt(hit)` and pass the result to `controls.send`. Call `device.press(action)` for physical feedback. The boat and camera remain in `src/scene.js` and `src/onboard.js`.
+- Run `npm run build` and `npm test`. For an offline copy run `python tools/standalone.py` and open `Drifting-Index.html`.
+
 ## Measure the lake
 
 Press **P** on the lake or in a 3D project view. Press it again to hide the monitor and restore the normal frame caps. The monitor starts off each time you load the page.

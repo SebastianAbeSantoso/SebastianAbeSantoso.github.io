@@ -29,6 +29,7 @@ const files = new Set([
   'app.js',
   'list.js',
   'styles.css',
+  'src/console/controls.css',
   'folio.css',
   'vendor/three/three.r170.min.js',
 ])

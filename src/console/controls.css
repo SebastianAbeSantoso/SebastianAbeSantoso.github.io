@@ -1,0 +1,191 @@
+/* Theme hooks apply to the pager, the optional hint and the study independently. */
+.gc-pager, .gc-study, .gc-hint {
+  --gc-ink: var(--console-text, #fff8e8);
+  --gc-night: var(--console-surface, #051f2b);
+  --gc-accent: var(--console-accent, #ffda8f);
+  font-variant-numeric: tabular-nums;
+}
+.gc-pager {
+  display: flex;
+  align-items: center;
+  flex: none;
+  color: var(--gc-ink);
+  gap: 8px;
+}
+.gc-pager button, .gc-study button, .gc-launch {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  cursor: pointer;
+  color: inherit;
+  font: inherit;
+  padding: 0;
+  border: 0;
+}
+.gc-pager button {
+  min-width: 46px;
+  min-height: 44px;
+  gap: 3px;
+}
+.gc-pager button svg, .gc-study button svg, .gc-launch svg {
+  width: 18px;
+  height: 18px;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.7;
+  fill: none;
+}
+.gc-pager button span {
+  display: grid;
+  place-items: center;
+  width: 25px;
+  height: 25px;
+  font-size: 13px;
+  font-weight: 730;
+  border-radius: 50%;
+  background-color: var(--console-b, #126862);
+  box-shadow: inset 0 -3px 0 #0004, inset 0 1px 1px #fff7;
+  color: var(--gc-ink);
+}
+.gc-pager button[data-game-action="next"] span {
+  background-color: var(--console-a, #b83129);
+}
+.gc-pager button:is(:hover, :focus-visible) span {
+  outline: 1px solid var(--gc-accent);
+  outline-offset: 2px;
+}
+.gc-pager button:active span {
+  transform: translateY(2px);
+  box-shadow: inset 0 2px 2px #0005;
+}
+.gc-count { white-space: pre; }
+.gc-hint {
+  position: fixed;
+  pointer-events: none;
+  background: var(--gc-night);
+  color: var(--gc-ink);
+  font-size: 13px;
+  padding: 5px 10px;
+  border-radius: 5px;
+  box-shadow: 0 2px 12px #00101944;
+}
+.gc-hint:empty { display: none; }
+button.gc-launch {
+  gap: 7px;
+  color: var(--console-accent, #ffda8f);
+  border-bottom: 1px solid currentColor;
+  font-weight: 600;
+}
+button.gc-launch:hover { color: var(--console-text, #fff8e8); }
+.gc-study {
+  box-sizing: border-box;
+  padding: clamp(14px, 2.8vh, 36px) 5vw;
+  background: var(--gc-night);
+  color: var(--gc-ink);
+  overflow-y: auto;
+}
+dialog.gc-study {
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  border: 0;
+}
+.gc-study[open] {
+  display: grid;
+  grid-template-columns: minmax(0, min(100%, 112dvh, 1250px));
+  align-content: safe center;
+  justify-content: center;
+  gap: clamp(12px, 2.5dvh, 32px);
+}
+.gc-study .gc-heading, .gc-study .gc-caption {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4vw;
+}
+.gc-study .gc-heading {
+  color: var(--gc-accent);
+  font-size: clamp(14px, 1.2vw, 20px);
+  font-weight: 550;
+}
+.gc-study .gc-heading button, .gc-study nav button {
+  min-width: 44px;
+  min-height: 44px;
+}
+.gc-study button:hover { color: var(--gc-accent); }
+.gc-study button:disabled { cursor: default; opacity: .4; }
+.gc-study button svg { width: 23px; height: 23px; }
+.gc-study figure {
+  margin: 0;
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  aspect-ratio: 1280 / 714;
+}
+.gc-study figure :is(img, div, svg) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  stroke: none;
+  fill: none;
+}
+.gc-study figure text {
+  fill: var(--gc-ink);
+  font: 600 42px var(--console-font, system-ui), sans-serif;
+  stroke: #102736;
+  stroke-width: 6px;
+  paint-order: stroke;
+}
+.gc-study circle { stroke: #132d3a; stroke-width: 4; }
+.gc-study circle:not([fill]) { fill: #ffe7a6; }
+.gc-study h2 {
+  font: 400 clamp(38px, 5.6dvh, 72px)/1 var(--console-heading, serif);
+  margin: 0;
+}
+.gc-study p {
+  margin: .65em 0 0;
+  max-width: 53ch;
+  min-height: 3em;
+  line-height: 1.5;
+  font-size: clamp(15px, 1.15vw, 20px);
+}
+.gc-study nav {
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: 16px;
+}
+.gc-study nav span { white-space: nowrap; }
+.gc-study nav [data-step="1"] {
+  min-width: 104px;
+  background-color: var(--gc-accent);
+  color: var(--gc-night);
+  font-weight: 650;
+  border-radius: 5px;
+}
+.gc-study nav [data-step="1"]:hover { background: var(--gc-ink); }
+.gc-study nav [data-step="1"]:focus-visible { outline-color: var(--gc-accent); }
+@media (max-width: 760px) {
+  .gc-study .gc-caption { flex-direction: column; align-items: stretch; gap: 16px; }
+  .gc-study .gc-caption nav { justify-content: space-between; }
+  .gc-study .gc-caption p { min-height: 4.5em; }
+  .gc-study figure text { font-size: 46px; }
+}
+@media (max-height: 550px) and (orientation: landscape) {
+  .gc-study[open] {
+    grid-template-columns: minmax(0, 1.4fr) minmax(250px, 1fr);
+    gap: 10px 4vw;
+  }
+  .gc-study .gc-heading { grid-column: 1/-1; }
+  .gc-study figure { align-self: center; }
+  .gc-study .gc-caption { flex-direction: column; align-items: stretch; gap: 4px; }
+  .gc-study .gc-caption h2 { font-size: 32px; }
+  .gc-study .gc-caption p { font-size: 14px; }
+  .gc-study .gc-caption nav { justify-content: space-between; gap: 4px; }
+}

@@ -17,7 +17,7 @@ const profiles = {
   // anchor, yaw, elevation, width and height to reserve, viewing distance
   print: [[0.285, 0.693, 0.332], -2.055, 0.47, 0.477, 0.54, 1.39],
   figure: [[0.35, 0.671, -0.52], -2.06, 0.368, 0.415, 0.768, 1.62],
-  games: [[-0.244, 0.405, -0.578], -1.995, 0.826, 0.59, 0.348, 1.09],
+  games: [[-0.234, 0.506, -0.574], -1.97, 0.79, 0.566, 0.315, 1.09],
   software: [[-0.326, 0.492, 0.23], -1.63, 0.522, 0.535, 0.479, 1.21],
   contact: [[0.05, 0.624, -1.2], -2.21, 0.56, 0.42, 0.588, 1.41],
 }
@@ -36,6 +36,7 @@ export function travel(deck, rest, redraw) {
     x: 0,
     y: 0,
     letter: 0,
+    lift: 0,
     weight: 0,
   }
   let projection = null,
@@ -64,6 +65,11 @@ export function travel(deck, rest, redraw) {
   function goto(w) {
     if (work?.id === w?.id) return
     const same = work && work.section === w?.section && work.mount === w.mount
+    // Swapping cartridges should never brake a flight already in progress.
+    if (same && w.section === 'games') {
+      work = w
+      return
+    }
     change = !!work && !!w && !same
     // Only snapshot this mutable home pose at the start of a move.
     from =
@@ -72,6 +78,10 @@ export function travel(deck, rest, redraw) {
         : current
     start = performance.now()
     duration = same ? 460 : change ? 1080 : w ? 1480 : 1320
+    if (!w && work?.section === 'games' && from)
+      duration = Math.max(210, 1140 * Math.sqrt(from.weight))
+    if (w?.section === 'games' && !work && from)
+      duration = Math.max(220, 1260 * Math.sqrt(1 - from.lift))
     work = w
     if (w) measure()
   }
@@ -111,7 +121,7 @@ export function travel(deck, rest, redraw) {
         : work.mount === 'figure'
           ? 1.19
           : work.section === 'games'
-            ? 0.948
+            ? 0.8
             : 1.01
       const visible = Math.max(minimum, required * (portrait ? 1.075 : 1.135))
       const shiftX = 1 - (2 * (rect.left + width * 0.5)) / innerWidth
@@ -129,6 +139,7 @@ export function travel(deck, rest, redraw) {
         x: shiftX,
         y: shiftY,
         letter: work.section === 'contact' ? 1 : 0,
+        lift: work.section === 'games' ? 1 : 0,
         weight: 1,
       }
       goal = end
@@ -182,7 +193,7 @@ export function travel(deck, rest, redraw) {
           : k + 0.13 * k * (1 - k)
       const dir = from.dir.clone().lerp(end.dir, pan).normalize()
       current = { at: from.at.clone().lerp(end.at, change ? k : pan), dir }
-      for (const key of ['x', 'y', 'letter', 'weight'])
+      for (const key of ['x', 'y', 'letter', 'weight', 'lift'])
         current[key] = mix(from[key], end[key], pan)
       // Interpolate lens coverage, keeping the projected object size between
       // its two endpoints. No height bounce while moving across the deck.
@@ -246,6 +257,9 @@ export function travel(deck, rest, redraw) {
     },
     get active() {
       return !!work || !!from
+    },
+    get lift() {
+      return current?.lift || 0
     },
     get letter() {
       return current?.letter || 0

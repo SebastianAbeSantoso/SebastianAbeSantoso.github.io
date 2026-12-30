@@ -1,3 +1,6 @@
+import { createGameControls, mountGamePager } from './console/controls.mjs'
+import { rbertStudy } from './console/rbert.mjs'
+import { mountStudy } from './console/study.mjs'
 import { bindFolio } from './folio.js'
 import { installInterface } from './interface.js'
 import { previews } from './previews.js'
@@ -21,6 +24,7 @@ const asset = (p) => window.FILES?.[p] || p
 const audio = createAudioEngine(),
   viewer = $('#viewer'),
   zoom = $('#zoom'),
+  study = $('#game-study'),
   catalog = $('#catalog'),
   guide = $('#guide')
 const light = $('#light'),
@@ -195,7 +199,35 @@ $('#sections').innerHTML = sections
   )
   .join('')
 const sequence = (k) => works.filter((w) => w.section === k)
+const games = createGameControls({
+  games: sequence('games'),
+  current: () => ({ id: work?.id, shot }),
+  select(game, direction) {
+    turn = direction
+    location.hash = game.id
+  },
+  showShot: selectShot,
+  enlarge: full,
+  feedback: action => scene?.pressGame(action),
+})
+function selectShot(index) {
+  const prior = document.activeElement?.hasAttribute('data-shot')
+  shot = index
+  memory.shots[work.id] = shot
+  save()
+  drawStage(false)
+  if (prior) $('[data-shot="' + shot + '"]').focus({ preventScroll: true })
+  audio.playChime(440 + shot * 55)
+}
+function openStudy() {
+  mountStudy(study, rbertStudy, work, {
+    asset, reduced: rest(), close: () => study.close(),
+  })
+  study.showModal()
+  study.scrollTop = 0
+}
 function advance(d) {
+  if (work?.section === 'games') return games.send(d > 0 ? 'next' : 'prev')
   if (!items?.length || items.length < 2) return
   const to = items[(pos + d + items.length) % items.length]
   turn = d
@@ -290,23 +322,23 @@ function drawStage(reveal = true, delay = 0) {
   if ($('#open')) $('#open').onclick = full
   for (const el of $$('[data-shot]'))
     el.onclick = () => {
-      shot = +el.dataset.shot
-      memory.shots[work.id] = shot
-      save()
-      drawStage(false)
-      $('[data-shot="' + shot + '"]').focus({ preventScroll: true })
-      audio.playChime(440 + shot * 55)
+      const index = Number(el.dataset.shot)
+      if (s === 'games' && index !== shot)
+        scene?.pressGame(index > shot ? 'forward' : 'backward')
+      selectShot(index)
     }
   if (reveal && !paused) {
     for (const anim of $('#sheet').getAnimations()) anim.cancel()
-    $('#sheet').animate(
+    // The title and controls respond before the camera finishes framing.
+    const copy = s === 'games' ? $('#sheet p') || $('#sheet') : $('#sheet')
+    copy.animate(
       [
         { opacity: 0, transform: 'translateY(15px)' },
         { opacity: 1, transform: 'none' },
       ],
       {
-        duration: 370,
-        delay,
+        duration: s === 'games' ? 215 : 370,
+        delay: s === 'games' ? 0 : delay,
         fill: 'backwards',
         easing: 'cubic-bezier(.19,1,.3,1)',
       },
@@ -314,10 +346,22 @@ function drawStage(reveal = true, delay = 0) {
   }
   turn = 0
 }
+function centerSelection() {
+  const item = $('.rail .selected')
+  if (!item?.offsetWidth) return
+  const container = item.parentElement
+  container.scrollLeft =
+    item.offsetLeft - container.clientWidth / 2 + item.clientWidth / 2
+}
+window.addEventListener('resize', () => {
+  if (viewer.open && work.section === 'games') centerSelection()
+})
 function render(w) {
   const section = w.section
   const first = !viewer.open
   const travelling = work?.section !== section || work?.mount !== w.mount
+  const priorPicker = document.activeElement?.classList.contains('game-picker')
+  const priorGame = document.activeElement?.dataset.gameAction
   const priorButton =
     document.activeElement?.closest?.('[data-advance]')?.dataset.advance
   const priorRail = document.activeElement?.closest?.('.rail [data-to]')
@@ -387,6 +431,16 @@ function render(w) {
     esc(w.title) +
     '</h2>' +
     details
+  if (w.id === rbertStudy.id) {
+    const link = document.createElement('button')
+    link.type = 'button'
+    link.className = 'gc-launch'
+    link.setAttribute('aria-haspopup', 'dialog')
+    link.innerHTML = makeSvg('M3 18h6a4 4 0 1 0 0-8H8a3 3 0 0 1 0-6h12m-4 4 4-4-4-3')
+    link.append(rbertStudy.label)
+    link.onclick = openStudy
+    $('#sheet .source').prepend(link)
+  }
   if ($('#copy'))
     $('#copy').onclick = async (e) => {
       const el = e.currentTarget
@@ -440,6 +494,17 @@ function render(w) {
         )
         .join('') +
       '</div>'
+  if (section === 'games') {
+    mountGamePager($('.pager .flip'), games, pos, items.length)
+    // A native picker fits beside the two physical keys on narrow phones.
+    const picker = document.createElement('select')
+    picker.className = 'game-picker'
+    picker.setAttribute('aria-label', 'Choose a game')
+    for (const item of items) picker.add(new Option(item.title, item.id))
+    picker.value = w.id
+    picker.onchange = () => { location.hash = picker.value }
+    $('.pager').append(picker)
+  }
   $$('[data-advance]').forEach(
     (b) => (b.onclick = () => advance(Number(b.dataset.advance))),
   )
@@ -448,14 +513,13 @@ function render(w) {
   viewer.dataset.mount = w.mount || section
   if (first) viewer.showModal()
   viewer.scrollTop = 0
-  if ($('.rail .selected')) {
-    const container = $('.rail'),
-      item = $('.rail .selected')
-    container.scrollLeft =
-      item.offsetLeft - container.clientWidth / 2 + item.clientWidth / 2
-  }
+  centerSelection()
   const flight = !!scene && body.classList.contains('ready') && !paused
-  if (flight && first) {
+  if (section === 'games') {
+    for (const el of $$('#viewer .top,#viewer .pager,#tools'))
+      for (const anim of el.getAnimations()) anim.cancel()
+  }
+  if (flight && first && section !== 'games') {
     for (const el of $$('#viewer .top,#viewer .pager')) {
       el.animate([{ opacity: 0 }, { opacity: 1 }], {
         duration: 370,
@@ -464,7 +528,7 @@ function render(w) {
       })
     }
   }
-  if (flight && (first || travelling)) {
+  if (flight && section !== 'games' && (first || travelling)) {
     const tools = $('#tools')
     for (const anim of tools.getAnimations()) anim.cancel()
     tools.animate([{ opacity: 0 }, { opacity: 1 }], {
@@ -474,7 +538,10 @@ function render(w) {
     })
   }
   drawStage(true, flight ? (first ? 320 : travelling ? 180 : 25) : 0)
-  if (priorButton)
+  if (priorPicker) $('.game-picker')?.focus({ preventScroll: true })
+  else if (priorGame)
+    $('[data-game-action="' + priorGame + '"]')?.focus({ preventScroll: true })
+  else if (priorButton)
     $('[data-advance="' + priorButton + '"]')?.focus({ preventScroll: true })
   else if (priorRail) $('.rail .selected')?.focus({ preventScroll: true })
   if (first)
@@ -497,7 +564,7 @@ function hide() {
       for (const el of $$('#home .intro,#home header,#home footer,#tags')) {
         el.animate([{ opacity: 0 }, { opacity: 1 }], {
           duration: 390,
-          delay: 520,
+          delay: work?.section === 'games' ? 100 : 520,
           fill: 'backwards',
         })
       }
@@ -509,6 +576,10 @@ function hide() {
 }
 let showFolio, indexReturn
 function route() {
+  if (study.open) study.close()
+  if (hold) save()
+  hold = null
+  clearGameHint()
   scene?.stop(false)
   const id = location.hash.slice(1),
     key = ['ayu', 'models', '3d'].includes(id)
@@ -578,7 +649,11 @@ document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') scene.stop()
     return
   }
-  if (e.ctrlKey || e.altKey || e.metaKey || zoom.open || catalog.open) return
+  if (e.ctrlKey || e.altKey || e.metaKey || zoom.open || catalog.open || study.open) return
+  if (viewer.open && work?.section === 'games') {
+    games.key(e)
+    return
+  }
   if (viewer.open && ['ArrowLeft', 'ArrowRight'].includes(e.key)) {
     e.preventDefault()
     advance(e.key === 'ArrowLeft' ? -1 : 1)
@@ -592,7 +667,26 @@ function rotate(delta, commit = true) {
   if (commit) save()
 }
 const prop = $('#prop')
+const gameHint = document.createElement('span')
+gameHint.className = 'gc-hint'
+gameHint.setAttribute('aria-hidden', 'true')
+prop.append(gameHint)
+const gameActions = {
+  next: 'Next game', prev: 'Previous game',
+  forward: 'Next screenshot', backward: 'Previous screenshot', view: 'Full image',
+}
+function clearGameHint() {
+  gameHint.textContent = ''
+  prop.style.cursor = ''
+}
+function gameAction(e) {
+  const cmd = scene.pick(e.clientX, e.clientY)
+  if (cmd === 'view' && !work.shots?.length) return
+  if ((cmd === 'forward' || cmd === 'backward') && !(work.shots?.length > 1)) return
+  return cmd
+}
 let hold
+prop.onpointerleave = clearGameHint
 prop.onpointerdown = (e) => {
   if (
     !scene ||
@@ -601,10 +695,20 @@ prop.onpointerdown = (e) => {
     body.classList.contains('static')
   )
     return
+  clearGameHint()
   prop.setPointerCapture(e.pointerId)
   hold = { x: e.clientX, y: e.clientY, last: e.clientX, id: work.id }
 }
 prop.onpointermove = (e) => {
+  if (!hold && e.pointerType !== 'touch' && work.section === 'games' &&
+      scene && !body.classList.contains('static')) {
+    const cmd = gameAction(e)
+    const label = gameActions[cmd] || ''
+    if (label !== gameHint.textContent) gameHint.textContent = label
+    prop.style.cursor = cmd === 'view' ? 'zoom-in' : cmd ? 'pointer' : ''
+    gameHint.style.left = Math.min(innerWidth - 165, e.clientX + 12) + 'px'
+    gameHint.style.top = Math.min(innerHeight - 50, e.clientY + 18) + 'px'
+  }
   if (!hold || hold.id !== work.id || work.mount !== 'figure') return
   rotate((e.clientX - hold.last) * 0.012, false)
   hold.last = e.clientX
@@ -621,6 +725,7 @@ prop.onpointerup = (e) => {
   if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy))
     return advance(dx > 0 ? -1 : 1)
   if (Math.hypot(dx, dy) > 9) return
+  if (work.section === 'games') return games.send(gameAction(e))
   const cmd = scene.pick(e.clientX, e.clientY)
   if (cmd === 'prev' || cmd === 'next') advance(cmd === 'next' ? 1 : -1)
   else if (cmd === 'view') full()

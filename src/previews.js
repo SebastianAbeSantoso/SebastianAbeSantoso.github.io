@@ -80,7 +80,7 @@ export function previews(asset, rest) {
         ],
         {
           duration: last ? 255 : 320,
-          delay: last ? 0 : 160,
+          delay: last || w.section === 'games' ? 0 : 160,
           fill: 'backwards',
           easing: 'cubic-bezier(.22,.55,.31,1)',
         },
@@ -92,7 +92,7 @@ export function previews(asset, rest) {
       if (e.pointerType === 'touch') return
       clearTimeout(leaveTimer)
       clearTimeout(enterTimer)
-      enterTimer = setTimeout(() => show(a), active ? 0 : 85)
+      enterTimer = setTimeout(() => show(a), active || a.dataset.item === 'games' ? 0 : 85)
     })
     a.addEventListener('pointerleave', () => {
       clearTimeout(enterTimer)

@@ -1334,6 +1334,58 @@ body:has(#viewer[open]) .shade {
   width: clamp(38px, 5.6dvh, 64px);
   height: clamp(38px, 5.6dvh, 64px);
 }
+/* Drifting supplies typography and spacing for the portable game controls. */
+body.home {
+  --console-heading: Book;
+  --console-font: Sans;
+  --console-accent: var(--gold);
+}
+#viewer .game-picker { display: none; }
+@media (max-width: 700px) {
+  #viewer[data-section='games'] .rail { display: none; }
+  #viewer[data-section='games'] .pager { width: 100%; justify-content: space-between; }
+  #viewer .game-picker {
+    display: block;
+    min-width: 0;
+    max-width: 100%;
+    height: 44px;
+    color-scheme: dark;
+    color: var(--gold);
+    background: transparent;
+    font: 550 14px Sans, sans-serif;
+    text-overflow: ellipsis;
+    border: 0;
+    cursor: pointer;
+  }
+  #viewer .game-picker option { color: var(--paper); background-color: var(--ocean); }
+  #viewer .game-picker:focus-visible { outline: 1px solid var(--gold); }
+}
+/* Reserve the film strip even for the two title-only prototypes. */
+#viewer[data-section='games'] #tools {
+  display: flex;
+  min-height: 46px;
+}
+@media (max-aspect-ratio: 1/1), (max-width: 680px) and (min-height: 540px) {
+  #viewer[data-section='games'] #sheet { height: 36dvh; }
+  #viewer[data-section='games'] #tools { min-height: 40px; }
+  #viewer[data-section='games'] .rail {
+    mask-image: linear-gradient(to right, transparent, black 8px, black calc(100% - 8px), transparent);
+    padding-inline: 9px;
+  }
+}
+@media (max-height: 660px) and (max-aspect-ratio: 1/1) {
+  #viewer[data-section='games'] #sheet { height: 42dvh; }
+}
+@media (max-height: 520px) {
+  #viewer[data-section='games'] #tools { min-height: 36px; }
+}
+#viewer[data-section='games'] .source {
+  flex-wrap: wrap;
+  gap: 4px 20px;
+}
+#viewer[data-section='games'] .source .gc-launch {
+  min-height: 40px;
+}
 #viewer .flip {
   font-size: 14px;
   gap: 8px;

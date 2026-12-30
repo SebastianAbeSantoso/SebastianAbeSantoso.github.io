@@ -1,3 +1,4 @@
+import { routeMarkup } from './console/rbert.mjs'
 import { upgradeIndex } from './interface.js'
 
 export function bindFolio(root) {
@@ -147,19 +148,7 @@ export function bindFolio(root) {
     study.className = 'routeStudy'
     const trail = document.createElement('span')
     trail.className = 'trail'
-    trail.innerHTML = `<svg viewBox="0 0 1280 714" aria-hidden="true">
-      <path d="M462 158 497 212 532 264 568 318" stroke="#0b283a" stroke-width="13"/>
-      <path d="M462 158 497 212 532 264 568 318" stroke="#ffe7a6" stroke-width="5"/>
-      <circle cx="462" cy="158" r="10"/><circle cx="497" cy="212" r="10"/>
-      <circle cx="568" cy="318" r="10"/><circle cx="532" cy="264" r="18" fill="#cd4b27"/>
-      <path d="M525 257l14 14m0-14-14 14" stroke="#fffce9" stroke-width="5"/>
-      <path class="returnLine" d="M579 319C688 336 657 229 563 256" stroke="#142e3e" stroke-width="8" stroke-dasharray="16 11"/>
-      <path d="M577 240 560 257 585 264" stroke="#142e3e" stroke-width="8"/>
-      <path d="M510 255 364 211H71" stroke="#fffce9" stroke-width="3"/>
-      <text x="71" y="191">If you miss here</text>
-      <path d="M645 310 773 385H1072" stroke="#fffce9" stroke-width="3"/>
-      <text x="780" y="364">Jump back</text>
-    </svg>`
+    trail.innerHTML = routeMarkup()
     const toggle = document.createElement('button')
     toggle.type = 'button'
     toggle.className = 'routeToggle'

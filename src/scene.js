@@ -23,7 +23,9 @@ export function studio({ asset, choose, rest, highlight, score }) {
   const soft = softwareGL(renderer.getContext())
   const pace = cadence(soft),
     catalog = document.getElementById('catalog'),
-    zoomDialog = document.getElementById('zoom')
+    zoomDialog = document.getElementById('zoom'),
+    study = document.getElementById('game-study')
+  const covered = () => document.hidden || catalog.open || zoomDialog.open || study.open
   const scene = new T.Scene(),
     camera = new T.OrthographicCamera(-3, 3, 2, -2, 0.05, 50),
     clock = new T.Clock()
@@ -127,6 +129,7 @@ export function studio({ asset, choose, rest, highlight, score }) {
       true,
     )[0]
     if (!hit) return
+    if (focused.section === 'games') return set.object('games').commandAt(hit)
     return hit.object.userData.command || 'view'
   }
   const refs = Object.entries({
@@ -218,7 +221,7 @@ export function studio({ asset, choose, rest, highlight, score }) {
   // renderer or a modal covering the lake needs no recurring browser callback.
   let scheduled = false
   function requestFrame() {
-    if (scheduled || lost || document.hidden || catalog.open || zoomDialog.open)
+    if (scheduled || lost || covered())
       return
     scheduled = true
     requestAnimationFrame(draw)
@@ -293,6 +296,7 @@ export function studio({ asset, choose, rest, highlight, score }) {
       y: (0.5 - pt.y * 0.5) * canvas.clientHeight,
     }
   }
+  let awake = 0
   let over = '',
     hot = ''
   function hover(key) {
@@ -337,7 +341,8 @@ export function studio({ asset, choose, rest, highlight, score }) {
         focused ||
         rest() ||
         catalog.open ||
-        zoomDialog.open
+        zoomDialog.open ||
+        study.open
       )
         return
       touchUntil = 0
@@ -523,11 +528,12 @@ export function studio({ asset, choose, rest, highlight, score }) {
   document.addEventListener('visibilitychange', resume)
   catalog.addEventListener('close', resume)
   zoomDialog.addEventListener('close', resume)
+  study.addEventListener('close', resume)
   const meter = performanceMeter(
     renderer,
     () => {
       if (lost) return 'Context lost'
-      if (document.hidden || catalog.open || zoomDialog.open) return 'Covered'
+      if (covered()) return 'Covered'
       if (rest() && !film) return 'Paused'
       return ''
     },
@@ -538,7 +544,7 @@ export function studio({ asset, choose, rest, highlight, score }) {
   )
   function draw(now) {
     scheduled = false
-    if (lost || document.hidden || catalog.open || zoomDialog.open) {
+    if (lost || covered()) {
       parked = true
       return
     }
@@ -659,6 +665,16 @@ export function studio({ asset, choose, rest, highlight, score }) {
     renderCam = film
       ? frame(elapsed, deck, camera, target, scale)
       : trip.camera(now, camera, c, scale)
+    // Keep camera and object on the same reversible curve. At rest the
+    // console is flush with the deck, even after a mid-flight dismissal.
+    const consoleObject = set.object('games')
+    const lift = film ? 0 : trip.lift
+    const hovering = !trip.active && !film && (over || hot) === 'games'
+    const lit = film || hovering || focused?.section === 'games' ? 1 : lift
+    awake += (lit - awake) * (rest() ? 1 : 1 - Math.exp(-dt * 18))
+    consoleObject.position.y = 0.098 * lift
+    consoleObject.rotation.x = -0.72 - 0.07 * lift
+    consoleObject.rotation.z = 0.045 * Math.sin(lift * Math.PI)
     const mix = film ? renderCam.userData.homeMix : 0
     const breeze = gust(t)
     const opening = film
@@ -672,6 +688,7 @@ export function studio({ asset, choose, rest, highlight, score }) {
       rest() ? 10 : dt,
       film ? 0 : trip.letter,
       film ? renderCam.userData : null,
+      { now, wake: awake, reduced: rest() },
     )
     softbox.position.set(-2, 3, -0.45)
     softbox.intensity = film
@@ -769,6 +786,12 @@ export function studio({ asset, choose, rest, highlight, score }) {
     stop,
     focus,
     pick,
+    pressGame(action) {
+      if (rest()) return
+      set.object('games').press(action, performance.now())
+      dirty = true
+      wake(280)
+    },
     pose(yaw, mesh) {
       set.setPose(yaw, mesh)
       wake(290)

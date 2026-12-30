@@ -1,10 +1,11 @@
+import { createHandheld } from './console/handheld.js'
 import { batch } from './batch.js'
 // The deck owns each prop. Selection updates the holder or screen in place.
 import { createChamferBox } from './materials.js'
 import { loadFigure } from './model.mjs'
 
 const T = window.THREE
-export function workshop(asset, changed, onProgress) {
+export function workshop(asset = path => path, changed = () => {}, onProgress) {
   const cache = new Map(),
     loader = new T.TextureLoader()
   let pending = [],
@@ -31,7 +32,10 @@ export function workshop(asset, changed, onProgress) {
       finish?.()
       changed()
     }
-    const map = loader.load(asset(path), loaded, undefined, loaded)
+    const map = loader.load(asset(path), loaded, undefined, () => {
+      map.userData.failed = true
+      loaded()
+    })
     map.colorSpace = T.SRGBColorSpace
     map.anisotropy = pixel ? 1 : 4
     if (pixel) map.magFilter = T.NearestFilter
@@ -225,116 +229,6 @@ export function workshop(asset, changed, onProgress) {
     pending?.push(model)
     return g
   }
-  function handheld(path, placeholder) {
-    const g = mount()
-    box(g, 0, 0, 0, 0.628, 0.334, 0.085, red, 0.032)
-    box(g, 0, 0, 0.018, 0.628, 0.33, 0.065, ivory, 0.026)
-    box(g, 0, 0.009, 0.051, 0.425, 0.261, 0.012, rubber)
-    const gameMap = (path, placeholder) =>
-      path
-        ? texture(path, true, false)
-        : paint(800, 450, (c, w, h) => {
-            c.fillStyle = '#173035'
-            c.fillRect(0, 0, w, h)
-            c.textAlign = 'center'
-            c.fillStyle = '#ffe6b3'
-            c.font = 'bold 70px monospace'
-            c.fillText(placeholder, 400, 266)
-            c.font = '24px monospace'
-            c.fillText('P R O T O T Y P E', 400, 333)
-            const emblem =
-              placeholder === 'Daily Grind'
-                ? ['  oooo  ', ' oo ooo ', 'oooooooo', 'oooooooo', ' oooooo ']
-                : ['   oo   ', '  o  o  ', ' o oo o ', '  o  o  ', '   oo   ']
-            emblem.forEach((line, j) =>
-              Array.from(line).forEach((ch, i) => {
-                if (ch === 'o') c.fillRect(344 + 14 * i, 86 + j * 14, 14, 14)
-              }),
-            )
-          })
-    const still = screenCache(3, gameMap)
-    const map = still(path || placeholder, path, placeholder)
-    const screen = card(g, 0, 0.009, 0.059, 0.392, 0.2205, map)
-    screen.userData.command = 'view'
-    g.display = (file, title) => {
-      screen.material.map = still(file || title, file, title)
-    }
-    for (const s of [-1, 1]) {
-      box(g, s * 0.233, 0.166, 0, 0.106, 0.019, 0.05, red)
-      button(g, s * 0.259, -0.091, 0.055, 0.012, 0.016, rubber)
-      for (let i = -2; i <= 2; i++)
-        box(
-          g,
-          s * 0.255 + i * 0.012,
-          -0.13,
-          0.051,
-          0.004,
-          0.016,
-          0.003,
-          bronze,
-        ).rotation.z = -0.35
-    }
-    button(g, -0.26, 0.035, 0.051, 0.045, 0.004, bronze)
-    for (let j = 0; j < 4; j++) {
-      const x = -0.26 + Math.cos(j * Math.PI * 0.5) * 0.029,
-        y = 0.035 + Math.sin(j * Math.PI * 0.5) * 0.029
-      box(g, x, y, 0.0705, 0.009, 0.002, 0.001, ivory).rotation.z =
-        j * Math.PI * 0.5
-    }
-    for (let i = 0; i < 2; i++)
-      box(g, -0.26, 0.035, 0.06, 0.082, 0.026, 0.018, black).rotation.z =
-        (i * Math.PI) / 2
-    for (const s of [-1, 1]) {
-      const b = button(
-        g,
-        0.265 + s * 0.02,
-        0.035 + s * 0.014,
-        0.061,
-        0.018,
-        0.021,
-        s === 1 ? red : jade,
-      )
-      b.userData.command = s === 1 ? 'next' : 'prev'
-      const tag = card(
-        g,
-        0.265 + s * 0.02,
-        0.035 + s * 0.014,
-        0.072,
-        0.017,
-        0.017,
-        paint(96, 96, (c) => {
-          c.font = 'bold 84px monospace'
-          c.fillStyle = '#fff6cf'
-          c.fillText(s > 0 ? 'A' : 'B', 23, 79)
-        }),
-      )
-      tag.userData.command = b.userData.command
-      if (s === 1)
-        g.press = (v) => {
-          b.position.z = 0.061 - v * 0.006
-          tag.position.z = 0.072 - v * 0.006
-        }
-    }
-    button(
-      g,
-      -0.262,
-      0.111,
-      0.052,
-      0.005,
-      0.004,
-      new T.MeshBasicMaterial({ color: 0x69ffba }),
-    )
-    card(
-      g,
-      0,
-      -0.141,
-      0.053,
-      0.12,
-      0.016,
-      label('A B E  /  0 1', '#f8dfb7', '#63352a'),
-    )
-    return batch(g, { tint: true })
-  }
   function terminal(lines) {
     const g = mount()
     box(g, 0, -0.132, 0.053, 0.56, 0.032, 0.333, jade)
@@ -449,6 +343,14 @@ export function workshop(asset, changed, onProgress) {
     button(g, 0, -0.021, 0.027, 0.024, 0.004, gold)
     return batch(g, { tint: true })
   }
+  // This factory can also mount the device alone, without a deck or lake.
+  function handheld({ materials, ...options } = {}) {
+    return createHandheld({
+      T, mount, box, button, card, label, paint, texture, screenCache, batch,
+      materials: { red, ivory, rubber, bronze, black, jade, ...materials },
+      ...options,
+    })
+  }
   function props(deck) {
     const book = mount(deck, 0.135, 0.364, 0.271, -2.13)
     box(book, 0, 0.009, 0, 0.451, 0.02, 0.531, red)
@@ -469,7 +371,7 @@ export function workshop(asset, changed, onProgress) {
       a = figurine()
     art.add(a)
     const games = mount(deck, -0.2, 0.369, -0.56, -1.93),
-      hand = handheld('art/match3.webp')
+      hand = handheld()
     games.add(hand)
     hand.rotation.x = -0.72
     hand.scale.setScalar(0.82)
@@ -564,8 +466,8 @@ export function workshop(asset, changed, onProgress) {
       } else if (w.section === 'games') hand.display(w.shots[shot], w.title)
       else if (w.section === 'software') computer.display(w.screen)
     }
-    function tick(dt, letterProgress, shot) {
-      hand.press(shot?.press || 0)
+    function tick(dt, letterProgress, shot, consolePose) {
+      hand.update(consolePose, shot?.press || 0)
       shift *= Math.exp(-dt * 10)
       flash *= Math.exp(-dt * 8)
       upright.rotation.y = shift * 0.44
@@ -604,6 +506,7 @@ export function workshop(asset, changed, onProgress) {
   }
   return {
     props,
+    handheld,
     initialLoad() {
       const loading = Promise.all(pending)
       pending = null
