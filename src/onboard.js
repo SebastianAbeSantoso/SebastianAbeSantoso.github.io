@@ -46,6 +46,7 @@ export function travel(deck, rest, redraw) {
     current = null,
     from = null,
     start = 0,
+    lastReturnFrame = 0,
     duration = 0,
     work = null,
     resizing = true,
@@ -78,6 +79,7 @@ export function travel(deck, rest, redraw) {
         ? { ...wide, at: wide.at.clone(), dir: wide.dir.clone() }
         : current
     start = performance.now()
+    lastReturnFrame = start
     duration = same ? 460 : change ? 1080 : w ? 1480 : 1320
     if (!w && work?.section === 'games' && from)
       duration = Math.max(210, 1140 * Math.sqrt(from.weight))
@@ -166,6 +168,12 @@ export function travel(deck, rest, redraw) {
     }
     if (from?.weight === 0 && work) from = reframe(from, end.at)
     else if (from && !work) end = reframe(end, from.at)
+    // A slow first frame, a background tab or a stall must not skip the
+    // pullback. Count at most one 20 Hz frame per actual return render.
+    if (!work && from && now > lastReturnFrame) {
+      start += Math.max(0, now - lastReturnFrame - 50)
+      lastReturnFrame = now
+    }
     const u =
       rest() || !from || !duration
         ? 1

@@ -89,6 +89,7 @@ export function studio({ asset, choose, rest, highlight, score }) {
     print: 0.38,
   }
   let focused = null,
+    focalBand = 0.2,
     renderCam = camera
   const softbox = new T.DirectionalLight(0xffefe0, 0)
   scene.add(softbox)
@@ -98,6 +99,8 @@ export function studio({ asset, choose, rest, highlight, score }) {
     pendingPointer = null
     if (w?.mount !== 'print' && set.album.turning) set.album.cancel()
     if (w) {
+      // Keep this object's depth of field until the return fades it away.
+      focalBand = bands[w.mount || w.section] || 0.2
       canvas.dataset.hot = ''
       canvas.style.cursor = 'default'
       if (w.mount === 'figure') names.ayu = w.title + ' · Art'
@@ -741,7 +744,7 @@ export function studio({ asset, choose, rest, highlight, score }) {
       focusLens.apply(
         renderCam,
         0.74 * trip.weight ** 2,
-        bands[focused?.mount || focused?.section] || 0.2,
+        focalBand,
         !trip.moving && !set.album.turning && !dirty && !shapeChanged && now >= fastUntil,
       )
     } else if (!film) focusLens.release()

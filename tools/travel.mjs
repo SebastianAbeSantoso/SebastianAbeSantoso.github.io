@@ -18,7 +18,7 @@ const code = await build({
   format: 'iife', globalName: 'Onboard',
 })
 runInNewContext(code.outputFiles[0].text, env)
-let rect, peak = 0, cases = 0
+let rect, peak = 0, cases = 0, stalls = 0
 const works = JSON.parse(fs.readFileSync('data/works.json', 'utf8'))
 const items = ['piece0', 'piece2', 'project01', 'project05'].map(id => works.find(w => w.id === id))
 items.push({ id: 'contact', section: 'contact' })
@@ -72,8 +72,29 @@ for (const [width, height] of [[1440, 860], [390, 844]]) {
     compare(back, initial)
     trip.goto(w)
     compare(back, sample(0))
+    if (interrupt === 1600) {
+      // Simulate a late first paint and a second stall mid-return. Compare
+      // those renders with the same path at the slowest supported cadence.
+      function returnPath(delay) {
+        sample(1600)
+        trip.goto(null)
+        const frames = []
+        for (let i = 0; i < 10; i++) frames.push(sample(i === 0 || i === 9 ? delay : 50))
+        assert.ok(trip.moving && trip.weight > 0 && trip.weight < 1)
+        for (let i = 0; i < 21 && trip.moving; i++) sample(50)
+        assert.equal(trip.moving, false)
+        assert.equal(trip.camera(now, home, target, scale), home)
+        return frames
+      }
+      const reference = returnPath(50)
+      trip.goto(w)
+      const stalled = returnPath(2200)
+      assert.deepEqual(stalled, reference, 'Dropped frames must not skip the return')
+      stalls += 2
+    }
     now += 2000
   }
 }
 console.log(cases, 'camera handoffs, worst landmark shift:', peak.toFixed(3), 'CSS px')
+console.log(stalls, 'delayed return frames matched the 20 Hz path')
 assert.ok(peak < 1, 'The perspective and overview positions should agree within one pixel')

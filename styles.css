@@ -1135,6 +1135,18 @@ body:has(#viewer[open]) .shade {
     );
   overflow: hidden;
 }
+/* Keep the outgoing controls and their gradients over the first part of
+   the pullback. Close the modal immediately so focus can return to the boat. */
+@media (prefers-reduced-motion: no-preference) {
+  .ready:not(.paused, .static) #viewer:not([open]) {
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      opacity 310ms cubic-bezier(.32, 0, .28, 1),
+      display 310ms allow-discrete,
+      overlay 310ms allow-discrete;
+  }
+}
 #viewer .inside {
   overflow: clip;
   padding: clamp(14px, 3.4dvh, 50px) var(--edge);

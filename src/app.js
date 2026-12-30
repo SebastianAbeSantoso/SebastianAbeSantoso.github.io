@@ -583,7 +583,7 @@ function hide() {
       for (const el of $$('#home .intro,#home header,#home footer,#tags')) {
         el.animate([{ opacity: 0 }, { opacity: 1 }], {
           duration: 390,
-          delay: work?.section === 'games' ? 100 : 520,
+          delay: work?.section === 'games' ? 360 : 520,
           fill: 'backwards',
         })
       }
