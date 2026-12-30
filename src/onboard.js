@@ -32,7 +32,7 @@ export function travel(deck, rest, redraw) {
   const wide = {
     at: new T.Vector3(),
     dir: new T.Vector3(),
-    inv: 0.0008,
+    inv: 0.00025,
     x: 0,
     y: 0,
     letter: 0,
@@ -163,11 +163,13 @@ export function travel(deck, rest, redraw) {
         .normalize()
       const up = wide.dir.clone().cross(right)
       const delta = point.clone().sub(wide.at)
+      // elements[8/9] multiply negative view-space Z. A positive shift
+      // moves the visible anchor left/down, so subtract its projected offset.
       return {
         ...wide,
         at: point.clone(),
-        x: wide.x + (2 * right.dot(delta)) / (wide.fov * aspect),
-        y: wide.y + (2 * up.dot(delta)) / wide.fov,
+        x: wide.x - (2 * right.dot(delta)) / (wide.fov * aspect),
+        y: wide.y - (2 * up.dot(delta)) / wide.fov,
       }
     }
     if (from?.weight === 0 && work) from = reframe(from, end.at)
@@ -201,7 +203,12 @@ export function travel(deck, rest, redraw) {
       current.inv =
         mix(from.inv * from.fov, end.inv * end.fov, frame) / current.fov
     }
-    if (!work && u === 1) return home
+    if (!work && u === 1) {
+      // Subsequent presses must start from the live home pose, not the
+      // equivalent pose expressed around the previously selected object.
+      current = wide
+      return home
+    }
     const pose = current
     deck.localToWorld(aim.copy(pose.at))
     offset.copy(pose.dir).applyQuaternion(quat)
