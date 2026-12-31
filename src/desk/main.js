@@ -1,4 +1,4 @@
-import { clamp, stages } from './journey.mjs'
+import { clamp, stages, studyRoute } from './journey.mjs'
 import works from '../../data/works.json'
 import { studies } from '../../data/folio.json'
 import { contact, email } from '../index-view.js'
@@ -10,7 +10,6 @@ import { createStudio } from './scene.js'
 const $ = (q) => document.querySelector(q),
   all = (q) => [...document.querySelectorAll(q)]
 const paths = {
-  desk: 'M2 11h20M4 11v9m16-9v9M7 11V4h10v7M4 15h16',
   down: 'M12 3v17M5 13l7 7 7-7',
   pause: 'M8 5v14M16 5v14',
   grid: 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
@@ -79,9 +78,8 @@ function jump(id) {
   location.hash = id
 }
 function exit() {
-  history.replaceState(null, '', location.pathname + location.search + '#overview')
+  history.replaceState(null, '', location.pathname + location.search)
   route()
-  overviewButton.focus({ preventScroll: true })
 }
 back.onclick = exit
 function openPopup(label, child) {
@@ -235,9 +233,9 @@ function display(direction) {
 }
 const modes = all('[data-mode]'),
   clips = all('[data-clip]')
-const overviewButton = $('#showDesk')
+const studyLink = $('[data-pin="turn"]')
 const player = $('#player')
-let overview = false,
+let overview = true,
   lastMode,
   unlocked = false,
   taps = 0,
@@ -279,48 +277,45 @@ function progress(position, next) {
     ? 'Character study'
     : '0' + (stages.indexOf(mode) + 1) + ' / 05  ·  ' + (end ? 'Motion' : mode)
 }
-function refresh() {
+function refresh(stage) {
   const tour = !kind && !overview
   body.classList.toggle('inspect', !!kind)
   body.classList.toggle('overview', overview)
-  $('.signature').hidden = !!kind
-  back.hidden = !kind
-  overviewButton.hidden = !!kind
-  overviewButton.innerHTML = overview ? icon('pencil') + 'Workflow' : icon('desk') + 'Explore desk'
-  overviewButton.setAttribute('aria-label', overview ? 'Return to workflow' : 'Explore desk')
+  $('.signature').hidden = !overview
+  back.hidden = overview
+  $('#modes').hidden = !tour
+  studyLink.href = '#workflow/' + model[+mo].id
   $('#pins').inert = !overview
   detail.hidden = !kind
   studio.hidden = !!kind
   $('h1').textContent = mo ? 'Mo Chi' : 'Ayu'
   playback()
   lastMode = null
-  if (!tour) progress(2, 'texture')
-  if (tour) engine.seek(amount(), true)
+  if (tour) {
+    // Read the scroll range only after the tour has unlocked the document.
+    if (stage !== undefined)
+      window.scrollTo({ top: Math.round((range() * stage) / 4), behavior: 'instant' })
+    engine.seek(amount(), true)
+    progress(engine.state.position, stages[Math.round(engine.state.position)])
+  } else {
+    window.scrollTo({ top: 0, behavior: 'instant' })
+    progress(2, 'texture')
+  }
   engine.focus(kind, tour)
 }
-function resume() {
-  if (!overview) return
-  overview = false
-  history.replaceState(null, '', location.pathname + location.search)
-  refresh()
-}
 function setMode(next) {
-  resume()
   const top = Math.round((range() * stages.indexOf(next)) / 4)
   window.scrollTo({ top, behavior: rest() ? 'instant' : 'smooth' })
   say($('h1').innerText + ' · ' + next)
 }
 function readScroll() {
-  if (kind || popup.open || body.classList.contains('error')) return
-  if (overview) {
-    if (Math.abs(amount() - engine.state.target) < 0.003) return
-    resume()
-  }
+  if (overview || kind || popup.open || body.classList.contains('error')) return
   engine.seek(amount())
 }
 function setCharacter(next) {
   if (mo === next) return
   mo = next
+  studyLink.href = '#workflow/' + model[+mo].id
   engine.choose(mo)
   $('h1').textContent = mo ? 'Mo Chi' : 'Ayu'
   say($('h1').textContent)
@@ -345,17 +340,13 @@ function route() {
     location.replace('work.html#section-other')
     return
   }
-  const viewModel = w?.mount === 'figure' && !book
+  const study = studyRoute(id, model)
   const prev = kind
-  kind = viewModel ? '' : w?.section || (Object.hasOwn(items, id) ? id : '')
-  overview = !kind && id === 'overview'
-  if (!kind) {
-    if (viewModel) setCharacter(w.id === 'piece4')
-    if (viewModel || ['ayu', '3d', 'models'].includes(id)) {
-      body.classList.remove('inspect')
-      window.scrollTo({ top: Math.round(range() / 2), behavior: 'instant' })
-    }
-  } else {
+  const wasOverview = overview
+  kind = study ? '' : w?.section || (Object.hasOwn(items, id) ? id : '')
+  overview = !kind && !study
+  if (study) setCharacter(study.figure.id === 'piece4')
+  if (kind) {
     if (w) selected[kind] = items[kind].indexOf(w)
     mode = 'texture'
     shot = 0
@@ -363,13 +354,19 @@ function route() {
     display(direction)
   }
   direction = undefined
-  refresh()
-  if (prev !== kind && kind) back.focus({ preventScroll: true })
+  refresh(study?.stage)
+  if (wasOverview !== overview || prev !== kind) {
+    const target = overview ? $('[data-pin="' + (prev || 'turn') + '"]') : back
+    target.focus({ preventScroll: true })
+  }
 }
 function change(d) {
   if (!kind) {
     setCharacter(!mo)
-    if (!overview && location.hash) history.replaceState(null, '', '#' + model[+mo].id)
+    if (!overview) {
+      const path = location.hash.startsWith('#workflow') ? '#workflow/' : '#'
+      history.replaceState(null, '', path + model[+mo].id)
+    }
     return
   }
   if (kind === 'games') return games.send(d > 0 ? 'next' : 'prev')
@@ -409,9 +406,8 @@ function tap(hit) {
       }
       return
     }
-    if (overview) jump(model[+mo].id)
-    else if (mode === 'texture') exit()
-    else setMode('texture')
+    if (overview) studyLink.click()
+    else if (mode !== 'texture') setMode('texture')
     return
   }
   if (hit && pins.some((p) => p.dataset.pin === hit))
@@ -421,7 +417,6 @@ function bind() {
   all('[data-change]').forEach((b) => (b.onclick = () => change(+b.dataset.change)))
   all('[data-mode]').forEach((b) => (b.onclick = () => setMode(b.dataset.mode)))
   $('#light').onclick = lighting
-  overviewButton.onclick = () => (overview ? resume() : exit())
   for (const b of clips) b.onclick = () => chooseClip(b.dataset.clip)
   $('#motion').onclick = () => {
     engine.state.paused = !engine.state.paused
@@ -503,8 +498,7 @@ function bind() {
     if (e.key === 'Escape') {
       e.preventDefault()
       if (popup.open) closePopup()
-      else if (overview) resume()
-      else exit()
+      else if (!overview) exit()
       return
     }
     if (popup.open || e.target.matches('input')) return
@@ -582,7 +576,7 @@ async function start() {
     },
   })
   loaded(2)
-  mo = location.hash === '#piece4'
+  mo = studyRoute(location.hash.slice(1), model)?.figure.id === 'piece4'
   engine.choose(mo)
   bind()
   route()

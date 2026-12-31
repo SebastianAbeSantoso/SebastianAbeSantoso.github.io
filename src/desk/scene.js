@@ -166,7 +166,7 @@ export function createStudio(canvas, screen, pins, items, events) {
     time: 0,
     night: false,
     yaw: 0.22,
-    tour: true,
+    tour: false,
     position: 0,
     velocity: 0,
     target: 0,
@@ -205,6 +205,7 @@ export function createStudio(canvas, screen, pins, items, events) {
     changed = true
   const targets = ['art', 'games', 'software', 'credentials', 'light', 'turn']
   const anchors = {
+    turn: [0, 0.17, 0.5],
     art: [-0.115, 0.014, -0.14],
     games: [0.015, 0.16, -0.095],
     software: [-0.08, 0.202, -0.12],
@@ -212,6 +213,7 @@ export function createStudio(canvas, screen, pins, items, events) {
   }
   const objects = targets.map((k) => desk[k])
   function focus(kind, tour, immediate = false) {
+    if (kind || tour) pins[0].parentElement.classList.remove('settled')
     state.kind = kind
     state.tour = tour
     if (!tour) state.mode = 'texture'
@@ -356,6 +358,8 @@ export function createStudio(canvas, screen, pins, items, events) {
       shadows.needsUpdate = true
     renderer.render(scene, cam)
     if (!state.kind && !state.tour) {
+      // Don't flash labels at the edges while pulling away from a close-up.
+      pins[0].parentElement.classList.toggle('settled', t >= 0.72)
       for (const pin of pins) {
         const key = pin.dataset.pin
         const p = desk[key].localToWorld(v(...anchors[key])).project(cam)
@@ -363,7 +367,11 @@ export function createStudio(canvas, screen, pins, items, events) {
           py = ((1 - p.y) * h) / 2
         const margin = pin.offsetWidth / 2 + 8
         pin.style.left = Math.max(margin, Math.min(w - margin, px)) + 'px'
-        pin.style.top = Math.max(83, py - (tall ? 22 : 31)) + 'px'
+        // The workflow action sits on the front of the turntable itself.
+        // Make room for the center action between the two front objects on narrow phones.
+        const front = key === 'games' || key === 'art'
+        const offset = key === 'turn' || (front && w < 400) ? 0 : tall ? 22 : 31
+        pin.style.top = Math.max(83, py - offset) + 'px'
       }
     }
     if (!events.expanded())

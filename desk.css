@@ -36,7 +36,10 @@ html {
   scrollbar-width: none;
   overscroll-behavior-y: none;
 }
-html:has(body.inspect, body.error, dialog[open]) {
+body.overview {
+  min-height: 100dvh;
+}
+html:has(body.overview, body.inspect, body.error, dialog[open]) {
   overflow: hidden;
 }
 html::-webkit-scrollbar {
@@ -196,7 +199,7 @@ nav > a,
   opacity: 0;
   transition: opacity 0.28s;
 }
-body.ready #pins:not([inert]) {
+body.ready #pins.settled:not([inert]) {
   opacity: 1;
 }
 #pins a {
@@ -217,7 +220,8 @@ body.ready #pins:not([inert]) {
     background 0.16s,
     box-shadow 0.16s;
 }
-#pins[inert] a {
+#pins[inert] a,
+#pins:not(.settled) a {
   pointer-events: none;
 }
 #pins a:after {
@@ -804,22 +808,36 @@ body.error #desk {
   transform-origin: left;
   transform: scaleX(var(--travel, 0));
 }
-.overview #track,
-.error #showDesk,
-.inspect #showDesk {
+.overview #track {
   display: none;
 }
-#showDesk {
-  font-weight: 700;
-  min-height: 40px;
-  padding: 0 15px;
-  border-radius: 32px;
-  background: #241914a6;
-  border: 1px solid #fce3bf75;
-  backdrop-filter: blur(12px);
+.overview #hero,
+.overview #hint {
+  bottom: var(--bottom);
 }
-#showDesk:hover {
-  background: #271a13d9;
+#pins [data-pin='turn'] {
+  color: #321d10;
+  font-weight: 735;
+  background: #ffac64;
+  border-color: #ffce93;
+  padding: 0.65em 1.05em;
+}
+#pins [data-pin='turn']:is(:hover, .hover, :focus-visible) {
+  background: #ffca8c;
+}
+#pins [data-pin='turn']::before,
+#pins [data-pin='turn']::after {
+  content: none;
+}
+@media (max-width: 600px), (max-height: 510px) {
+  #pins [data-pin='turn'] {
+    font-size: 11px;
+    padding: 7px 10px;
+    gap: 4px;
+  }
+  #pins [data-pin='turn'] svg:first-child {
+    display: none;
+  }
 }
 #player {
   gap: 2px;
@@ -884,15 +902,6 @@ body.drawing .light {
   header nav {
     gap: 9px;
   }
-  #showDesk {
-    font-size: 12px;
-    gap: 0;
-    padding: 0 11px;
-    min-height: 34px;
-  }
-  #showDesk svg {
-    display: none;
-  }
   nav a[aria-label='Visit the boat'] {
     display: none;
   }
@@ -927,10 +936,6 @@ body.drawing .light {
   }
   header nav {
     gap: 8px;
-  }
-  #showDesk {
-    font-size: 11px;
-    padding: 0 9px;
   }
   .signature {
     max-width: 36vw;
@@ -967,10 +972,6 @@ body.drawing .light {
   }
   nav {
     gap: 13px;
-  }
-  #showDesk {
-    padding: 0 11px;
-    font-size: 13px;
   }
 }
 @media (max-width: 960px) and (min-height: 600px) {
@@ -1011,9 +1012,6 @@ body.drawing .light {
   nav a[aria-label='Work index'] svg {
     height: 19px;
     width: 19px;
-  }
-  #showDesk {
-    min-height: 30px;
   }
 }
 

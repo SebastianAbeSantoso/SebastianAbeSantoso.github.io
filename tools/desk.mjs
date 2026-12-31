@@ -3,7 +3,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { runInNewContext } from 'node:vm'
 import { build } from 'esbuild'
-import { flight, follow, stages } from '../src/desk/journey.mjs'
+import { flight, follow, stages, studyRoute } from '../src/desk/journey.mjs'
 import { seconds } from '../src/desk/motion.mjs'
 
 const read = (file) => readFileSync(file, 'utf8')
@@ -19,7 +19,17 @@ for (const file of ['index.html', 'boat/index.html', 'work.html']) {
 }
 assert.deepEqual(stages, ['concept', 'mesh', 'texture', 'rig', 'animate'])
 for (const stage of stages) assert.ok(home.includes('data-mode="' + stage + '"'))
-for (const pin of ['software', 'art', 'games', 'credentials'])
+const figures = JSON.parse(read('data/works.json')).filter((item) => item.mount === 'figure')
+for (const id of ['', 'overview', 'contact', 'art', 'book/piece4', 'workflow/missing', 'unknown']) {
+  assert.equal(studyRoute(id, figures), null)
+}
+for (const figure of figures) {
+  assert.deepEqual(studyRoute('workflow/' + figure.id, figures), { figure, stage: 0 })
+  assert.deepEqual(studyRoute(figure.id, figures), { figure, stage: 2 })
+}
+assert.equal(studyRoute('workflow', figures).stage, 0)
+assert.match(home, /href="#workflow\/piece2" data-pin="turn"/)
+for (const pin of ['turn', 'software', 'art', 'games', 'credentials'])
   assert.ok(home.includes('data-pin="' + pin + '"'))
 
 for (const [aspect, tall, scale] of [

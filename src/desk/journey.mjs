@@ -1,6 +1,18 @@
 // Camera keys in desk coordinates. Elevation and azimuth are in radians.
 // Use the same path in either direction, including when a stage link interrupts a drag.
 export const stages = ['concept', 'mesh', 'texture', 'rig', 'animate']
+// The turntable starts a new study. Older links from the artwork index
+// should still show the finished textured model, not the first drawing.
+export function studyRoute(id, figures) {
+  const workflow = id === 'workflow' || id.startsWith('workflow/')
+  const piece = workflow ? id.slice(9) : id
+  const figure = figures.find((p) => p.id === piece)
+  if (workflow && (!piece || figure)) return { figure: figure || figures[0], stage: 0 }
+  if (figure || ['ayu', '3d', 'models'].includes(id))
+    return { figure: figure || figures[0], stage: 2 }
+  return null
+}
+
 export const clamp = (n) => Math.min(1, Math.max(0, n))
 export function ramp(a, b, p) {
   const x = clamp((p - a) / (b - a))
