@@ -1,28 +1,81 @@
 import { ramp } from './journey.mjs'
+import capture from './capture.json' with { type: 'json' }
 
-// Original, periodic poses in model space. The position of each foot along
-// its stride determines the angle of both leg bones, independently of frame rate.
-export const seconds = { walk: 1.18, run: 0.705, fight: 2.64, wave: 3.3, break: 2.16 }
-const { sin, cos, acos, PI } = Math
+// CMU 08_03, 09_01 and 14_01. See tools/build-motion.py for the bake.
+// Play the punches a little slower to keep each hit readable on a small screen.
+export const seconds = { walk: 1.09, run: 88 / 120, fight: 2.12, wave: 3.3, break: 2.16 }
+const { sin, cos, PI } = Math
 const tau = 2 * PI
 const pulse = (t, start, hit, end) => ramp(start, hit, t) * (1 - ramp(hit, end, t))
 
-function gait(leg, phase, drop, run, mix) {
-  const swing = Math.max(0, sin(phase))
-  const reach = -(run ? 0.39 : 0.28) * cos(phase)
-  const lift = (run ? 0.295 : 0.098) * swing * swing * (1 + (run ? 0.65 : 0.28) * cos(phase))
-  const height = 1 - drop - lift
-  // Law of cosines on the two links. The knee flexes toward positive Z.
-  const { upper, lower } = leg
-  const length = upper + lower
-  const d = Math.min(length - 0.0001, Math.hypot(height, reach) * length)
-  const flex = acos(Math.min(1, (d * d - upper * upper - lower * lower) / (2 * upper * lower)))
-  const thigh =
-    -Math.atan2(reach, height) - Math.atan2(lower * sin(flex), upper + lower * cos(flex))
-  const roll = (run ? 0.58 : 0.3) * swing * (0.6 + 0.6 * cos(phase))
-  leg.thigh.rotation.x = thigh * mix
-  leg.knee.rotation.x = flex * mix
-  leg.ankle.rotation.x = (roll - thigh - flex) * mix
+// Periodic cubic sampling preserves velocity through the cut as well as
+// between the 30 Hz keys. Values are milliradians or 1/1000 leg length.
+function captured(rig, clip, u, m, tilt) {
+  const { root, joints, hips, spine, chest, head, mo } = rig
+  const frames = capture[clip],
+    n = frames.length,
+    i = Math.floor(u * n),
+    t = u * n - i
+  const a = frames[(i + n - 1) % n],
+    b = frames[i],
+    c = frames[(i + 1) % n],
+    d = frames[(i + 2) % n]
+  function at(k) {
+    const left = c[k] - a[k],
+      right = d[k] - b[k]
+    return (
+      0.001 *
+      (b[k] +
+        t *
+          (0.5 * left +
+            t * ((3 - 2 * t) * (c[k] - b[k]) + (0.5 * t - 1) * left + 0.5 * (t - 1) * right)))
+    )
+  }
+  // Apply exponential-map rotations in joint space. Zero strength is
+  // exactly the bind pose, including when the user scrubs backward.
+  function turn(bone, offset, weight = 1) {
+    const x = at(offset),
+      y = at(offset + 1),
+      z = at(offset + 2)
+    const r = Math.hypot(x, y, z)
+    const angle = r * m * weight * 0.5
+    const s = r ? sin(angle) / r : 0
+    bone.quaternion.set(s * x, s * y, s * z, cos(angle))
+  }
+  const scale = m * (joints[0].upper + joints[0].lower)
+  root.position.x += scale * at(0)
+  root.position.z += scale * at(1)
+  turn(hips, 2)
+  turn(spine, 5, 0.72)
+  turn(chest, 5, 0.28)
+  turn(head, 8)
+  head.rotateX(mo ? -0.072 : -0.143)
+  head.rotateZ(tilt * (1 - 0.8 * m))
+  for (const [index, leg] of joints.entries()) {
+    const start = 11 + 15 * index
+    turn(leg.arm, start)
+    turn(leg.elbow, start + 3, clip === 'run' ? 0.91 : 1)
+    if (clip === 'run') {
+      // Open up the arm pump to clear each character's silhouette.
+      leg.arm.rotateX(m * (0.78 * at(start) - (mo ? 0.41 : 0.59)))
+    } else if (clip === 'fight') {
+      // Raise the guard without changing the line of a fully extended jab.
+      leg.arm.rotateX(-0.29 * m * ramp(0.85, 2, -at(start + 3)))
+    }
+    // The capture assumes hanging arms. Rotate each model's actual A-pose
+    // into that frame, cancelling the parent's correction at the elbow.
+    leg.arm.rotateZ(-m * leg.armAngle)
+    leg.correction.setFromAxisAngle(leg.axis, m * leg.armAngle)
+    leg.elbow.quaternion.premultiply(leg.correction)
+    leg.elbow.rotateZ(-m * leg.forearmAngle)
+    turn(leg.thigh, start + 6)
+    turn(leg.knee, start + 9)
+    turn(leg.ankle, start + 12)
+  }
+  if (clip !== 'run') return 0
+  // The soles leave the floor twice, near source frames 30 and 74.
+  const footfall = (u * 88) % 44
+  return m * (mo ? 0.052 : 0.042) * pulse(footfall, 5, 19, 32)
 }
 
 export function poseRig(rig, clip, t, mix, tilt) {
@@ -35,69 +88,10 @@ export function poseRig(rig, clip, t, mix, tilt) {
   for (const bone of bones) bone.rotation.set(0, 0, 0)
   root.position.copy(root.userData.anchor)
   head.rotation.set(mo ? -0.072 : -0.143, 0, tilt)
-  let air = 0
-  if (mix === 0) return air
+  if (mix === 0) return 0
   const m = mix
-  if (clip === 'walk' || clip === 'run') {
-    const fast = clip === 'run'
-    // Twice per stride, compress at contact, then lengthen through toe-off.
-    const drop = fast ? 0.119 - 0.023 * cos(2 * a + 0.12) : 0.051 + 0.029 * cos(2 * a - 0.55)
-    root.position.x += m * (fast ? 0.01 : 0.017) * sign
-    spine.rotation.x = m * (fast ? 0.205 : 0.048)
-    spine.rotation.y = -m * stride * (fast ? 0.19 : 0.124)
-    spine.rotation.z = -m * sign * (fast ? 0.034 : 0.045)
-    head.rotation.x += m * ((fast ? -0.136 : -0.013) + 0.032 * sin(2 * a))
-    head.rotation.y = m * 0.082 * stride
-    head.rotation.z -= spine.rotation.z * 0.5
-    for (const [i, leg] of joints.entries()) {
-      const s = i === 0 ? -1 : 1
-      gait(leg, a + (i === 0 ? PI : 0), drop, fast, m)
-      leg.arm.rotation.set(
-        m * ((fast ? 0.197 : 0.124) - s * stride * (fast ? 0.692 : 0.43)),
-        0,
-        -s * m * (mo ? 0.015 : 0.115),
-        'YXZ',
-      )
-      leg.elbow.rotation.x = -m * ((fast ? 1.28 : 0.34) + s * (fast ? 0.18 : 0.14) * stride)
-    }
-    if (fast) air = 0.047 * m * Math.pow(Math.max(0, cos(2 * a + 0.12)), 1.4)
-  } else if (clip === 'fight') {
-    // Guard, jab, cross, slip under a counter, then a rising hook.
-    const jab = pulse(u, 0.077, 0.147, 0.229),
-      cross = pulse(u, 0.173, 0.27, 0.389)
-    const duck = pulse(u, 0.36, 0.485, 0.621),
-      hook = pulse(u, 0.544, 0.65, 0.807)
-    const strike = jab + cross + hook
-    const crouch = 0.26 + 0.22 * duck + 0.049 * cos(4 * a)
-    root.position.x = m * (0.037 * duck - 0.024 * strike)
-    root.position.z += 0.045 * strike * m
-    spine.rotation.set(
-      m * (0.11 + 0.13 * duck + 0.076 * strike),
-      m * (0.18 + 0.33 * jab - 0.62 * cross + 0.41 * hook),
-      m * (0.18 * duck - 0.124 * hook),
-    )
-    head.rotation.x += m * 0.091
-    head.rotation.y = -spine.rotation.y * 0.69
-    for (const [i, leg] of joints.entries()) {
-      const s = i === 0 ? -1 : 1
-      leg.thigh.rotation.set(m * (s * 0.19 - crouch), 0, s * 0.24 * m)
-      leg.knee.rotation.x = m * crouch * 2
-      leg.ankle.rotation.set(m * (-crouch - s * 0.19), 0, -s * 0.24 * m)
-      const punch = i === 0 ? jab : cross,
-        upper = i === 0 ? hook : 0
-      leg.arm.rotation.set(
-        m * (-0.63 - 0.92 * punch - 1.23 * upper),
-        s * m * (0.24 * punch + 0.24 * upper),
-        s * m * (-0.17 + 0.61 * upper),
-        'YXZ',
-      )
-      leg.elbow.rotation.set(
-        m * (-1.9 + 1.78 * punch + 0.85 * upper),
-        0,
-        -s * m * (0.62 - 0.39 * punch + 0.26 * upper),
-      )
-    }
-  } else if (clip === 'break') {
+  if (capture[clip]) return captured(rig, clip, u, m, tilt)
+  if (clip === 'break') {
     // Backspin and a scissor freeze. Turn around the pelvis, with the
     // shoulder girdle supporting the body. Ground contact is solved after skinning.
     const freeze = pulse(u, 0.57, 0.735, 0.973)
@@ -134,11 +128,14 @@ export function poseRig(rig, clip, t, mix, tilt) {
     head.rotation.x += 0.04 * m * sin(2 * a)
     head.rotation.y = 0.27 * m * sign
     head.rotation.z += 0.1 * m * wave
-    spine.rotation.z = 0.035 * m * sin(2 * a)
+    hips.rotation.z = -0.043 * m * wave
+    root.position.x -= 0.021 * m * wave
+    spine.rotation.z = 0.035 * m * sin(2 * a) + 0.076 * m * wave
+    spine.rotation.x = 0.042 * m * sin(a - 0.3)
     spine.rotation.y = 0.11 * m * sign
     joints[1].arm.rotation.z = (mo ? 0.61 : 0.74) * m * wave
     joints[1].elbow.rotation.z = m * wave * (0.94 + 0.29 * sin(a * 5))
     joints[0].arm.rotation.z = -0.07 * m * wave
   }
-  return air
+  return 0
 }

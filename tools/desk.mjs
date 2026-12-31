@@ -130,6 +130,8 @@ for (const mo of [false, true]) {
   update('texture', 0, 0)
   assert.deepEqual(vertices(), base)
 
+  // Sample the actual mesh more densely through the short strikes. A
+  // periodic pose alone does not guarantee a smooth velocity at the cut.
   for (const [clip, duration] of Object.entries(seconds)) {
     let maxStretch = 0,
       first,
@@ -138,8 +140,11 @@ for (const mo of [false, true]) {
       minAir = 2,
       maxAir = 0
     const length = (a, i, j) => Math.hypot(a[i] - a[j], a[i + 1] - a[j + 1], a[i + 2] - a[j + 2])
-    for (let k = 0; k <= 24; k++) {
-      update('animate', (duration * k) / 24, 0, clip)
+    const samples = clip === 'fight' ? 96 : clip === 'break' ? 24 : 48
+    let flights = 0,
+      flying = false
+    for (let k = 0; k <= samples; k++) {
+      update('animate', (duration * k) / samples, 0, clip)
       const v = vertices()
       if (!first) first = v
       let floor = 2
@@ -158,6 +163,8 @@ for (const mo of [false, true]) {
           )
         floor = Math.min(floor, v[i + 1] + body.position.y)
       }
+      if (!flying && floor > 0.001) flights++
+      flying = floor > 0.001
       minAir = Math.min(minAir, floor)
       maxAir = Math.max(maxAir, floor)
       assert.ok(v.every(Number.isFinite))
@@ -178,8 +185,23 @@ for (const mo of [false, true]) {
       model.name + ' ' + clip + ' movement',
     )
     assert.ok(minAir >= -0.00001 && minAir < 0.001)
-    if (clip === 'run') assert.ok(maxAir > 0.025 && maxAir < 0.06)
-    else assert.ok(maxAir < 0.001)
+    if (clip === 'run') {
+      assert.equal(flights, 2, 'one flight interval per stride side')
+      assert.ok(maxAir > 0.025 && maxAir < 0.06)
+    } else assert.ok(maxAir < 0.001)
+    if (['walk', 'run', 'fight'].includes(clip)) {
+      const dt = duration / 1500
+      update('animate', duration - dt, 0, clip)
+      const before = vertices()
+      update('animate', dt, 0, clip)
+      const after = vertices()
+      // The ground solve translates the entire body and is independent of
+      // these local vertices. Test the actual joint curves across the seam.
+      assert.ok(
+        first.every((x, i) => Math.abs(after[i] + before[i] - 2 * x) < 0.0006),
+        clip + ' velocity seam',
+      )
+    }
     update('texture', 0, 0)
     assert.deepEqual(vertices(), base)
     console.log(model.name, clip, 'loop, ground contact, joint movement and rest pose checked.')

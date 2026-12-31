@@ -1,5 +1,6 @@
 import { flight, follow, stages } from './journey.mjs'
 import { T, paint, random } from './kit.js'
+import { seconds } from './motion.mjs'
 import { makeDesk } from './props.js'
 import { projectPanel } from '../laptop/projection.mjs'
 
@@ -290,7 +291,7 @@ export function createStudio(canvas, screen, pins, items, events) {
     // standing before rewinding the workflow into the rig view.
     const dancing = state.clip === 'break'
     const moving = state.tour && frame.phase > (dancing ? 3.49 : 3.39) && !state.paused
-    state.blend = events.rest() ? 1 : Math.min(1, state.blend + dt / 370)
+    state.blend = events.rest() ? 1 : Math.min(1, state.blend + dt / (dancing ? 370 : 230))
     const parallax = !events.rest() && !state.kind && !state.tour
     hoverX = lerp(hoverX, parallax ? pointer.x * 0.055 : 0, f * 0.52)
     hoverY = lerp(hoverY, parallax ? pointer.y * 0.032 : 0, f * 0.52)
@@ -439,9 +440,14 @@ export function createStudio(canvas, screen, pins, items, events) {
     },
     play(clip) {
       if (state.clip !== clip) {
+        // Match the leading foot across the two captured stride cycles.
+        const gait = ['run', 'walk']
+        if (gait.includes(state.clip) && gait.includes(clip)) {
+          const offset = clip === 'run' ? 0.18 : -0.18
+          state.time = ((state.time / seconds[state.clip] + 1 + offset) % 1) * seconds[clip]
+        } else state.time = 0
         state.blend = 0
         state.clip = clip
-        state.time = 0
       }
       state.paused = false
       wake()

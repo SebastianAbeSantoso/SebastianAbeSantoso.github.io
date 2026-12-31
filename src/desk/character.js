@@ -179,10 +179,51 @@ export function studySheet(data, texture) {
   })
 }
 
+// Ayu has eight long triangles on each sleeve that cross the whole
+// elbow. Add two rings for skinning, leaving the source export alone.
+function sleeveLoops(group) {
+  let faces = []
+  const { position: p, uv } = group
+  for (let i = 0; i < p.length / 3; i += 3) {
+    faces.push(
+      [i, i + 1, i + 2].map((j) => [
+        p[j * 3],
+        p[j * 3 + 1],
+        p[j * 3 + 2],
+        uv[j * 2],
+        uv[j * 2 + 1],
+      ]),
+    )
+  }
+  for (const height of [0.44, 0.413]) {
+    const next = []
+    for (const face of faces) {
+      const high = face.filter((v) => v[1] > height).length
+      if (!high || high === 3 || !face.every((v) => Math.abs(v[0]) > 0.093)) {
+        next.push(face)
+        continue
+      }
+      const i = face.findIndex((v) => v[1] > height === (high === 1))
+      const a = face[i],
+        b = face[(i + 1) % 3],
+        c = face[(i + 2) % 3]
+      const split = (v) => a.map((x, j) => x + ((v[j] - x) * (height - a[1])) / (v[1] - a[1]))
+      const ab = split(b),
+        ac = split(c)
+      next.push([a, ab, ac], [ab, b, c], [ab, c, ac])
+    }
+    faces = next
+  }
+  const vertices = faces.flat()
+  group.position = Float32Array.from(vertices.flatMap((v) => v.slice(0, 3)))
+  group.uv = Float32Array.from(vertices.flatMap((v) => v.slice(3)))
+}
+
 // Weights are assigned in the bind pose. The small browser rig is independent
 // of the source mesh. Its joints are also the anchors for the rig view.
 export async function character(mo, wake) {
   const groups = await loadFigure(mo ? 'art/mochi.bin' : 'art/figurine.bin', (s) => s)
+  if (!mo) sleeveLoops(groups.find((g) => g.slot === 4))
   if (mo)
     for (const { position: v } of groups)
       for (let i = 0; i < v.length; i += 3) {
@@ -215,17 +256,29 @@ export async function character(mo, wake) {
   bone(head, 0, 0.945, 0)
   for (const s of [-1, 1]) {
     const arm = bone(chest, s * (mo ? 0.09 : 0.1), mo ? 0.78 : 0.536, mo ? -0.031 : 0.017)
-    const elbow = bone(arm, s * (mo ? 0.115 : 0.155), mo ? 0.633 : 0.42, mo ? -0.03 : 0.017)
-    bone(elbow, s * (mo ? 0.153 : 0.211), mo ? 0.468 : 0.348, mo ? -0.03 : 0.01)
+    const elbow = bone(arm, s * (mo ? 0.115 : 0.144), mo ? 0.633 : 0.425, mo ? -0.03 : 0.019)
+    const hand = bone(elbow, s * (mo ? 0.153 : 0.211), mo ? 0.468 : 0.348, mo ? -0.03 : 0.01)
     const kneeY = mo ? 0.264 : 0.172,
       shoeY = mo ? 0.061 : 0.036
     const thigh = bone(hips, s * (mo ? 0.055 : 0.052), hipY, legZ)
     const knee = bone(thigh, s * (mo ? 0.061 : 0.052), kneeY, legZ)
     const ankle = bone(knee, s * (mo ? 0.066 : 0.052), shoeY, legZ)
     bone(ankle, ankle.position.x + s * (mo ? 0.073 : 0.052), 0.014, 0.071)
-    joints.push({ arm, elbow, thigh, knee, ankle, upper: hipY - kneeY, lower: kneeY - shoeY })
+    joints.push({
+      arm,
+      elbow,
+      thigh,
+      knee,
+      ankle,
+      upper: hipY - kneeY,
+      lower: kneeY - shoeY,
+      axis: new T.Vector3(0, 0, 1),
+      correction: arm.quaternion.clone(),
+      armAngle: Math.atan2(elbow.position.x, -elbow.position.y),
+      forearmAngle: Math.atan2(hand.position.x, -hand.position.y),
+    })
   }
-  const rig = { mo, root, hips, spine, head, joints, bones }
+  const rig = { mo, root, hips, spine, chest, head, joints, bones }
   const surface = { paint: { value: 1 }, overlay: { value: 0 } }
   body.updateMatrixWorld(true)
   const pose = bones.map(() => new T.Matrix4())
@@ -269,10 +322,10 @@ export async function character(mo, wake) {
       else if (
         !mo &&
         (slot === 2 || slot === 4) &&
-        (y > 0.45 ? u > 0.088 : slot === 4 && u > 0.14 && y > 0.31)
+        (y > 0.45 ? u > 0.088 : slot === 4 && u > 0.097 && y > 0.31 && position[i + 2] < 0.069)
       ) {
         if (y > 0.461) bind(chest, arm, Math.min((u - 0.082) / 0.034, (0.554 - y) / 0.057))
-        else bind(arm, elbow, (0.461 - y) / 0.091)
+        else bind(arm, elbow, ramp(0.449, 0.398, y))
       } else if (fabric[i / 3]) {
         bind(hips)
       } else if (y < hipY) {
@@ -357,7 +410,9 @@ export async function character(mo, wake) {
     origin = new T.Vector3()
   let lastClip,
     previousAir = 0,
-    startAir = 0
+    startAir = 0,
+    grip = 0,
+    startGrip = 0
   function update(mode, t, tilt, clip = 'wave', phase = stages.indexOf(mode), blend = 1) {
     const color = ramp(1.12, 1.92, phase)
     const overlay = ramp(2.38, 2.9, phase) * (1 - ramp(3.14, 3.64, phase))
@@ -377,6 +432,7 @@ export async function character(mo, wake) {
       bones.forEach((b, i) => poses[i].copy(b.quaternion))
       origin.copy(root.position)
       startAir = previousAir
+      startGrip = grip
       lastClip = clip
     }
     const angle = 0.055 * (1 - overlay) + tilt * overlay
@@ -387,6 +443,8 @@ export async function character(mo, wake) {
       air = air * blend + startAir * (1 - blend)
     }
     previousAir = air
+    const targetGrip = clip === 'fight' ? 1 : clip === 'run' ? 0.55 : 0
+    grip = startGrip * (1 - blend) + strength * targetGrip * blend
     // This Three.js build omits skinning. Apply the inverse bind matrices
     // on the CPU, then use the lowest deformed point for ground contact.
     let floor = Infinity
@@ -403,6 +461,13 @@ export async function character(mo, wake) {
       for (let i = 0, j = 0; i < attr.count; i++, j += 4) {
         p0.fromArray(position, 3 * i)
         if (fabric[i]) drape(p0, rig)
+        // Mo Chi has open fingers in the export. Curl the tips back into
+        // the palm around the knuckles, before moving the forearm.
+        if (mo && grip && p0.y < 0.497 && p0.y > 0.44 && Math.abs(p0.x) > 0.117) {
+          const curl = grip * ramp(0.497, 0.449, p0.y)
+          p0.x -= Math.sign(p0.x) * 0.016 * curl
+          p0.y += 0.043 * curl
+        }
         p1.copy(p0)
         p0.applyMatrix4(pose[idx[j]])
         if (weight[j + 1]) p0.lerp(p1.applyMatrix4(pose[idx[j + 1]]), weight[j + 1])

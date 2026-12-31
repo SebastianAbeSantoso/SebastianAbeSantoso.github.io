@@ -54,11 +54,11 @@ export function drape(point, rig) {
     width = Math.max(width, drop * Math.abs(Math.sin(thigh.rotation.z)))
     lift = Math.max(lift, top * (1 - Math.cos(a)) + bottom * (1 - Math.cos(b)))
   }
-  const front = mo ? ramp(-0.044, 0.024, z) : ramp(-0.026, 0.066, z)
+  const front = mo ? ramp(-0.066, 0.045, z) : ramp(-0.062, 0.101, z)
   const span = near - far
   const open = ramp(0.0, 0.076, span)
   const length = ramp(0, mo ? 0.18 : 0.14, drop)
-  const wrap = mo ? ramp(0.015, 0.116, Math.abs(x)) * 0.79 : 0
+  const wrap = mo ? ramp(0.012, 0.11, Math.abs(x)) * 0.79 : ramp(0.065, 0.16, Math.abs(x)) * 0.42
   const swing = near * front + far * (1 - front)
   point.z +=
     swing * (1 - wrap) * (mo ? 1.07 : 1.11) +
