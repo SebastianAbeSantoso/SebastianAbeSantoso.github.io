@@ -170,7 +170,7 @@ export function printer(canvas, display, activate, selectRow) {
   disc(0.04, 0.018, rubber, -1.43, 0.684, 0.606)
   disc(0.031, 0.024, lamp, -1.43, 0.684, 0.619)
   print('READY', 0.444, 0.101, -1.118, 0.684, 0.608)
-  print('NYT  /  01', 0.6, 0.11, 1.173, 0.684, 0.608)
+  print('ABE  /  03', 0.6, 0.11, 1.173, 0.684, 0.608)
   // A soft footprint projected behind the housing. It follows the camera angle.
   const blur = create(700, 700),
     b = blur.getContext('2d')
@@ -189,6 +189,7 @@ export function printer(canvas, display, activate, selectRow) {
   const pointer = new T.Vector2(),
     ray = new T.Raycaster()
   let hover = null,
+    project = null,
     stage = 0,
     variant = 0,
     x = 0,
@@ -262,12 +263,12 @@ export function printer(canvas, display, activate, selectRow) {
     const rest = reduced.matches
     const tick = rest || stage ? 0 : Math.floor(now / 320) % 200
     if (dirty || tick !== lastTick) {
-      lcd(display, stage, variant, tick)
+      lcd(display, stage, variant, tick, project)
       screen.map.needsUpdate = true
       lastTick = tick
     }
     if (dirty) {
-      receipt(roll, stage, variant)
+      receipt(roll, stage, variant, project)
       paper.map.needsUpdate = true
       dirty = false
     }
@@ -339,13 +340,14 @@ export function printer(canvas, display, activate, selectRow) {
   resize()
   return {
     press,
-    show(n, v, p) {
-      if (n !== stage || v !== variant) {
+    show(n, v, p, nextProject) {
+      if (n !== stage || v !== variant || project !== nextProject) {
+        project = nextProject
         printed = performance.now()
         stage = n
         variant = v
         dirty = true
-        lcd(display, n, v)
+        lcd(display, n, v, 0, project)
       }
       if (scroll !== p || dirty) {
         scroll = p

@@ -1,8 +1,10 @@
 import works from '../../data/works.json'
 import profile from '../../data/profile.json'
 import { contact, email, esc } from '../index-view.js'
-import { stages, variants, models, ticket, others } from './case.mjs'
+import { stages, models, cases, pathFor } from './case.mjs'
 
+import { stories } from './stories.mjs'
+import { symbols } from './sprites.mjs'
 const paths = {
   arrow: 'M5 12h14m-6-6 6 6-6 6',
   out: 'M5 19 19 5M6 5h13v13',
@@ -13,26 +15,23 @@ const paths = {
 }
 const ico = (k) =>
   '<svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="' + paths[k] + '"/></svg>'
-// The shop mascot is also the page icon.
+// The portfolio mascot is also the page icon.
 const mark = `<svg viewBox="0 0 36 28" class="mark" aria-hidden="true"><path fill="currentColor" d="M4 2h4v2h4v2h8V4h4V2h4v10h2v10h-2v2h-4v2H8v-2H4v-2H2V12h2Z"/><path fill="white" d="M8 12h4v6H8zm12 0h4v6h-4zm-8 6h2v2h4v-2h2v2h-2v2h-4v-2h-2Z"/></svg>`
-const gh = `<svg class="hub" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .7a11.6 11.6 0 0 0-3.67 22.6c.58.11.79-.25.79-.56v-2.16c-3.25.71-3.93-1.39-3.93-1.39-.53-1.35-1.3-1.71-1.3-1.71-1.06-.73.08-.71.08-.71 1.18.09 1.8 1.21 1.8 1.21 1.04 1.79 2.73 1.27 3.4.97.11-.75.41-1.27.74-1.56-2.58-.29-5.3-1.29-5.3-5.74 0-1.27.45-2.3 1.2-3.12-.12-.29-.52-1.47.12-3.06 0 0 .98-.31 3.2 1.19a11.25 11.25 0 0 1 5.82 0c2.22-1.5 3.2-1.19 3.2-1.19.64 1.59.24 2.77.12 3.06.74.82 1.19 1.85 1.19 3.12 0 4.46-2.72 5.44-5.32 5.73.42.37.79 1.08.79 2.18v3.18c0 .31.21.68.8.56A11.6 11.6 0 0 0 12 .7Z"/></svg>`
 const external = (href, label) =>
   `<a class="link" href="${esc(href)}" target="_blank" rel="noopener">${label}${ico('out')}</a>`
 export function page() {
-  const projects = others
-    .map((id, i) => {
-      const w = works.find((w) => w.id === id)
-      if (!w || /coursework/i.test(w.medium)) throw Error('Check technical selection ' + id)
-      const type = w.section === 'games' ? 'Game dev' : 'Software'
-      const host = new URL(w.link).hostname
-      return `<details class="project" data-name="${esc(w.title)}" data-type="${esc(type)}">
-    <summary><span class="num">${String(i + 1).padStart(2, '0')}</span><strong>${esc(w.title)}</strong><span class="type">${esc(type)}</span>${ico('plus')}</summary>
-    <div class="note"><p class="credit">${esc(w.medium)} · ${w.year}</p><p>${esc(w.note)}</p>
-    <div>${external(w.link, host === 'github.com' ? 'View source' : host.endsWith('itch.io') ? 'Play game' : 'Project page')}</div></div>
-   </details>`
-    })
+  const catalog = cases.map((c) => {
+    const work = works.find((w) => w.id === c.id)
+    if (!work || /coursework/i.test(work.medium)) throw Error('Check project ' + c.id)
+    return { ...c, ...work }
+  })
+  const projects = catalog
+    .map(
+      (c, i) => `<a class="pick" href="#${c.slug}" data-project="${i}">
+ ${symbols(c.slug)}<strong>${esc(c.title)}</strong><small>${esc(c.tag)}</small>${ico('arrow')}</a>`,
+    )
     .join('')
-  const nyatet = works.find((w) => w.id === 'project05')
+  const nyatet = catalog.find((c) => c.slug === 'nyatet')
   const source = nyatet.link + '/blob/14bc7f9da2e6c955ea3af7723b1bbb17a24dacd7/'
   const credentials = profile.credentials
     .filter(
@@ -46,7 +45,7 @@ export function page() {
         `<article><div><small>${esc(c.organization)} · ${esc(c.kind)}</small><h3>${esc(c.title.replace('Microsoft Certified: ', ''))}</h3></div>${external(c.link, c.kind === 'Digital badge' ? 'Badge criteria' : 'Verify')}</article>`,
     )
     .join('')
-  const chapters = [
+  const nyatetChapters = [
     `<h2>One message, three possible orders.</h2>
  <p>A home kitchen in Banjarmasin sells risoles, savory filled rolls. Customers can order them uncooked, fried or frozen. A seller who guesses wrong could prepare all 50 the wrong way.</p>
  <blockquote lang="id">Pesan resoles 50 biji</blockquote>
@@ -65,9 +64,7 @@ export function page() {
  ${external(source + 'serving/inference/resolver.py', 'Inspect the matcher')}`,
     `<h2>What if the buyer adds one word?</h2>
  <p>Try the same order with a preparation method. Watch the product code on the receipt as the catalog narrows to a single match.</p>
- <fieldset><legend>Preparation</legend><div class="options">${variants.map(([v, en], n) => `<label><input type="radio" name="variant" value="${n}" ${n === 0 ? 'checked' : ''}>${en}</label>`).join('')}</div></fieldset>
- <div class="receipt" aria-live="polite" aria-atomic="true"><p id="message" lang="id">${ticket(0).message}</p><strong id="result">${ticket(0).result}</strong></div>
- <button class="link preview" type="button">Preview ticket${ico('arrow')}</button>
+ ${example(nyatet)}
  <small>This replay uses four checked examples. Each choice replaces the entire message. The prototype has no chat history.</small>
  <details class="method"><summary>How the matcher decides${ico('chevron')}</summary>
  <p>For this order, the catalog returns three candidates when the buyer omits the preparation. The resolver assigns a score of ⅓, leaves the product code empty and sets <code>needs_clarification</code> to <code>variant</code>.</p>
@@ -90,59 +87,99 @@ export function page() {
  <p>A pilot should include a second seller with a broader menu. This kitchen usually sells one product, so defaulting to that product can hide errors that another shop would notice.</p></details>
  <h3>What I’d reuse</h3>
  <p>On a delivery note, I’d keep the same split. Extract the words the customer wrote, match them to known records and leave the final call to a person when several records fit.</p>
- <a class="link" href="#projects">More projects${ico('down')}</a>`,
+`,
   ]
+
+  function example(c) {
+    return `<fieldset><legend>${esc(c.label)}</legend><div class="options">${c.options.map((en, n) => `<label><input type="radio" name="${c.slug}-choice" value="${n}" ${n === 0 ? 'checked' : ''}>${esc(en)}</label>`).join('')}</div></fieldset>
+ <div class="receipt" aria-live="polite" aria-atomic="true"><p class="message"${c.slug === 'nyatet' ? ' lang="id"' : ''}>${esc(c.samples[0][0])}</p><strong class="result">${esc(c.samples[0][1])}</strong></div>
+ <button class="link preview" type="button">Preview ticket${ico('arrow')}</button>`
+  }
+  function article(c, i) {
+    const next = catalog[(i + 1) % catalog.length]
+    const link = c.link.startsWith('https://github.com/')
+      ? 'View code'
+      : c.link.includes('itch.io')
+        ? 'Play game'
+        : 'Project page'
+    const chapters =
+      c.slug === 'nyatet'
+        ? nyatetChapters
+        : stories[c.slug].map(
+            ([title, text, body], j) =>
+              `<h2>${esc(title)}</h2><p>${esc(text)}</p>${j === 2 ? example(c) + '<small>' + esc(body) + '</small>' : '<p>' + esc(body) + '</p>'}${j === 4 ? external(c.link, link) : ''}`,
+          )
+    if (chapters.length !== stages.length - 1) throw Error('Incomplete article ' + c.slug)
+    return `<article class="study" data-case="${c.slug}">
+   <section class="intro" id="${c.slug}">
+    <div class="copy">
+    <a href="#projects" class="home-link">${ico('prev')} All projects</a>
+    <h2 class="case-title">${esc(c.title)}</h2>
+    <p><strong>${esc(c.question)}</strong> ${esc(c.intro)}</p>
+    <div class="actions"><a class="primary" href="${pathFor(c, 1)}">Follow the process${ico('down')}</a>${external(c.link, link)}</div>
+    </div>
+    <div class="location">${esc(c.medium)} <span>·</span> ${c.year}</div>
+   </section>
+   ${chapters
+     .map(
+       (
+         content,
+         j,
+       ) => `<section class="chapter" id="${pathFor(c, j + 1).slice(1)}" aria-label="${stages[j + 1][1]}">
+     ${content}${j === 4 ? `<div class="handoff"><a class="link" href="#projects">All projects</a><a class="link" href="#${next.slug}">Next · ${esc(next.short)}${ico('arrow')}</a></div>` : ''}
+   </section>`,
+     )
+     .join('')}
+  </article>`
+  }
   return `<!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${esc(profile.name)} — Software &amp; AI</title>
+<title>${esc(profile.name)} — Software, AI &amp; Games</title>
 <meta name="theme-color" content="#f8f8f3">
-<meta name="description" content="Explore Sebastian Abe Santoso’s software, on-device AI and game projects through the story of Nyatet, an offline order parser.">
+<meta name="description" content="Explore Sebastian Abe Santoso’s software, on-device AI and games. Try each project’s key decision and see how the design held up.">
 <link rel="icon" href="data:image/svg+xml,${encodeURIComponent(mark.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"').replace('currentColor', '#2749d9'))}">
 <link rel="preload" href="../fonts/dm-sans-latin-wght-normal.woff2" as="font" crossorigin>
-<link rel="stylesheet" href="style.css">
-<script src="../vendor/three/three.r170.min.js" defer></script><script src="player.js" defer></script>
+<link rel="stylesheet" href="style.css?v=portfolio2">
+<script src="../vendor/three/three.r170.min.js" defer></script><script src="player.js?v=portfolio2" defer></script>
 </head>
 <body id="top" class="static">
-<a class="skip" href="#problem">Skip to the problem</a>
+<a class="skip" href="#projects">Skip to projects</a>
 <header class="wrap">
-<a class="brand" href="#top" aria-label="Sebastian Abe Santoso, back to top">${mark}<span>${esc(profile.name)}</span></a>
-<nav aria-label="Portfolio"><a href="#nyatet" class="current">Nyatet</a><a href="#projects">Projects</a><a href="#credentials">Credentials</a>
+<a class="brand" href="#top" aria-label="Sebastian Abe Santoso, back to top">${mark}<span>abe<span class="dot">.</span></span></a>
+<nav aria-label="Portfolio"><a href="#projects">Projects</a><a href="#credentials">Credentials</a>${external(contact[0][1], 'GitHub')}
 <details class="editions"><summary>More${ico('chevron')}</summary>
-<div><a class="compact" href="#projects">Projects</a><a class="compact" href="#credentials">Credentials</a><a href="../">Art desk${ico('arrow')}</a><a href="../boat/">Boat${ico('arrow')}</a><a href="../work.html">Work index${ico('arrow')}</a></div></details></nav>
+<div><a class="compact" href="#projects">Projects</a><a class="compact" href="#credentials">Credentials</a><a class="compact" href="${contact[0][1]}">GitHub</a><a href="../">Art desk${ico('arrow')}</a><a href="../boat/">Boat${ico('arrow')}</a><a href="../work.html">Work index${ico('arrow')}</a></div></details></nav>
 <a class="contact" href="#contact">Get in touch${ico('out')}</a>
 </header>
 <main>
 <div class="layout wrap" style="--count:${stages.length}">
-<section class="intro" id="nyatet">
-<div class="copy">
-<h1>50 risoles.<br><span>Which kind?</span></h1>
-<p>I led the AI work on <strong>Nyatet</strong>, an offline parser that turns WhatsApp messages into draft orders for a kitchen in Banjarmasin.</p>
-<div class="actions"><a class="primary" href="#problem">Follow the order${ico('down')}</a>
-${external(nyatet.link, gh + 'GitHub')}</div>
-</div>
-<div class="location">Lead AI/ML engineer <span>·</span> COMPFEST 18 <span>·</span> ${nyatet.year}</div>
+<section class="identity" id="projects">
+  <h1>Sebastian<br><span>Abe Santoso.</span></h1>
+  <p>I build offline-first apps, train language models and design games in Banjarmasin, Indonesia.</p>
+  <div class="picks" aria-label="Select a project">${projects}</div>
 </section>
-<section class="player" aria-label="Interactive order printer" id="player">
+<section class="player" aria-label="Interactive project printer" id="player">
 <div class="stage">
 <div class="paper"></div>
 <canvas id="hardware" aria-hidden="true"></canvas><canvas id="display" width="360" height="222" aria-hidden="true"></canvas>
 </div>
 <div class="controls">
-<button data-input="-1" aria-label="Previous chapter">${ico('prev')}</button>
-<div class="reading" aria-live="polite" aria-atomic="true"><span id="index">01 / ${String(stages.length).padStart(2, '0')}</span><strong id="title">Nyatet</strong></div>
-<button data-input="1" aria-label="Next chapter">${ico('arrow')}</button>
+<label class="switcher"><span><small>Switch project</small><span id="selected"></span></span>${ico('chevron')}<select id="switch" aria-label="Switch project">
+<option value="">All projects</option>
+${catalog.map((c) => `<option value="${c.slug}">${esc(c.title)}</option>`).join('')}
+</select></label>
+<button data-input="-1" aria-label="Previous project">${ico('prev')}</button>
+<label class="reading"><span id="index"></span><strong id="title" aria-live="polite">Project previews</strong>${ico('chevron')}
+<select id="chapter" aria-label="Jump to chapter">
+${stages.map(([, label], i) => `<option value="${i}">${i + 1}. ${esc(label)}</option>`).join('')}
+</select></label>
+<a class="launch" href="#projects">Project previews</a>
+<button data-input="1" aria-label="Next project">${ico('arrow')}</button>
 </div>
 </section>
-${stages
-  .slice(1)
-  .map(
-    ([id, label], i) =>
-      `<section class="chapter" id="${id}" aria-label="${label}">${chapters[i]}</section>`,
-  )
-  .join('')}
+${catalog.map(article).join('')}
 </div>
-<section class="catalog wrap" id="projects"><h2>More projects</h2><div>${projects}</div></section>
 <section id="credentials"><div class="wrap qualifications"><h2>Credentials</h2><div>${credentials}
 <a class="link" href="../work.html#section-credentials">All credentials${ico('arrow')}</a></div></div></section>
 </main>
@@ -153,9 +190,9 @@ ${stages
 </div></footer>
 <dialog aria-labelledby="ticketTitle">
  <form method="dialog"><button aria-label="Close ticket" class="close">${ico('plus')}</button></form>
- <h2 id="ticketTitle">Nyatet</h2><p>Sample order · Seller review</p>
- <blockquote lang="id" id="slipText"></blockquote>
- <dl><dt>Item</dt><dd>Risol</dd><dt>Quantity</dt><dd>50 pieces</dd><dt>Preparation</dt><dd id="prep"></dd><dt>Product code</dt><dd id="sku"></dd></dl>
+ <h2 id="ticketTitle"></h2><p id="slipLabel"></p>
+ <blockquote id="slipText"></blockquote>
+ <dl id="fields"></dl>
  <strong id="verdict"></strong><button class="primary" id="print">Print ticket</button>
 </dialog></body></html>`
 }

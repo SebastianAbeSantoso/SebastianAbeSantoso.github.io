@@ -1,4 +1,5 @@
-import { models, ticket, variants, rowTop, rowHeight } from './case.mjs'
+import { drawSymbol } from './sprites.mjs'
+import { stages, models, ticket, variants, rowTop, rowHeight } from './case.mjs'
 
 // The LCD uses a 180 × 111 pixel scene. Each building sits on the same river line.
 function riverside(ctx, t) {
@@ -154,7 +155,158 @@ function riverside(ctx, t) {
   }
 }
 
-export function lcd(canvas, stage, variant, t = 0) {
+// Portfolio cover. The mascot works at a laptop by the river.
+function studio(c, t) {
+  const dark = '#192647',
+    sun = '#ffbc53',
+    white = '#fff0ca',
+    red = '#eb5a35',
+    wood = '#c96546'
+  function r(x, y, w, h, color) {
+    c.fillStyle = color
+    c.fillRect(Math.round(x), Math.round(y), w, h)
+  }
+  r(0, 0, 180, 111, '#79cafa')
+  for (let i = 0; i < 4; i++) {
+    const x = ((i * 65 + t * 0.42) % 230) - 46,
+      y = 8 + (i % 2) * 12
+    r(x, y + 6, 42, 4, white)
+    r(x + 6, y + 3, 24, 5, white)
+    r(x + 14, y, 13, 4, white)
+  }
+  for (let i = 0; i < 23; i++) {
+    const h = 9 + ((i * 17) % 24)
+    r(8 * i, 58 - h, 7, h, '#5799cd')
+    r(8 * i, 58 - h, 2, h, '#afe7eb')
+    for (let j = 0; j < h / 6; j++) r(8 * i + 3, 60 - h + 5 * j, 2, 2, '#c7eef3')
+  }
+  r(0, 57, 180, 14, '#2e8cb8')
+  for (let i = 0; i < 40; i++)
+    r((i * 57 + Math.floor(t / 2)) % 180, 58 + ((i * 29) % 12), (i % 11) + 2, 1, '#8de4e2')
+  for (const x of [0, 42, 139, 176]) {
+    r(x, 0, 5, 81, dark)
+    r(x + 4, 0, 2, 76, wood)
+  }
+  r(0, 69, 180, 21, dark)
+  r(0, 70, 180, 4, wood)
+  r(0, 89, 180, 22, wood)
+  r(0, 90, 180, 4, sun)
+  for (let i = 0; i < 22; i++) r((i * 13) % 180, 95 + ((i * 17) % 16), (i % 10) + 1, 1, '#984233')
+  // Wood shelf, books and a ceramic planter.
+  for (let i = 0; i < 7; i++) {
+    const h = 13 + ((i * 19) % 9)
+    r(3 + i * 5, 86 - h, 6, h, dark)
+    r(4 + i * 5, 87 - h, 4, h - 2, [sun, white, red, '#59ada7'][i % 4])
+    r(4 + i * 5, 81, 4, 2, dark)
+  }
+  r(0, 85, 48, 6, dark)
+  for (let i = 0; i < 7; i++) {
+    const x = 160 + (i % 2 ? 1 : -1) * i * 2,
+      y = 41 + i * 4
+    r(x - 3, y - 3, 8, 10, '#246355')
+    r(x - 4, y, 10, 5, '#30945a')
+    r(x, y - 2, 4, 4, '#9bd758')
+    r(x + 1, y + 6, 2, 71 - y, dark)
+  }
+  r(149, 70, 25, 6, dark)
+  r(151, 72, 21, 4, white)
+  r(151, 76, 21, 14, dark)
+  r(153, 76, 17, 12, red)
+  r(154, 76, 4, 10, sun)
+  // Cat, headphones, blinking eyes.
+  r(69, 10, 41, 5, dark)
+  r(63, 14, 54, 6, dark)
+  r(58, 19, 64, 7, dark)
+  r(54, 25, 72, 36, dark)
+  r(59, 26, 62, 31, '#4f61b1')
+  r(65, 26, 50, 46, dark)
+  r(60, 34, 60, 32, dark)
+  for (const x of [62, 104]) {
+    r(x, 16, 12, 18, dark)
+    r(x + 3, 20, 6, 15, sun)
+    r(x + 2, 23, 9, 7, sun)
+  }
+  r(65, 30, 50, 37, sun)
+  r(62, 36, 56, 26, sun)
+  r(68, 36, 43, 30, white)
+  r(65, 43, 50, 20, white)
+  for (const x of [49, 118]) {
+    r(x, 36, 14, 24, dark)
+    r(x + 2, 39, 10, 18, '#3152d6')
+    r(x + 2, 40, 4, 13, '#83afff')
+  }
+  for (const x of [74, 99]) {
+    r(x, 46, 6, t % 15 === 4 ? 2 : 8, dark)
+    r(x, 45, 3, 3, white)
+  }
+  r(70, 56, 8, 3, '#ff9279')
+  r(102, 56, 8, 3, '#ff9279')
+  r(87, 52, 5, 3, dark)
+  r(89, 55, 2, 3, dark)
+  r(85, 58, 10, 2, dark)
+  // Laptop and mug.
+  r(53, 64, 74, 33, dark)
+  r(56, 67, 68, 27, '#334982')
+  r(56, 67, 68, 2, '#879fff')
+  r(48, 96, 84, 5, dark)
+  r(50, 96, 80, 2, '#9bb0cd')
+  for (let i = 0; i < 4; i++) {
+    r(79 + i * 2, 74 + i * 2, 4, 3, white)
+    r(79 + i * 2, 86 - i * 2, 4, 3, white)
+  }
+  if (t % 4 < 3) r(91, 86, 11, 3, white)
+  r(139, 82, 16, 13, dark)
+  r(141, 84, 12, 9, white)
+  r(154, 84, 6, 8, dark)
+  r(155, 86, 3, 4, wood)
+  r(14, 95, 24, 3, dark)
+  r(15, 94, 23, 2, sun)
+}
+
+function projectScreen(ctx, write, project, stage, variant, t) {
+  const accent =
+    { 'lola-pos': '#84ebcc', banjarmasin: '#83d5ff', 'daily-grind': '#ffb361', match: '#ff99ac' }[
+      project.slug
+    ] || '#84ebcc'
+  const ink = '#12284b',
+    ivory = '#fff5df',
+    slate = '#35547a'
+  function bar(x, y, w, h, color) {
+    ctx.fillStyle = color
+    ctx.fillRect(x, y, w, h)
+  }
+  if (!stage) {
+    bar(0, 0, 360, 222, accent)
+    ctx.fillStyle = ink
+    ctx.textAlign = 'center'
+    drawSymbol(ctx, project.slug, 132, 14 + Math.round(2 * Math.sin(t * 0.75)), 6)
+    write(project.short, 180, 151, 37, ink)
+    write(project.tag, 180, 187, 23, ink)
+    return
+  }
+  write(project.code + ' / ' + stages[stage][1].toUpperCase(), 18, 35, 22, accent)
+  for (let i = 0; i < 5; i++) bar(259 + i * 17, 22, 13, 11, i < stage ? accent : slate)
+  if (stage === 3) {
+    project.options.slice(1).forEach((name, i) => {
+      const active = variant === i + 1,
+        color = active ? accent : ivory
+      const y = rowTop + 7 + i * rowHeight
+      bar(20, y, 20, 20, color)
+      if (!active) bar(24, y + 4, 12, 12, ink)
+      write(name, 55, y + 18, 24, color)
+    })
+    bar(18, 167, 324, 39, accent)
+    write(project.samples[variant][3], 32, 195, 25, ink)
+  } else {
+    project.panel[stage - 1].forEach((line, i) => {
+      const y = 65 + 50 * i
+      if (i === 2) bar(18, y - 5, 324, 42, accent)
+      write(line, 30, y + 24, 27, i === 2 ? ink : ivory)
+    })
+  }
+}
+
+export function lcd(canvas, stage, variant, t = 0, project = null) {
   const ctx = canvas.getContext('2d')
   ctx.save()
   ctx.fillStyle = '#12284b'
@@ -164,9 +316,12 @@ export function lcd(canvas, stage, variant, t = 0) {
     ctx.font = 'bold ' + size + 'px monospace'
     ctx.fillText(s, x, y, 325)
   }
-  if (!stage) {
+  if (project && project.slug !== 'nyatet') {
+    projectScreen(ctx, write, project, stage, variant, t)
+  } else if (!stage) {
     ctx.scale(2, 2)
-    riverside(ctx, t)
+    if (project) riverside(ctx, t)
+    else studio(ctx, t)
   } else {
     const a = ticket(variant),
       mint = '#84ebcc',
@@ -242,7 +397,7 @@ export function lcd(canvas, stage, variant, t = 0) {
   for (let i = 0; i < 222; i += 3) ctx.fillRect(0, i, 360, 1)
 }
 
-export function receipt(canvas, stage, variant) {
+export function receipt(canvas, stage, variant, project = null) {
   const c = canvas.getContext('2d'),
     a = ticket(variant)
   const paper = c.createLinearGradient(0, 0, 0, 600)
@@ -259,16 +414,22 @@ export function receipt(canvas, stage, variant) {
     c.fillText(s, 360, y, 633)
   }
   c.font = '900 92px DM, sans-serif'
-  c.fillText('Nyatet', 360, 125)
+  c.fillText(project?.short || 'Portfolio', 360, 125, 638)
   row('------------------------', 184, 44)
-  const rows = [
-    ['Pesan resoles 50 biji', ''],
-    ['50 × RISOL', 'VARIANT   ?'],
-    ['resoles   /   50   /   biji', 'ITEM      QTY      UNIT'],
-    [a.message, a.sku || '3 MATCHES  /  HOLD'],
-    ['IndoBERT Lite', 'ONNX   /   INT8   /   11 MB'],
-    ['50 × RISOL', a.sku || 'CHECK VARIANT'],
-  ][stage]
+  const rows = !project
+    ? ['SEBASTIAN ABE SANTOSO', 'SOFTWARE  /  AI  /  GAMES']
+    : project.slug !== 'nyatet'
+      ? stage === 3
+        ? project.samples[variant].slice(2)
+        : [project.tag, stage ? stages[stage][1].toUpperCase() : project.code]
+      : [
+          ['Pesan resoles 50 biji', ''],
+          ['50 × RISOL', 'VARIANT   ?'],
+          ['resoles   /   50   /   biji', 'ITEM      QTY      UNIT'],
+          [a.message, a.sku || '3 MATCHES  /  HOLD'],
+          ['IndoBERT Lite', 'ONNX   /   INT8   /   11 MB'],
+          ['50 × RISOL', a.sku || 'CHECK VARIANT'],
+        ][stage]
   row(rows[0], 259, 43)
   if (rows[1]) row(rows[1], 325, 36)
   const y = rows[1] ? 374 : 315
@@ -277,5 +438,5 @@ export function receipt(canvas, stage, variant) {
     c.fillRect(x, y, w, 74)
     x += w + 3 + (x % 7)
   }
-  row('NYT   •   0' + (stage + 1), y + 111, 26)
+  row((project?.code || 'ABE') + '   •   0' + (stage + 1), y + 111, 26)
 }

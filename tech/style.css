@@ -150,8 +150,7 @@ nav,
 .controls button,
 .reading,
 .end,
-.email,
-.note div {
+.email {
   display: flex;
   align-items: center;
 }
@@ -186,7 +185,6 @@ h1 span {
 nav {
   gap: clamp(20px, 2.65vw, 58px);
 }
-.current,
 .editions[open] summary {
   color: var(--blue);
 }
@@ -265,7 +263,7 @@ summary:hover {
   align-items: start;
 }
 .intro {
-  height: var(--height);
+  min-height: var(--height);
   display: grid;
   grid-template-rows: 1fr var(--foot);
   align-items: center;
@@ -275,12 +273,12 @@ summary:hover {
 }
 .intro a,
 .intro p,
-.intro h1 {
+.intro .case-title {
   pointer-events: auto;
   width: fit-content;
 }
 h1 {
-  font-size: clamp(58px, 7.1vw, 116px);
+  font-size: clamp(52px, 5.7vw, 102px);
   line-height: 0.98;
   font-weight: 740;
   letter-spacing: -0.04em;
@@ -322,9 +320,7 @@ h1 span {
   background: var(--pressed);
   transform: translateY(-2px);
 }
-.hub {
-  width: 1.28em;
-}
+
 .actions .link .icon {
   width: 1em;
 }
@@ -433,7 +429,7 @@ h1 span {
 .reading {
   justify-content: center;
   gap: 16px;
-  min-width: 16em;
+  min-width: 11em;
 }
 .controls {
   justify-content: flex-end;
@@ -462,12 +458,7 @@ h1 span {
   letter-spacing: -0.02em;
   overflow-wrap: break-word;
 }
-.catalog {
-  display: grid;
-  grid-template-columns: 42% minmax(0, 1fr);
-  padding-block: clamp(70px, 9vw, 150px);
-  border-top: 1px solid var(--line);
-}
+
 .chapter {
   grid-column: 1;
   min-height: 96svh;
@@ -620,65 +611,6 @@ th:first-child {
   color: var(--pressed);
   font-weight: 660;
 }
-.project {
-  border-top: 1px solid var(--line);
-}
-.project:last-child {
-  border-bottom: 1px solid var(--line);
-}
-.project summary {
-  display: grid;
-  grid-template-columns: 2.35em minmax(0, 1fr) auto;
-  grid-template-rows: auto auto;
-  align-items: center;
-  min-height: 90px;
-  padding: 1.3em 0;
-}
-.project summary strong {
-  font-size: clamp(20px, 1.8vw, 33px);
-  letter-spacing: -0.035em;
-  line-height: 1.1;
-  font-weight: 650;
-}
-.project .num {
-  font: 14px var(--mono);
-  color: var(--sub);
-}
-.type {
-  grid-column: 2;
-  color: var(--sub);
-  font-size: 15px;
-  margin-top: 5px;
-}
-.project summary .icon {
-  grid-row: 1/3;
-  grid-column: 3;
-  width: 24px;
-  height: 24px;
-  transition: transform 0.2s;
-}
-.project[open] summary .icon {
-  transform: rotate(45deg);
-}
-.project[open] summary strong {
-  color: var(--blue);
-}
-.note {
-  padding: 0 1em 2em 2.35em;
-  color: var(--sub);
-  font-size: clamp(16px, 1.14vw, 20px);
-  max-width: 62ch;
-}
-.credit {
-  color: var(--ink);
-  margin-bottom: 0.6em;
-}
-.note div {
-  margin-top: 1.2em;
-  gap: 1.3em;
-  flex-wrap: wrap;
-}
-.note .link,
 .qualifications .link {
   color: var(--blue);
   font-weight: 650;
@@ -693,7 +625,7 @@ th:first-child {
   grid-template-columns: 42% minmax(0, 1fr);
   padding-block: clamp(68px, 10vw, 160px);
 }
-article {
+.qualifications article {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -701,10 +633,10 @@ article {
   padding-block: 25px;
   border-bottom: 1px solid var(--line);
 }
-article:first-child {
+.qualifications article:first-child {
   padding-top: 0;
 }
-article small {
+.qualifications article small {
   display: block;
   margin-bottom: 0.5em;
   color: var(--sub);
@@ -755,7 +687,7 @@ body.static .layout {
   display: block;
 }
 body.static .intro {
-  height: auto;
+  min-height: auto;
   padding-block: 64px;
 }
 body.static .chapter {
@@ -770,6 +702,180 @@ body:not(.ready) .chapter {
 }
 body:not(.ready) fieldset {
   display: none;
+}
+
+[hidden] {
+  display: none !important;
+}
+.study {
+  display: contents;
+}
+.identity,
+.intro {
+  grid-column: 1;
+  min-width: 0;
+}
+.identity {
+  min-height: var(--height);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: clamp(35px, 6svh, 80px) 8% clamp(44px, 8svh, 96px) 0;
+}
+.identity p {
+  margin: clamp(16px, 2.35svh, 32px) 0 clamp(24px, 4.1svh, 58px);
+  max-width: 43ch;
+  font-size: clamp(17px, 1.46vw, 25px);
+  color: var(--sub);
+  font-weight: 480;
+  line-height: 1.42;
+  letter-spacing: -0.017em;
+}
+.picks {
+  border-top: 1px solid var(--line);
+  position: relative;
+  z-index: 1;
+}
+.pick {
+  display: grid;
+  grid-template-columns: auto 1fr auto auto;
+  gap: clamp(10px, 1vw, 20px);
+  align-items: center;
+  border-bottom: 1px solid var(--line);
+  min-height: clamp(50px, 6.8svh, 78px);
+  padding: 9px 5px 9px 0;
+  font-size: clamp(16px, 1.35vw, 24px);
+}
+.pick strong {
+  font-weight: 660;
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+}
+.pick small {
+  color: var(--sub);
+  font-size: clamp(13px, 1vw, 17px);
+  font-weight: 480;
+  line-height: 1.18;
+  text-align: right;
+}
+.pixel {
+  width: 1.14em;
+  height: 1.14em;
+  color: var(--blue);
+  shape-rendering: crispEdges;
+}
+.pick .icon {
+  width: 1.05em;
+  transition: transform 0.18s;
+}
+.pick:is(:hover, :focus-visible, .highlight),
+.dot,
+.home-link:hover,
+.launch:hover {
+  color: var(--blue);
+}
+.pick:is(:hover, :focus-visible, .highlight) .icon {
+  transform: translateX(4px);
+}
+.brand {
+  font-size: clamp(22px, 2vw, 36px);
+  font-weight: 790;
+}
+.home-link,
+.switcher,
+.handoff {
+  display: flex;
+  gap: 0.55em;
+  align-items: center;
+}
+.home-link {
+  font-size: clamp(15px, 1.14vw, 20px);
+  font-weight: 620;
+  color: var(--sub);
+  margin-bottom: clamp(18px, 3.5svh, 42px);
+  min-height: 42px;
+}
+.handoff {
+  margin-top: 1.6em;
+  padding-top: 1em;
+  justify-content: space-between;
+  border-top: 1px solid var(--line);
+}
+.case-title {
+  font-size: clamp(48px, 6.15vw, 100px);
+  max-width: 12ch;
+  line-height: 0.99;
+}
+.copy {
+  padding-right: 6%;
+  padding-bottom: 30px;
+}
+.browsing .player {
+  grid-row: 1;
+  position: relative;
+  top: 0;
+}
+.browsing :is(.switcher, .reading),
+body:not(.browsing) .launch {
+  display: none;
+}
+.launch {
+  min-width: 11em;
+  text-align: center;
+  line-height: 44px;
+}
+.switcher {
+  position: relative;
+  margin-right: auto;
+  color: var(--blue);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  min-height: 44px;
+}
+.switcher svg.icon {
+  width: 1em;
+}
+.controls select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  font: 500 16px var(--font);
+}
+.switcher small {
+  display: block;
+  font-size: 12px;
+  color: var(--sub);
+  font-weight: 500;
+}
+.reading {
+  position: relative;
+  min-height: 44px;
+  gap: 9px;
+}
+.reading .icon {
+  width: 1em;
+  height: 1em;
+}
+@media (max-width: 510px) {
+  .reading .icon {
+    display: none;
+  }
+  .switcher small {
+    font-size: 11px;
+  }
+}
+.controls label:focus-within {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+dialog h2 {
+  padding-right: 18px;
+}
+dialog strong {
+  overflow-wrap: anywhere;
 }
 @media (max-width: 1080px) {
   :root {
@@ -791,7 +897,7 @@ body:not(.ready) fieldset {
     justify-content: center;
   }
   .reading {
-    min-width: 14em;
+    min-width: 9em;
   }
   .brand span {
     max-width: 128px;
@@ -803,12 +909,52 @@ body:not(.ready) fieldset {
     --top: 70px;
     --foot: 64px;
   }
+  .identity {
+    min-height: auto;
+    padding: clamp(28px, 5svh, 68px) 0 14px;
+  }
+  .identity p {
+    font-size: clamp(16px, 4.2vw, 21px);
+    margin: 16px 0 24px;
+  }
+  .pick {
+    min-height: 54px;
+    font-size: clamp(15px, 3.9vw, 20px);
+  }
+  .pick small {
+    font-size: clamp(12px, 3vw, 16px);
+  }
+  .browsing .player {
+    height: calc(min(101vw, 54svh) + 70px);
+    grid-template-rows: minmax(0, 1fr) 68px;
+  }
+  .browsing .controls {
+    justify-content: center;
+    gap: 16px;
+    border-bottom: none;
+  }
+  .copy {
+    padding-right: 0;
+    padding-bottom: 0;
+  }
+  .case-title {
+    font-size: clamp(43px, 11.8vw, 72px);
+    max-width: 16ch;
+  }
+  .home-link {
+    margin-bottom: 15px;
+  }
+  .actions {
+    flex-wrap: wrap;
+  }
   .layout {
     display: flex;
     flex-direction: column;
     align-items: stretch;
   }
   .intro {
+    min-height: auto;
+    order: -1;
     display: block;
     height: auto;
   }
@@ -830,12 +976,10 @@ body:not(.ready) fieldset {
     grid-template-rows: minmax(0, 1fr) 52px;
     z-index: 2;
   }
-  .catalog,
   .qualifications {
     display: block;
     padding-block: 65px;
   }
-  .catalog h2,
   .qualifications h2 {
     margin-bottom: 36px;
   }
@@ -886,12 +1030,10 @@ body:not(.ready) fieldset {
   .mark {
     width: 38px;
   }
-  .current {
-    display: none;
-  }
 }
 @media (max-width: 720px) {
-  nav > a {
+  nav > a,
+  nav > a.link {
     display: none;
   }
   .editions .compact {
@@ -920,14 +1062,11 @@ body:not(.ready) fieldset {
     gap: 14px;
     min-width: 0;
   }
-  .note {
-    padding-left: 0;
-    padding-right: 0;
-  }
-  article {
+
+  .qualifications article {
     display: block;
   }
-  article .link {
+  .qualifications article .link {
     width: fit-content;
     margin-top: 6px;
   }
@@ -936,9 +1075,57 @@ body:not(.ready) fieldset {
     font-size: 14px;
   }
 }
+@media (max-width: 510px) {
+  .reading {
+    flex-direction: column;
+    gap: 2px;
+    width: 5.3em;
+  }
+  .controls .switcher {
+    gap: 0.3em;
+  }
+  .pick {
+    grid-template-columns: auto minmax(0, 1fr) minmax(70px, auto) auto;
+    column-gap: 9px;
+  }
+  .pick small {
+    max-width: 9em;
+  }
+  .chapter {
+    padding-top: 34px;
+  }
+  .actions {
+    gap: 12px;
+  }
+  .intro .copy {
+    padding-top: 17px;
+  }
+  .home-link {
+    margin-bottom: 8px;
+  }
+  .options label {
+    padding-inline: 5px;
+    text-align: center;
+  }
+}
 @media (max-width: 380px) {
-  .contact .icon,
+  .pick small {
+    max-width: 7em;
+  }
+  .switcher {
+    font-size: 13px;
+  }
+  .controls {
+    gap: 2px;
+  }
+  .actions {
+    font-size: 14px;
+  }
   .mark {
+    display: block;
+  }
+
+  .contact .icon {
     display: none;
   }
   .location {
@@ -946,7 +1133,7 @@ body:not(.ready) fieldset {
     gap: 6px;
   }
   .actions {
-    gap: 17px;
+    gap: 10px;
   }
   .primary {
     padding: 13px 11px;
@@ -1047,7 +1234,7 @@ dialog .primary {
 }
 @media (max-width: 720px) {
   .brand {
-    font-size: 15px;
+    font-size: 22px;
     gap: 4px;
   }
   .brand span {

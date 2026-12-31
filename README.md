@@ -1,12 +1,14 @@
 # Sebastian Abe Santoso · Workdesk
 
-Serve the repository with `python -m http.server 8000` or `npm run preview`. Open the printed address for the desk, `/boat/` for Drifting, `/tech/` for the technical case study and `/work.html` for the shared index. The site includes the built files. Opening a page directly from disk can block texture and mesh downloads. All pages work under a subdirectory.
+Serve the repository with `python -m http.server 8000` or `npm run preview`. Open the printed address for the desk, `/boat/` for Drifting, `/tech/` for the technical portfolio and `/work.html` for the shared index. The site includes the built files. Opening a page directly from disk can block texture and mesh downloads. All pages work under a subdirectory.
 
 ## Technical edition
 
-At `/tech/`, follow a single Nyatet order from the seller’s problem through catalog matching, model selection and review. Scroll normally, use the chapter buttons or press the keys on the printer. The orange key previews a printable sample receipt. The preparation choices in “Try an order” use fixed examples checked against [Nyatet’s resolver](https://github.com/SebastianAbeSantoso/Nyatet/blob/14bc7f9da2e6c955ea3af7723b1bbb17a24dacd7/serving/inference/resolver.py). No customer data or model weights are loaded.
+At `/tech/`, choose a project to follow one decision through Overview, Problem, Approach, Try it, Tradeoffs and Result. Use “Switch project” to compare the same step across projects. Select the chapter name to jump directly to a different step. Each project remembers its sample choice while the page is open. Share a chapter with a link such as `/tech/#lola-pos/example`. Legacy Nyatet links still work.
 
-Edit the article in `src/tech/view.js`, the chapter list and fixtures in `src/tech/case.mjs` and the artwork in `src/tech/display.js` and `src/tech/printer.js`. Run `npm run build` to refresh the static page and player. Keep the article readable without scripts and the controls usable without WebGL.
+Scroll normally, use the chapter buttons or press the keys on the printer. The orange key previews a printable ticket. Examples are local illustrations. The Nyatet variants were checked against [the resolver](https://github.com/SebastianAbeSantoso/Nyatet/blob/14bc7f9da2e6c955ea3af7723b1bbb17a24dacd7/serving/inference/resolver.py). No customer data or model weights are loaded.
+
+Edit the directory and examples in `src/tech/case.mjs`, the stories in `src/tech/stories.mjs` and the article template and expanded Nyatet analysis in `src/tech/view.js`. The printer, screen and pixel marks live in `src/tech/printer.js`, `src/tech/display.js` and `src/tech/sprites.mjs`. Run `npm run build` and `npm test` after edits.
 
 ## The workdesk
 

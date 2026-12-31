@@ -1,51 +1,73 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sebastian Abe Santoso — Software &amp; AI</title>
+<title>Sebastian Abe Santoso — Software, AI &amp; Games</title>
 <meta name="theme-color" content="#f8f8f3">
-<meta name="description" content="Explore Sebastian Abe Santoso’s software, on-device AI and game projects through the story of Nyatet, an offline order parser.">
+<meta name="description" content="Explore Sebastian Abe Santoso’s software, on-device AI and games. Try each project’s key decision and see how the design held up.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2036%2028%22%20class%3D%22mark%22%20aria-hidden%3D%22true%22%3E%3Cpath%20fill%3D%22%232749d9%22%20d%3D%22M4%202h4v2h4v2h8V4h4V2h4v10h2v10h-2v2h-4v2H8v-2H4v-2H2V12h2Z%22%2F%3E%3Cpath%20fill%3D%22white%22%20d%3D%22M8%2012h4v6H8zm12%200h4v6h-4zm-8%206h2v2h4v-2h2v2h-2v2h-4v-2h-2Z%22%2F%3E%3C%2Fsvg%3E">
 <link rel="preload" href="../fonts/dm-sans-latin-wght-normal.woff2" as="font" crossorigin>
-<link rel="stylesheet" href="style.css">
-<script src="../vendor/three/three.r170.min.js" defer></script><script src="player.js" defer></script>
+<link rel="stylesheet" href="style.css?v=portfolio2">
+<script src="../vendor/three/three.r170.min.js" defer></script><script src="player.js?v=portfolio2" defer></script>
 </head>
 <body id="top" class="static">
-<a class="skip" href="#problem">Skip to the problem</a>
+<a class="skip" href="#projects">Skip to projects</a>
 <header class="wrap">
-<a class="brand" href="#top" aria-label="Sebastian Abe Santoso, back to top"><svg viewBox="0 0 36 28" class="mark" aria-hidden="true"><path fill="currentColor" d="M4 2h4v2h4v2h8V4h4V2h4v10h2v10h-2v2h-4v2H8v-2H4v-2H2V12h2Z"/><path fill="white" d="M8 12h4v6H8zm12 0h4v6h-4zm-8 6h2v2h4v-2h2v2h-2v2h-4v-2h-2Z"/></svg><span>Sebastian Abe Santoso</span></a>
-<nav aria-label="Portfolio"><a href="#nyatet" class="current">Nyatet</a><a href="#projects">Projects</a><a href="#credentials">Credentials</a>
+<a class="brand" href="#top" aria-label="Sebastian Abe Santoso, back to top"><svg viewBox="0 0 36 28" class="mark" aria-hidden="true"><path fill="currentColor" d="M4 2h4v2h4v2h8V4h4V2h4v10h2v10h-2v2h-4v2H8v-2H4v-2H2V12h2Z"/><path fill="white" d="M8 12h4v6H8zm12 0h4v6h-4zm-8 6h2v2h4v-2h2v2h-2v2h-4v-2h-2Z"/></svg><span>abe<span class="dot">.</span></span></a>
+<nav aria-label="Portfolio"><a href="#projects">Projects</a><a href="#credentials">Credentials</a><a class="link" href="https://github.com/SebastianAbeSantoso" target="_blank" rel="noopener">GitHub<svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
 <details class="editions"><summary>More<svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></summary>
-<div><a class="compact" href="#projects">Projects</a><a class="compact" href="#credentials">Credentials</a><a href="../">Art desk<svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a><a href="../boat/">Boat<svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a><a href="../work.html">Work index<svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a></div></details></nav>
+<div><a class="compact" href="#projects">Projects</a><a class="compact" href="#credentials">Credentials</a><a class="compact" href="https://github.com/SebastianAbeSantoso">GitHub</a><a href="../">Art desk<svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a><a href="../boat/">Boat<svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a><a href="../work.html">Work index<svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a></div></details></nav>
 <a class="contact" href="#contact">Get in touch<svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
 </header>
 <main>
 <div class="layout wrap" style="--count:6">
-<section class="intro" id="nyatet">
-<div class="copy">
-<h1>50 risoles.<br><span>Which kind?</span></h1>
-<p>I led the AI work on <strong>Nyatet</strong>, an offline parser that turns WhatsApp messages into draft orders for a kitchen in Banjarmasin.</p>
-<div class="actions"><a class="primary" href="#problem">Follow the order<svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="M12 3v17M5 13l7 7 7-7"/></svg></a>
-<a class="link" href="https://github.com/SebastianAbeSantoso/Nyatet" target="_blank" rel="noopener"><svg class="hub" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .7a11.6 11.6 0 0 0-3.67 22.6c.58.11.79-.25.79-.56v-2.16c-3.25.71-3.93-1.39-3.93-1.39-.53-1.35-1.3-1.71-1.3-1.71-1.06-.73.08-.71.08-.71 1.18.09 1.8 1.21 1.8 1.21 1.04 1.79 2.73 1.27 3.4.97.11-.75.41-1.27.74-1.56-2.58-.29-5.3-1.29-5.3-5.74 0-1.27.45-2.3 1.2-3.12-.12-.29-.52-1.47.12-3.06 0 0 .98-.31 3.2 1.19a11.25 11.25 0 0 1 5.82 0c2.22-1.5 3.2-1.19 3.2-1.19.64 1.59.24 2.77.12 3.06.74.82 1.19 1.85 1.19 3.12 0 4.46-2.72 5.44-5.32 5.73.42.37.79 1.08.79 2.18v3.18c0 .31.21.68.8.56A11.6 11.6 0 0 0 12 .7Z"/></svg>GitHub<svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a></div>
-</div>
-<div class="location">Lead AI/ML engineer <span>·</span> COMPFEST 18 <span>·</span> 2026</div>
+<section class="identity" id="projects">
+  <h1>Sebastian<br><span>Abe Santoso.</span></h1>
+  <p>I build offline-first apps, train language models and design games in Banjarmasin, Indonesia.</p>
+  <div class="picks" aria-label="Select a project"><a class="pick" href="#nyatet" data-project="0">
+ <svg class="pixel" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M5 2h8v2h2v8H9v2H7v2H5v-4H2V4h3Zm0 3v2h7V5Zm0 3v2h5V8Z"/></svg><strong>Nyatet</strong><small>On-device AI</small><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a><a class="pick" href="#lola-pos" data-project="1">
+ <svg class="pixel" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M3 1h10v14h-2v-2H9v2H7v-2H5v2H3Zm2 3v1h6V4Zm0 3v1h6V7Zm0 3v1h3v-1Z"/></svg><strong>Lola POS</strong><small>Android · Kotlin</small><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a><a class="pick" href="#banjarmasin" data-project="2">
+ <svg class="pixel" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M1 8h2V6h2V4h2V2h2v2h2v2h2v2h2v2h-2v4h-2v-4H9v4H7v-4H5v4H3v-4H1Zm4-1v1h6V7Z"/></svg><strong>Kenali Banjarmasin</strong><small>Web design</small><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a><a class="pick" href="#daily-grind" data-project="3">
+ <svg class="pixel" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M4 3h8v1h2v2h1v3h-2v5H3V9H1V6h1V4h2Zm1 3v3h1V6ZM9 6v3h1V6Z"/></svg><strong>Daily Grind</strong><small>Godot · Simulation</small><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a><a class="pick" href="#match" data-project="4">
+ <svg class="pixel" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M11 1h4v4h-2v2h-2v2H9v2h2v2H8v-1H6v2H4v2H1v-3h2v-2h2V9H4V7H3V5h2v2h2V5h2V3h2Z"/></svg><strong>A Match Made in Dungeon</strong><small>Game design</small><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a></div>
 </section>
-<section class="player" aria-label="Interactive order printer" id="player">
+<section class="player" aria-label="Interactive project printer" id="player">
 <div class="stage">
 <div class="paper"></div>
 <canvas id="hardware" aria-hidden="true"></canvas><canvas id="display" width="360" height="222" aria-hidden="true"></canvas>
 </div>
 <div class="controls">
-<button data-input="-1" aria-label="Previous chapter"><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="M20 12H4m7 7-7-7 7-7"/></svg></button>
-<div class="reading" aria-live="polite" aria-atomic="true"><span id="index">01 / 06</span><strong id="title">Nyatet</strong></div>
-<button data-input="1" aria-label="Next chapter"><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
+<label class="switcher"><span><small>Switch project</small><span id="selected"></span></span><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg><select id="switch" aria-label="Switch project">
+<option value="">All projects</option>
+<option value="nyatet">Nyatet</option><option value="lola-pos">Lola POS</option><option value="banjarmasin">Kenali Banjarmasin</option><option value="daily-grind">Daily Grind</option><option value="match">A Match Made in Dungeon</option>
+</select></label>
+<button data-input="-1" aria-label="Previous project"><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="M20 12H4m7 7-7-7 7-7"/></svg></button>
+<label class="reading"><span id="index"></span><strong id="title" aria-live="polite">Project previews</strong><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+<select id="chapter" aria-label="Jump to chapter">
+<option value="0">1. Overview</option><option value="1">2. Problem</option><option value="2">3. Approach</option><option value="3">4. Try it</option><option value="4">5. Tradeoffs</option><option value="5">6. Result</option>
+</select></label>
+<a class="launch" href="#projects">Project previews</a>
+<button data-input="1" aria-label="Next project"><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
 </div>
 </section>
-<section class="chapter" id="problem" aria-label="The problem"><h2>One message, three possible orders.</h2>
+<article class="study" data-case="nyatet">
+   <section class="intro" id="nyatet">
+    <div class="copy">
+    <a href="#projects" class="home-link"><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="M20 12H4m7 7-7-7 7-7"/></svg> All projects</a>
+    <h2 class="case-title">Nyatet</h2>
+    <p><strong>50 risoles. Which kind?</strong> I led the AI work on an offline parser that turns WhatsApp messages into draft orders for a kitchen in Banjarmasin.</p>
+    <div class="actions"><a class="primary" href="#nyatet/problem">Follow the process<svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="M12 3v17M5 13l7 7 7-7"/></svg></a><a class="link" href="https://github.com/SebastianAbeSantoso/Nyatet" target="_blank" rel="noopener">View code<svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a></div>
+    </div>
+    <div class="location">Lead AI/ML engineer · COMPFEST <span>·</span> 2026</div>
+   </section>
+   <section class="chapter" id="nyatet/problem" aria-label="Problem">
+     <h2>One message, three possible orders.</h2>
  <p>A home kitchen in Banjarmasin sells risoles, savory filled rolls. Customers can order them uncooked, fried or frozen. A seller who guesses wrong could prepare all 50 the wrong way.</p>
  <blockquote lang="id">Pesan resoles 50 biji</blockquote>
  <p>Regulars write in a mix of Indonesian and Banjarese. In one annotated sample, 14 of 29 orders left out the product entirely. The seller had to copy orders by hand and ask customers about the gaps.</p>
  <p>A form could require every field, but it would make regulars change how they order. Our goal was to keep the chat, copy what was clear and ask only about missing details.</p>
- <a class="link" href="https://github.com/SebastianAbeSantoso/Nyatet/blob/14bc7f9da2e6c955ea3af7723b1bbb17a24dacd7/README.md#the-problem" target="_blank" rel="noopener">Read the field notes<svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a></section><section class="chapter" id="design" aria-label="The pipeline"><h2>Separate reading from deciding.</h2>
+ <a class="link" href="https://github.com/SebastianAbeSantoso/Nyatet/blob/14bc7f9da2e6c955ea3af7723b1bbb17a24dacd7/README.md#the-problem" target="_blank" rel="noopener">Read the field notes<svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+   </section><section class="chapter" id="nyatet/design" aria-label="Approach">
+     <h2>Separate reading from deciding.</h2>
  <p>The shop needed to process orders offline without paying for each request. Once a message is on the device, three steps turn it into a draft.</p>
  <ol><li><strong>Find the words.</strong> An IndoBERT Lite model marks the original text for the item, quantity, unit, variant and references such as “the usual.”</li>
  <li><strong>Do the arithmetic.</strong> Rules normalize local units and handle packs. Two boxes of ten become 20 pieces.</li>
@@ -54,22 +76,28 @@
  <details class="method"><summary>Why use a tagger over a generative model?<svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></summary>
  <p>A tagger marks words already in the message. It can mislabel a word, but it can’t invent a new one. That matters when the wrong word could change a whole batch.</p>
  <p>In our first comparison, Sahabat-AI 8B scored 0.856 F1 against Lite’s 0.837. It also produced ten spans absent from the input and took about 8 GB of storage. We ran that baseline once with no prompt tuning. The storage gap mattered more to us than the small score difference.</p></details>
- <a class="link" href="https://github.com/SebastianAbeSantoso/Nyatet/blob/14bc7f9da2e6c955ea3af7723b1bbb17a24dacd7/serving/inference/resolver.py" target="_blank" rel="noopener">Inspect the matcher<svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a></section><section class="chapter" id="order" aria-label="Try an order"><h2>What if the buyer adds one word?</h2>
+ <a class="link" href="https://github.com/SebastianAbeSantoso/Nyatet/blob/14bc7f9da2e6c955ea3af7723b1bbb17a24dacd7/serving/inference/resolver.py" target="_blank" rel="noopener">Inspect the matcher<svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+   </section><section class="chapter" id="nyatet/example" aria-label="Try it">
+     <h2>What if the buyer adds one word?</h2>
  <p>Try the same order with a preparation method. Watch the product code on the receipt as the catalog narrows to a single match.</p>
- <fieldset><legend>Preparation</legend><div class="options"><label><input type="radio" name="variant" value="0" checked>Unspecified</label><label><input type="radio" name="variant" value="1" >Uncooked</label><label><input type="radio" name="variant" value="2" >Fried</label><label><input type="radio" name="variant" value="3" >Frozen</label></div></fieldset>
- <div class="receipt" aria-live="polite" aria-atomic="true"><p id="message" lang="id">Pesan resoles 50 biji</p><strong id="result">50 pieces · Three matches. Ask which kind.</strong></div>
+ <fieldset><legend>Preparation</legend><div class="options"><label><input type="radio" name="nyatet-choice" value="0" checked>Unspecified</label><label><input type="radio" name="nyatet-choice" value="1" >Uncooked</label><label><input type="radio" name="nyatet-choice" value="2" >Fried</label><label><input type="radio" name="nyatet-choice" value="3" >Frozen</label></div></fieldset>
+ <div class="receipt" aria-live="polite" aria-atomic="true"><p class="message" lang="id">Pesan resoles 50 biji</p><strong class="result">50 pieces · Three matches. Ask which kind.</strong></div>
  <button class="link preview" type="button">Preview ticket<svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
  <small>This replay uses four checked examples. Each choice replaces the entire message. The prototype has no chat history.</small>
  <details class="method"><summary>How the matcher decides<svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></summary>
  <p>For this order, the catalog returns three candidates when the buyer omits the preparation. The resolver assigns a score of ⅓, leaves the product code empty and sets <code>needs_clarification</code> to <code>variant</code>.</p>
  <p>Adding “goreng” leaves one match, RSL-GRG. The score becomes 1. This score describes the catalog match. It says nothing about whether the model read the words correctly.</p></details>
- <a class="link" href="https://github.com/SebastianAbeSantoso/Nyatet/blob/14bc7f9da2e6c955ea3af7723b1bbb17a24dacd7/tests/test_order_pipeline.py" target="_blank" rel="noopener">See the test cases<svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a></section><section class="chapter" id="tradeoffs" aria-label="Model choice"><h2>Why keep the slower model?</h2>
+ <a class="link" href="https://github.com/SebastianAbeSantoso/Nyatet/blob/14bc7f9da2e6c955ea3af7723b1bbb17a24dacd7/tests/test_order_pipeline.py" target="_blank" rel="noopener">See the test cases<svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+   </section><section class="chapter" id="nyatet/tradeoffs" aria-label="Tradeoffs">
+     <h2>Why keep the slower model?</h2>
  <p>Speed matters at the counter. So does leaving ordinary chat alone. The fastest model flagged 16 of 41 non-orders. The 11 MB model flagged five.</p>
  <table><caption>81 real messages · One seller</caption><thead><tr><th>Model</th><th>MB</th><th>ms</th><th>F1</th><th>False hits</th></tr></thead>
  <tbody><tr><th scope="row">Base</th><td>118.80</td><td>24.0</td><td>0.8378</td><td>5/41</td></tr><tr class="picked"><th scope="row">Lite</th><td>11.00</td><td>21.6</td><td>0.8365</td><td>5/41</td></tr><tr><th scope="row">Distilled</th><td>25.45</td><td>2.4</td><td>0.6917</td><td>16/41</td></tr></tbody></table>
  <p>We chose Lite. Its score was effectively tied with the much larger base model. We exported it to ONNX and quantized the weights to 8 bits for local use.</p>
  <details class="method"><summary>How we measured<svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></summary><p>We split 60 conversations into 45 for development and 15 for evaluation so messages from a single conversation stayed together. Training examples were synthetic. The test set contained 40 messages with labeled text and 41 negatives. F1 balances precision and recall for exact text spans. It measures text extraction. A correct order also requires matching those words to the right catalog entry. Timing is the median on one Kaggle CPU thread. Phone latency remains unmeasured.</p></details>
- <a class="link" href="https://github.com/SebastianAbeSantoso/Nyatet/blob/14bc7f9da2e6c955ea3af7723b1bbb17a24dacd7/docs/RESULTS.md" target="_blank" rel="noopener">Read the benchmarks<svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a></section><section class="chapter" id="outcome" aria-label="The result"><h2>A draft the seller can check.</h2>
+ <a class="link" href="https://github.com/SebastianAbeSantoso/Nyatet/blob/14bc7f9da2e6c955ea3af7723b1bbb17a24dacd7/docs/RESULTS.md" target="_blank" rel="noopener">Read the benchmarks<svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+   </section><section class="chapter" id="nyatet/outcome" aria-label="Result">
+     <h2>A draft the seller can check.</h2>
  <p>The working prototype keeps the quantity and unit. When the preparation is missing, it leaves the product code blank and flags the question for the seller. A complete order can go straight to review.</p>
  <p>There’s a limit. Variant extraction scored 0.583 F1, compared with 0.932 for quantities. Orders split across messages and recurring schedules still need a human.</p>
  <h3>Would it save the shop time?</h3>
@@ -79,29 +107,102 @@
  <p>A pilot should include a second seller with a broader menu. This kitchen usually sells one product, so defaulting to that product can hide errors that another shop would notice.</p></details>
  <h3>What I’d reuse</h3>
  <p>On a delivery note, I’d keep the same split. Extract the words the customer wrote, match them to known records and leave the final call to a person when several records fit.</p>
- <a class="link" href="#projects">More projects<svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="M12 3v17M5 13l7 7 7-7"/></svg></a></section>
+<div class="handoff"><a class="link" href="#projects">All projects</a><a class="link" href="#lola-pos">Next · Lola POS<svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a></div>
+   </section>
+  </article><article class="study" data-case="lola-pos">
+   <section class="intro" id="lola-pos">
+    <div class="copy">
+    <a href="#projects" class="home-link"><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="M20 12H4m7 7-7-7 7-7"/></svg> All projects</a>
+    <h2 class="case-title">Lola POS</h2>
+    <p><strong>Can the queue keep moving offline?</strong> I built a checkout app for food sellers who take orders on one phone. Every sale starts in a local database.</p>
+    <div class="actions"><a class="primary" href="#lola-pos/problem">Follow the process<svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="M12 3v17M5 13l7 7 7-7"/></svg></a><a class="link" href="https://github.com/SebastianAbeSantoso/Project-Lola" target="_blank" rel="noopener">View code<svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a></div>
+    </div>
+    <div class="location">Solo developer · Kotlin <span>·</span> 2025</div>
+   </section>
+   <section class="chapter" id="lola-pos/problem" aria-label="Problem">
+     <h2>A lunch rush on one phone.</h2><p>The connection drops halfway through a shift at a warung in Banjarmasin. If the cashier has to switch to paper, the owner has another job that evening. Every handwritten sale has to make it back into the day’s totals.</p><p>The owner uses those numbers to plan tomorrow’s portions. Keeping the queue moving and preserving the day’s record both matter. A local register solves the first problem, but a lost phone could still erase the second.</p>
+   </section><section class="chapter" id="lola-pos/design" aria-label="Approach">
+     <h2>Write the sale on the phone first.</h2><p>The checkout records the cashier and shift with each order. Android’s Room library writes the record to SQLite. The rest of the app reads from that local database.</p><p>Firestore holds a backup. Restoring on a replacement phone is an explicit action that replaces the local database. There’s no background process merging someone else’s version of the register.</p>
+   </section><section class="chapter" id="lola-pos/example" aria-label="Try it">
+     <h2>Where is the sale now?</h2><p>Follow a single sale through a lost connection or a remote write. Each example starts with the same order. Change the network outcome and check which copy the seller can rely on.</p><fieldset><legend>Checkout scenario</legend><div class="options"><label><input type="radio" name="lola-pos-choice" value="0" checked>New order</label><label><input type="radio" name="lola-pos-choice" value="1" >Offline sale</label><label><input type="radio" name="lola-pos-choice" value="2" >Backup succeeds</label><label><input type="radio" name="lola-pos-choice" value="3" >Backup fails</label></div></fieldset>
+ <div class="receipt" aria-live="polite" aria-atomic="true"><p class="message">Lunch order</p><strong class="result">The cashier is ready to record the sale.</strong></div>
+ <button class="link preview" type="button">Preview ticket<svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button><small>Illustrative checkout states. This page never writes to a shop database or processes a payment.</small>
+   </section><section class="chapter" id="lola-pos/tradeoffs" aria-label="Tradeoffs">
+     <h2>A smaller promise for backups.</h2><p>Two live tills would need a rule for conflicting edits. That complexity buys little for a seller sharing one device across shifts. One-way backup keeps the checkout path simple.</p><p>The compromise shows up when a remote write fails. The local record survives, but the current implementation has no separate queue for retrying a hard failure. An offline sale and a recoverable backup are different milestones.</p>
+   </section><section class="chapter" id="lola-pos/outcome" aria-label="Result">
+     <h2>A working pre-release checkout.</h2><p>The release build and Android App Bundle passed the project’s build checks. All 34 recorded unit tests passed. Most of that coverage is in forecasting, so it gives little assurance about restore behavior.</p><p>My next test would record sales offline, reconnect, then restore to a second phone. I’d reconcile order IDs and totals before trusting it with a seller’s records. The rewritten backup and image paths still need device testing.</p><a class="link" href="https://github.com/SebastianAbeSantoso/Project-Lola" target="_blank" rel="noopener">View code<svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a><div class="handoff"><a class="link" href="#projects">All projects</a><a class="link" href="#banjarmasin">Next · Banjarmasin<svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a></div>
+   </section>
+  </article><article class="study" data-case="banjarmasin">
+   <section class="intro" id="banjarmasin">
+    <div class="copy">
+    <a href="#projects" class="home-link"><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="M20 12H4m7 7-7-7 7-7"/></svg> All projects</a>
+    <h2 class="case-title">Kenali Banjarmasin</h2>
+    <p><strong>How do you show a city on a phone?</strong> I led a team of three building a guide to my hometown for BytesFest. We wanted people to explore the city at their own pace.</p>
+    <div class="actions"><a class="primary" href="#banjarmasin/problem">Follow the process<svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="M12 3v17M5 13l7 7 7-7"/></svg></a><a class="link" href="https://github.com/SebastianAbeSantoso/BytesFestWebDesign" target="_blank" rel="noopener">View code<svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a></div>
+    </div>
+    <div class="location">Team lead · BytesFest <span>·</span> 2025</div>
+   </section>
+   <section class="chapter" id="banjarmasin/problem" aria-label="Problem">
+     <h2>A visitor has a few seconds.</h2><p>A visitor might recognize a photo of Pasar Terapung without knowing the market’s name. A resident looking for a particular landmark has the opposite problem. The same page needs to support browsing and direct selection.</p><p>We chose five sights for the main gallery and gave food its own space. As team lead, I needed these parts to feel like one guide on a phone as well as a laptop.</p>
+   </section><section class="chapter" id="banjarmasin/design" aria-label="Approach">
+     <h2>Keep one place in focus.</h2><p>The gallery keeps a single slide index. Selecting a thumbnail or pressing an arrow updates the main slide, its thumbnail and the visible count together.</p><p>A separate stack presents local dishes. Its layout adapts to the screen width, so selecting food doesn’t disturb the visitor’s place in the gallery.</p>
+   </section><section class="chapter" id="banjarmasin/example" aria-label="Try it">
+     <h2>Jump between landmarks.</h2><p>Pick a destination out of sequence. The printer shows its position in the original five-slide gallery. The same selection should drive the title, thumbnail and main image.</p><fieldset><legend>Choose a destination</legend><div class="options"><label><input type="radio" name="banjarmasin-choice" value="0" checked>Floating market</label><label><input type="radio" name="banjarmasin-choice" value="1" >Sasirangan</label><label><input type="radio" name="banjarmasin-choice" value="2" >Traditional house</label><label><input type="radio" name="banjarmasin-choice" value="3" >Island</label></div></fieldset>
+ <div class="receipt" aria-live="polite" aria-atomic="true"><p class="message">Pasar Terapung</p><strong class="result">Open the guide on the floating market. The first image and thumbnail are selected.</strong></div>
+ <button class="link preview" type="button">Preview ticket<svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button><small>This sample shows four stops from the gallery. The last stop demonstrates where the sequence wraps.</small>
+   </section><section class="chapter" id="banjarmasin/tradeoffs" aria-label="Tradeoffs">
+     <h2>Motion competes with reading.</h2><p>Automatic movement reveals that there is more to see. It can also move a landmark away while a visitor is reading. The gallery pauses on mouse hover and provides arrow and thumbnail navigation.</p><p>Hover offers little help on a phone. I’d add a visible pause control, then check whether people can stop on a destination and return to it without fighting the timer.</p>
+   </section><section class="chapter" id="banjarmasin/outcome" aria-label="Result">
+     <h2>A responsive city guide.</h2><p>Wasaka WebDev submitted the guide to the BytesFest website design competition. I led the three-person team. The entry includes a landmark gallery, regional food cards and a layered introduction.</p><p>The entry documents what we shipped. To assess usability, I’d ask visitors to find a specific landmark on a phone, explore a dish and return to the same place. I’d record missed taps and lost selections.</p><a class="link" href="https://github.com/SebastianAbeSantoso/BytesFestWebDesign" target="_blank" rel="noopener">View code<svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a><div class="handoff"><a class="link" href="#projects">All projects</a><a class="link" href="#daily-grind">Next · Daily Grind<svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a></div>
+   </section>
+  </article><article class="study" data-case="daily-grind">
+   <section class="intro" id="daily-grind">
+    <div class="copy">
+    <a href="#projects" class="home-link"><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="M20 12H4m7 7-7-7 7-7"/></svg> All projects</a>
+    <h2 class="case-title">Daily Grind</h2>
+    <p><strong>Where did the bakery’s money go?</strong> I built a bakery simulation in Godot where taking an order, collecting payment and repaying a loan all draw on the same cash balance.</p>
+    <div class="actions"><a class="primary" href="#daily-grind/problem">Follow the process<svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="M12 3v17M5 13l7 7 7-7"/></svg></a><a class="link" href="https://innovation.pidi.id/inovasi/daily-grind-game-edukasi-simulasi-wirausaha-bakery-untuk-literasi-finansial-umkm" target="_blank" rel="noopener">Project page<svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a></div>
+    </div>
+    <div class="location">Solo developer · Godot <span>·</span> 2026</div>
+   </section>
+   <section class="chapter" id="daily-grind/problem" aria-label="Problem">
+     <h2>A busy bakery can still run short.</h2><p>The player buys supplies, bakes bread and serves a queue while a loan payment looms. A high sales total can look reassuring even when very little cash is available for the next day.</p><p>As the solo developer, I wanted players to see how a decision at the counter affects the ledger that evening. The payment method gave me a small, repeatable example.</p>
+   </section><section class="chapter" id="daily-grind/design" aria-label="Approach">
+     <h2>Follow a sale into the ledger.</h2><p>The Godot customer script carries a pending price into checkout. For cash, the full price enters the till. For a digital QRIS payment, the game calculates a fee before crediting the balance.</p><p>The simulation records the payment method, fee and daily revenue separately. That makes it possible to trace the change in cash back to a single customer.</p>
+   </section><section class="chapter" id="daily-grind/example" aria-label="Try it">
+     <h2>Compare two payments.</h2><p>Use the same Rp 600,000 sale with cash and QRIS, then try the threshold. In this game, digital transactions above Rp 500,000 incur a fee of 0.3% of the full sale.</p><fieldset><legend>Sample sale in the game</legend><div class="options"><label><input type="radio" name="daily-grind-choice" value="0" checked>No sale</label><label><input type="radio" name="daily-grind-choice" value="1" >Cash · 600k</label><label><input type="radio" name="daily-grind-choice" value="2" >QRIS · 500k</label><label><input type="radio" name="daily-grind-choice" value="3" >QRIS · 600k</label></div></fieldset>
+ <div class="receipt" aria-live="polite" aria-atomic="true"><p class="message">Before checkout</p><strong class="result">No sale has been added to the day’s revenue.</strong></div>
+ <button class="link preview" type="button">Preview ticket<svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button><small>These are illustrative game amounts using the simulation’s own fee rule. The examples omit tips, production costs and debt.</small>
+   </section><section class="chapter" id="daily-grind/tradeoffs" aria-label="Tradeoffs">
+     <h2>A faster queue or a bigger margin?</h2><p>Cash takes time at the counter. Digital checkout can save time, but a fee can shrink the amount that lands in the till. Which matters more depends on how many customers are waiting.</p><p>The threshold keeps the comparison legible. It also creates a discontinuity. A useful test is to try amounts just below and above it and check whether players understand the change.</p>
+   </section><section class="chapter" id="daily-grind/outcome" aria-label="Result">
+     <h2>A playable business simulation.</h2><p>Daily Grind reached the national top 480 at PIDI 4.0 × DIGDAYA 2026. The game connects production, service and the nightly ledger in a single day.</p><p>A placement doesn’t tell me what players learned. I’d ask them to predict the next closing balance before seeing the ledger, then check whether they can explain a difference between sales and available cash.</p><a class="link" href="https://innovation.pidi.id/inovasi/daily-grind-game-edukasi-simulasi-wirausaha-bakery-untuk-literasi-finansial-umkm" target="_blank" rel="noopener">Project page<svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a><div class="handoff"><a class="link" href="#projects">All projects</a><a class="link" href="#match">Next · Match Made<svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a></div>
+   </section>
+  </article><article class="study" data-case="match">
+   <section class="intro" id="match">
+    <div class="copy">
+    <a href="#projects" class="home-link"><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="M20 12H4m7 7-7-7 7-7"/></svg> All projects</a>
+    <h2 class="case-title">A Match Made in Dungeon</h2>
+    <p><strong>How much can a player remember under pressure?</strong> I designed levels for A Match Made in Dungeon with Wasaka Games. The challenge was making memory matter when an enemy was about to attack.</p>
+    <div class="actions"><a class="primary" href="#match/problem">Follow the process<svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="M12 3v17M5 13l7 7 7-7"/></svg></a><a class="link" href="https://wasakagames.itch.io/a-match-made-in-dungeon" target="_blank" rel="noopener">Play game<svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a></div>
+    </div>
+    <div class="location">Level designer · Wasaka Games <span>·</span> 2025</div>
+   </section>
+   <section class="chapter" id="match/problem" aria-label="Problem">
+     <h2>One more card before the attack.</h2><p>A player remembers two swords and two hearts. The swords are enough to attack, but the hearts are one short of a heal. An enemy move is approaching. Is there time to search?</p><p>My job as a level designer was to make the pressure readable. The player needs enough information to choose a risk instead of turning cards at random.</p>
+   </section><section class="chapter" id="match/design" aria-label="Approach">
+     <h2>Design around the next decision.</h2><p>The game combines a memory board with an enemy that acts at intervals. Ordinary matches take a pair. Some special effects need three cards.</p><p>Those rules give a level designer two ways to change the challenge. One is how much the player needs to remember. The other is how long the player has to act on that memory.</p>
+   </section><section class="chapter" id="match/example" aria-label="Try it">
+     <h2>Which sets are complete?</h2><p>Compare a sword pair with two hearts, then add a third heart. The count changes which action is available before the next enemy move.</p><fieldset><legend>Choose a set of cards</legend><div class="options"><label><input type="radio" name="match-choice" value="0" checked>No match</label><label><input type="radio" name="match-choice" value="1" >Two swords</label><label><input type="radio" name="match-choice" value="2" >Two hearts</label><label><input type="radio" name="match-choice" value="3" >Three hearts</label></div></fieldset>
+ <div class="receipt" aria-live="polite" aria-atomic="true"><p class="message">Unmatched cards</p><strong class="result">The player still needs a matching set to trigger an effect.</strong></div>
+ <button class="link preview" type="button">Preview ticket<svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button><small>This is a small illustration of the matching rules. The full game includes board position and enemy timing.</small>
+   </section><section class="chapter" id="match/tradeoffs" aria-label="Tradeoffs">
+     <h2>Give the player a reason to risk a turn.</h2><p>Making every effect a pair would simplify the rules. Requiring a third heart makes recovery depend on more knowledge of the board. That creates a choice between using a known attack and searching for a heal.</p><p>The danger is making a missed heal feel arbitrary. I’d watch whether a new player can explain why a pair of hearts failed before I increased the pressure.</p>
+   </section><section class="chapter" id="match/outcome" aria-label="Result">
+     <h2>A student top-ten finish.</h2><p>Wasaka Games reached the student top 10 at GAMESEED 2025. I primarily designed levels. I also drew early prototypes to help the art team. The final artwork is theirs.</p><p>I’d use playtests to separate memory mistakes from unclear rules. If a player knows they need three hearts but can’t find the last one, the level poses a challenge. If they expected a pair to work, the tutorial needs attention.</p><a class="link" href="https://wasakagames.itch.io/a-match-made-in-dungeon" target="_blank" rel="noopener">Play game<svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a><div class="handoff"><a class="link" href="#projects">All projects</a><a class="link" href="#nyatet">Next · Nyatet<svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a></div>
+   </section>
+  </article>
 </div>
-<section class="catalog wrap" id="projects"><h2>More projects</h2><div><details class="project" data-name="Lola POS" data-type="Software">
-    <summary><span class="num">01</span><strong>Lola POS</strong><span class="type">Software</span><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="M5 12h14m-7-7v14"/></svg></summary>
-    <div class="note"><p class="credit">Solo developer · Kotlin · 2025</p><p>A checkout app for small food businesses. Every sale goes to SQLite on the seller’s phone, so a bad connection won’t stop the queue.</p>
-    <div><a class="link" href="https://github.com/SebastianAbeSantoso/Project-Lola" target="_blank" rel="noopener">View source<svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a></div></div>
-   </details><details class="project" data-name="Read’em" data-type="Software">
-    <summary><span class="num">02</span><strong>Read’em</strong><span class="type">Software</span><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="M5 12h14m-7-7v14"/></svg></summary>
-    <div class="note"><p class="credit">Kotlin · Jetpack Compose · 2025</p><p>A reading app with swipeable stories. Reading earns points that you can spend dressing a character, one layer at a time.</p>
-    <div><a class="link" href="https://github.com/SebastianAbeSantoso/Read-em" target="_blank" rel="noopener">View source<svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a></div></div>
-   </details><details class="project" data-name="Kenali Banjarmasin" data-type="Software">
-    <summary><span class="num">03</span><strong>Kenali Banjarmasin</strong><span class="type">Software</span><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="M5 12h14m-7-7v14"/></svg></summary>
-    <div class="note"><p class="credit">Team lead · BytesFest · 2025</p><p>A web design competition entry about my hometown. I led a three-person team building a responsive guide to Banjarmasin.</p>
-    <div><a class="link" href="https://github.com/SebastianAbeSantoso/BytesFestWebDesign" target="_blank" rel="noopener">View source<svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a></div></div>
-   </details><details class="project" data-name="Daily Grind" data-type="Game dev">
-    <summary><span class="num">04</span><strong>Daily Grind</strong><span class="type">Game dev</span><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="M5 12h14m-7-7v14"/></svg></summary>
-    <div class="note"><p class="credit">Solo developer · Godot · 2026</p><p>Run a bakery on borrowed money. While the bread rises, you’re balancing customer orders, cash on hand and the next loan payment. Demo password “daily bread”.</p>
-    <div><a class="link" href="https://innovation.pidi.id/inovasi/daily-grind-game-edukasi-simulasi-wirausaha-bakery-untuk-literasi-finansial-umkm" target="_blank" rel="noopener">Project page<svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a></div></div>
-   </details><details class="project" data-name="A Match Made in Dungeon" data-type="Game dev">
-    <summary><span class="num">05</span><strong>A Match Made in Dungeon</strong><span class="type">Game dev</span><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="M5 12h14m-7-7v14"/></svg></summary>
-    <div class="note"><p class="credit">Level designer · Wasaka Games · 2025</p><p>A dungeon fight played from memory — match two swords to attack or three hearts to heal while watching the enemy’s next move. I mainly designed the levels, and drew prototype art as a junior artist to help the main artists (none of my prototype art was used in the final game).</p>
-    <div><a class="link" href="https://wasakagames.itch.io/a-match-made-in-dungeon" target="_blank" rel="noopener">Play game<svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a></div></div>
-   </details></div></section>
 <section id="credentials"><div class="wrap qualifications"><h2>Credentials</h2><div><article><div><small>Microsoft · Certification</small><h3>Azure AI Engineer Associate</h3></div><a class="link" href="https://learn.microsoft.com/api/credentials/share/en-us/SebastianAbe-4918/D030BFC60DF7D9AA?sharingId=2B964C5478947C59" target="_blank" rel="noopener">Verify<svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a></article><article><div><small>Cisco Networking Academy · Digital badge</small><h3>Data Analytics Essentials</h3></div><a class="link" href="https://www.credly.com/org/cisco/badge/data-analytics-essentials" target="_blank" rel="noopener">Badge criteria<svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a></article><article><div><small>Starfield Labs · Participation</small><h3>AMD Developer Hackathon: ACT III</h3></div><a class="link" href="https://starfieldlabs.ai/certificates/SL-ZM59-VR5J-WFYX" target="_blank" rel="noopener">Verify<svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a></article>
 <a class="link" href="../work.html#section-credentials">All credentials<svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a></div></div></section>
 </main>
@@ -112,8 +213,8 @@
 </div></footer>
 <dialog aria-labelledby="ticketTitle">
  <form method="dialog"><button aria-label="Close ticket" class="close"><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="M5 12h14m-7-7v14"/></svg></button></form>
- <h2 id="ticketTitle">Nyatet</h2><p>Sample order · Seller review</p>
- <blockquote lang="id" id="slipText"></blockquote>
- <dl><dt>Item</dt><dd>Risol</dd><dt>Quantity</dt><dd>50 pieces</dd><dt>Preparation</dt><dd id="prep"></dd><dt>Product code</dt><dd id="sku"></dd></dl>
+ <h2 id="ticketTitle"></h2><p id="slipLabel"></p>
+ <blockquote id="slipText"></blockquote>
+ <dl id="fields"></dl>
  <strong id="verdict"></strong><button class="primary" id="print">Print ticket</button>
 </dialog></body></html>
