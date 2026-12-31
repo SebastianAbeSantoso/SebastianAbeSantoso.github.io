@@ -80,7 +80,7 @@ export function installInterface() {
     if (
       !external &&
       !mail &&
-      !/^(?:index\.html|work\.html|boat\/|\.\.\/(?:work\.html\?from=boat)?)?(?:#.*)?$/.test(target)
+      !/^(?:index\.html|work\.html|boat\/|\.\.\/(?:work\.html\?from=boat|tech\/)?)?(?:#.*)?$/.test(target)
     )
       return
     event.preventDefault()

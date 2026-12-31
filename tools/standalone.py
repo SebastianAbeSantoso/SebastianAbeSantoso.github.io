@@ -18,6 +18,9 @@ files = {p.as_posix(): uri(p.as_posix()) for root in ['assets','art']
          for p in sorted(Path(root).rglob('*')) if p.suffix in ['.png','.jpg','.jpeg','.webp','.bin'] and p.stem not in ['wide','tall']}
 css = re.sub(r'url\([\x22\x27]?([^\x22\x27)]+)[\x22\x27]?\)',lambda m:'url('+uri(m[1])+')', Path('styles.css').read_text(encoding='utf-8'))
 html = Path('boat/index.html').read_text(encoding='utf-8').replace('../', '').replace('work.html?from=boat', 'work.html').replace('<button type="button" role="link" data-to="" class="toDesk">Desk</button>', '').replace('</head>','<style>'+Path('folio.css').read_text(encoding='utf-8')+'</style></head>')
+# The portable boat has no separate technical site.
+html = html.replace('<button type="button" role="link" data-to="tech/">Tech</button>', '')
+html = html.replace('app.js?v=editions', 'app.js')
 html = re.sub(r'<link rel="stylesheet" href="styles.css"\s*/?>', lambda _:'<style>'+css+'</style><script>window.FILES='+json.dumps(files)+'</script>', html)
 html = html.replace('<link rel="stylesheet" href="src/console/controls.css" />', '<style>'+Path('src/console/controls.css').read_text(encoding='utf-8')+'</style>')
 html = re.sub(r'<link rel="preload"[^>]*>', '', html)

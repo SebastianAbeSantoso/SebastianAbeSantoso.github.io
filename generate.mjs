@@ -43,3 +43,23 @@ fs.writeFileSync(
     '</main><script src="list.js"></script></body></html>',
 )
 fs.unlinkSync('.make-index.mjs')
+// Keep the technical case study readable before WebGL starts or if scripts are blocked.
+await build({
+  entryPoints: ['src/tech/view.js'],
+  bundle: true,
+  platform: 'node',
+  format: 'esm',
+  outfile: '.make-tech.mjs',
+})
+try {
+  const { page } = await import('./.make-tech.mjs')
+  fs.writeFileSync('tech/index.html', page())
+} finally {
+  fs.unlinkSync('.make-tech.mjs')
+}
+await build({
+  entryPoints: ['src/tech/main.js'],
+  bundle: true,
+  minify: true,
+  outfile: 'tech/player.js',
+})
