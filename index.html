@@ -31,6 +31,7 @@
       </a>
       <button id="back" hidden><i data-i="back"></i>Back to desk</button>
       <nav aria-label="Portfolio">
+        <button id="showDesk" aria-label="Explore desk">Explore desk</button>
         <a href="work.html" aria-label="Work index"><i data-i="grid"></i>Work index</a>
         <a href="boat/" aria-label="Visit the boat" title="Visit the boat"
           ><i data-i="boat"></i><span>Boat</span></a
@@ -60,9 +61,9 @@
           </div>
         </div>
         <div id="modes" role="group" aria-label="Modeling stages">
-          <button data-mode="concept"><i data-i="pencil"></i>Concept</button>
+          <button data-mode="concept" aria-pressed="true"><i data-i="pencil"></i>Concept</button>
           <button data-mode="mesh"><i data-i="cube"></i>Mesh</button>
-          <button data-mode="texture" aria-pressed="true"><i data-i="color"></i>Texture</button>
+          <button data-mode="texture"><i data-i="color"></i>Texture</button>
           <button data-mode="rig"><i data-i="rig"></i>Rig</button>
           <button data-mode="animate"><i data-i="play"></i>Animate</button>
         </div>
@@ -75,7 +76,15 @@
             Reset
           </button>
         </div>
-        <button id="motion" hidden></button>
+        <div id="player" role="group" aria-label="Animation clips" hidden>
+          <button id="motion" aria-label="Pause motion"></button>
+          <button data-clip="walk">Walk</button>
+          <button data-clip="run">Run</button>
+          <button data-clip="fight">Fight</button>
+          <button data-clip="wave">Wave</button>
+          <button data-clip="break" hidden>Breakdance</button>
+        </div>
+        <div id="track" aria-hidden="true"></div>
       </section>
       <section id="detail" hidden aria-label="Selected work">
         <div id="details">

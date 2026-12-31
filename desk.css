@@ -30,9 +30,18 @@ body {
   background: #634232;
   color: var(--cream);
   margin: 0;
+  min-height: calc(100dvh + clamp(1800px, 348svh, 3700px));
+}
+html {
+  scrollbar-width: none;
+  overscroll-behavior-y: none;
+}
+html:has(body.inspect, body.error, dialog[open]) {
   overflow: hidden;
 }
-body,
+html::-webkit-scrollbar {
+  display: none;
+}
 #desk,
 .light {
   position: fixed;
@@ -41,7 +50,7 @@ body,
   height: 100%;
 }
 #desk {
-  touch-action: none;
+  touch-action: pan-y pinch-zoom;
   outline: 0;
   cursor: grab;
 }
@@ -243,7 +252,7 @@ body.ready #pins:not([inert]) {
 #hint,
 #modes,
 .browse,
-#motion,
+#player,
 #pose {
   position: fixed;
   bottom: var(--bottom);
@@ -302,7 +311,7 @@ h1 {
 }
 #modes,
 .browse,
-#motion,
+#player,
 #pose {
   left: 50%;
   transform: translateX(-50%);
@@ -319,7 +328,7 @@ h1 {
     0 1px 2px #0002;
 }
 #modes button,
-#motion,
+#player,
 #pose {
   font-size: clamp(13px, 1vw, 16px);
 }
@@ -351,7 +360,7 @@ h1 {
   height: 24px;
 }
 #pose,
-#motion {
+#player {
   bottom: calc(var(--bottom) + 69px);
   padding: 10px 16px;
   gap: 12px;
@@ -530,7 +539,7 @@ body.error #desk {
     font-size: 43px;
   }
   #pose,
-  #motion {
+  #player {
     bottom: calc(var(--bottom) + 140px);
   }
   body.editing #hero,
@@ -538,7 +547,7 @@ body.error #desk {
     display: none;
   }
   body.editing #pose,
-  body.editing #motion {
+  body.editing #player {
     bottom: calc(var(--bottom) + 70px);
   }
 }
@@ -760,9 +769,9 @@ body.error #desk {
     height: 32px;
   }
   #pose,
-  #motion,
+  #player,
   body.editing #pose,
-  body.editing #motion {
+  body.editing #player {
     bottom: 62px;
   }
 }
@@ -775,4 +784,233 @@ body.error #desk {
 #screen .lb-file svg,
 #screen .lb-banner svg {
   height: auto;
+}
+
+#track {
+  position: fixed;
+  inset: auto 0 0;
+  height: 3px;
+  z-index: 6;
+  background: #21191244;
+  pointer-events: none;
+}
+#track:after {
+  content: '';
+  display: block;
+  height: 100%;
+  background: var(--amber);
+  transform-origin: left;
+  transform: scaleX(var(--travel, 0));
+}
+.overview #track,
+.error #showDesk,
+.inspect #showDesk {
+  display: none;
+}
+#showDesk {
+  font-weight: 700;
+  min-height: 40px;
+  padding: 0 15px;
+  border-radius: 32px;
+  background: #241914a6;
+  border: 1px solid #fce3bf75;
+  backdrop-filter: blur(12px);
+}
+#showDesk:hover {
+  background: #271a13d9;
+}
+#player {
+  gap: 2px;
+  padding: 4px 6px;
+  max-width: 96vw;
+}
+#player button {
+  border-radius: 26px;
+  min-height: 36px;
+  padding: 0 13px;
+  font-size: 14px;
+}
+#player [aria-pressed='true'] {
+  color: var(--coal);
+  background: #fff3df;
+}
+#player #motion {
+  color: var(--amber);
+  padding: 0 8px;
+}
+#motion svg {
+  stroke-width: 3;
+  width: 20px;
+  height: 20px;
+}
+#player [data-clip='break'][aria-pressed='true'] {
+  background: var(--amber);
+}
+body.drawing #desk {
+  cursor: default;
+}
+body.drawing #hint {
+  flex-direction: row-reverse;
+}
+body.drawing #hint svg {
+  animation: nudge 2s ease-in-out infinite;
+}
+@keyframes nudge {
+  0%,
+  60%,
+  100% {
+    transform: translateY(0);
+  }
+  25% {
+    transform: translateY(5px);
+  }
+}
+body.drawing .light {
+  background:
+    linear-gradient(#190b05b8, transparent 21%, transparent 70%, #160c07ba),
+    radial-gradient(ellipse at center, transparent 44%, #27160c47);
+}
+@media (max-width: 960px) {
+  body.editing #player {
+    bottom: calc(var(--bottom) + 70px);
+  }
+  header nav {
+    gap: 14px;
+  }
+}
+@media (max-width: 760px) {
+  header nav {
+    gap: 9px;
+  }
+  #showDesk {
+    font-size: 12px;
+    gap: 0;
+    padding: 0 11px;
+    min-height: 34px;
+  }
+  #showDesk svg {
+    display: none;
+  }
+  nav a[aria-label='Visit the boat'] {
+    display: none;
+  }
+  #player button {
+    font-size: 12px;
+    padding: 0 9px;
+  }
+  #player #motion {
+    padding: 0 5px;
+  }
+  .signature {
+    max-width: 42vw;
+  }
+  .signature small {
+    display: none;
+  }
+  body.drawing #hint span {
+    display: inline;
+  }
+}
+@media (max-width: 410px) {
+  #player button {
+    font-size: 11px;
+    padding: 0 7px;
+  }
+  #player {
+    gap: 0;
+  }
+  #light {
+    height: 30px;
+    width: 30px;
+  }
+  header nav {
+    gap: 8px;
+  }
+  #showDesk {
+    font-size: 11px;
+    padding: 0 9px;
+  }
+  .signature {
+    max-width: 36vw;
+  }
+  .signature svg {
+    display: none;
+  }
+  #hint {
+    font-size: 11px;
+  }
+}
+@media (max-height: 550px) and (orientation: landscape) {
+  body.editing #player {
+    bottom: 60px;
+  }
+  #player button {
+    min-height: 27px;
+    font-size: 12px;
+  }
+  body.drawing #hint {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  body.drawing #hint svg {
+    animation: none;
+  }
+}
+
+@media (min-width: 761px) and (max-width: 1040px) {
+  #hero h1 {
+    font-size: 39px;
+    margin-right: 4px;
+  }
+  nav {
+    gap: 13px;
+  }
+  #showDesk {
+    padding: 0 11px;
+    font-size: 13px;
+  }
+}
+@media (max-width: 960px) and (min-height: 600px) {
+  body.editing #hero {
+    display: block;
+    bottom: calc(var(--bottom) + 127px);
+  }
+  body.editing #hero .switch {
+    gap: 5px;
+  }
+  body.editing #hero h1 {
+    font-size: 28px;
+    margin-right: 6px;
+  }
+  body.editing #hero small {
+    display: none;
+  }
+  body.editing #hero button {
+    height: 30px;
+    width: 30px;
+  }
+}
+@media (max-width: 440px) and (min-height: 600px) {
+  body.editing #hero {
+    bottom: auto;
+    top: 70px;
+  }
+}
+@media (min-width: 360px) and (max-width: 760px) {
+  nav a[aria-label='Visit the boat'] {
+    display: inline-flex;
+  }
+}
+@media (max-width: 760px) and (orientation: landscape) {
+  nav a[aria-label='Work index'] {
+    font-size: 0;
+  }
+  nav a[aria-label='Work index'] svg {
+    height: 19px;
+    width: 19px;
+  }
+  #showDesk {
+    min-height: 30px;
+  }
 }

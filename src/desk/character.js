@@ -1,9 +1,12 @@
 import { T, paint, mark, random, mat, mesh } from './kit.js'
+import { stages, ramp, clamp } from './journey.mjs'
+import { garment, drape } from './cloth.mjs'
+import { poseRig } from './motion.mjs'
 import { loadFigure } from '../model.mjs'
 
 // Orthographic line studies of the actual model. Rasterize the nearest triangle
 // at each point, then draw discontinuities in depth, material and face normal.
-function sketch(groups, yaw) {
+function sketch(groups, yaw, atlas) {
   const w = 510,
     h = 860,
     n = w * h,
@@ -43,6 +46,20 @@ function sketch(groups, yaw) {
           depth[k] = z
           slot[k] = g.slot
           face[k] = light
+          // Mo Chi uses a single material. Preserve the painted eyes, hair
+          // and clothing trim in the study using UV-space value changes.
+          if (atlas) {
+            const j = (i / 3) * 2,
+              uv = g.uv
+            const U = (1 - u - v) * uv[j] + u * uv[j + 2] + v * uv[j + 4]
+            const V = (1 - u - v) * uv[j + 1] + u * uv[j + 3] + v * uv[j + 5]
+            const pixel =
+              (Math.min(atlas.height - 1, Math.floor((1 - clamp(V)) * atlas.height)) * atlas.width +
+                Math.min(atlas.width - 1, Math.floor(clamp(U) * atlas.width))) *
+              4
+            const rgb = atlas.data
+            slot[k] = (rgb[pixel] * 2 + rgb[pixel + 1] * 5 + rgb[pixel + 2]) / 8
+          }
         }
     }
   }
@@ -57,10 +74,11 @@ function sketch(groups, yaw) {
     const x = i % w,
       y = Math.floor(i / w)
     let edge = false
-    for (const j of [i + 2, i - 2, i + w * 2, i - w * 2]) {
+    const r = atlas ? 1 : 2
+    for (const j of [i + r, i - r, i + w * r, i - w * r]) {
       if (
         Math.abs(depth[i] - depth[j]) > 0.018 ||
-        slot[i] !== slot[j] ||
+        (atlas ? Math.abs(slot[i] - slot[j]) > 74 : slot[i] !== slot[j]) ||
         Math.abs(face[i] - face[j]) > 0.95
       ) {
         edge = true
@@ -69,53 +87,95 @@ function sketch(groups, yaw) {
     }
     if (edge) {
       c.globalAlpha = 0.32 + rnd() * 0.48
-      c.fillRect(x + rnd() - 1, y + rnd(), 2, 2)
+      c.fillRect(x + rnd() - 1, y + rnd(), atlas ? 1.55 : 2, atlas ? 1.55 : 2)
     } else {
       c.globalAlpha =
-        (1.8 - face[i]) * 0.068 + (slot[i] === 0 ? 0.1 : 0) + ((x + y) % 9 < 2 ? 0.095 : 0)
+        (1.8 - face[i]) * 0.068 +
+        (atlas ? (255 - slot[i]) * 0.00155 : slot[i] === 0 ? 0.1 : 0) +
+        ((x + y) % 9 < 2 ? 0.095 : 0)
       c.fillRect(x, y, 1, 1)
     }
   }
   return image
 }
-export function studySheet(data) {
-  const front = sketch(data.groups, 0),
-    side = sketch(data.groups, 1.27)
-  return paint(1400, 980, (c) => {
-    c.fillStyle = '#fff4d8'
-    c.fillRect(0, 0, 1400, 980)
-    c.fillStyle = '#997a5414'
-    for (let i = 0; i < 1400; i += 24) c.fillRect(i, 0, 1, 980)
-    for (let i = 0; i < 980; i += 24) c.fillRect(0, i, 1400, 1)
-    for (let i = 0; i < 6; i++) c.fillRect(40, 151 + i * 146, 1310, 2)
-    mark(c, 'MODEL SHEET    /    ' + data.name.toUpperCase(), 52, 81, 42, '#38393c')
-    mark(c, 'S. ABE   +   ' + data.count + ' TRIANGLES', 916, 75, 25, '#8b7259')
-    c.fillStyle = '#413b39'
-    c.fillRect(48, 108, 1305, 3)
-    c.drawImage(front, 3, 121, 460, 775)
-    c.drawImage(side, 391, 121, 460, 775)
-    c.drawImage(front, 15, 0, 470, 423, 835, 145, 500, 450)
-    c.globalAlpha = 0.15
-    c.drawImage(front, 6, 118, 461, 775)
-    c.drawImage(side, 394, 124, 461, 775)
-    c.globalAlpha = 1
-    mark(c, 'FRONT', 187, 936, 26)
-    mark(c, 'PROFILE', 560, 936, 26)
-    mark(c, '// study', 937, 655, 56, '#bc5733', 'serif', 'italic')
-    c.strokeStyle = '#bb6146'
+export function studySheet(data, texture) {
+  let atlas
+  const mo = data.name === 'Mo Chi'
+  if (mo && texture.image) {
+    const { width, height } = texture.image
+    const canvas = document.createElement('canvas')
+    canvas.width = width
+    canvas.height = height
+    const ctx = canvas.getContext('2d')
+    ctx.drawImage(texture.image, 0, 0)
+    atlas = ctx.getImageData(0, 0, width, height)
+  }
+  const front = sketch(data.groups, 0, atlas),
+    side = sketch(data.groups, 1.5, atlas)
+  const portrait = sketch(data.groups, -0.48, atlas)
+  return paint(1920, 1136, (c) => {
+    c.fillStyle = '#fff3db'
+    c.fillRect(0, 0, 1920, 1136)
+    const rnd = random(75)
+    for (let i = 0; i < 70000; i++) {
+      c.fillStyle = i % 2 ? '#7d604017' : '#fff8eb80'
+      c.fillRect(rnd() * 1920, rnd() * 1136, 1 + rnd() * 3, 1)
+    }
+    c.fillStyle = '#9c826220'
+    for (let j = 0; j < 1136; j += 27) for (let i = 0; i < 1920; i += 27) c.fillRect(i, j, 2, 2)
+    c.fillStyle = '#b66e514a'
+    for (const y of [202, 403, 606, 809, 1007]) c.fillRect(54, y, 793, 1.65)
+    mark(c, 'CHARACTER DESIGN     /     ' + (mo ? '02' : '01'), 62, 83, 31, '#a04e37')
+    mark(c, data.name, 58, 180, 94, '#3d3430', 'serif', 'italic')
+    mark(c, 'S. ABE', 694, 170, 29, '#876f5f')
+    function print(image, x, y, w, h) {
+      c.drawImage(image, x, y, w, h)
+      c.globalAlpha = 0.24
+      c.drawImage(image, x + 2, y - 2, w - 3, h + 5)
+      c.globalAlpha = 1
+    }
+    print(front, -6, 190, 492, 830)
+    print(side, 390, 190, 492, 830)
+    mark(c, 'FRONT', 177, 1070, 26)
+    mark(c, 'PROFILE', 587, 1070, 26)
+    c.fillStyle = '#e771475c'
+    c.beginPath()
+    c.arc(1484, 449, 343, 0, Math.PI * 2)
+    c.fill()
+    c.save()
+    c.translate(1416, 459)
+    c.rotate(-0.087)
+    const size = mo ? 274 : 468
+    c.drawImage(portrait, (510 - size) / 2, 0, size, size, -397, -396, 794, 794)
+    c.restore()
+    c.strokeStyle = '#af5934'
     c.lineWidth = 4
     c.beginPath()
-    c.moveTo(1203, 637)
-    c.quadraticCurveTo(1294, 606, 1270, 489)
-    c.lineTo(1253, 531)
-    c.moveTo(1270, 489)
-    c.lineTo(1295, 522)
+    c.moveTo(1699, 811)
+    c.quadraticCurveTo(1819, 802, 1812, 618)
+    c.lineTo(1788, 651)
+    c.moveTo(1812, 618)
+    c.lineTo(1829, 660)
     c.stroke()
-    mark(c, 'COLOR KEYS', 895, 779, 22)
+    mark(c, 'Color study', 1100, 932, 54, '#9f482e', 'serif', 'italic')
+    c.fillStyle = '#7749313d'
+    c.fillRect(1096, 951, 729, 2)
     data.palette.forEach((v, i) => {
+      c.save()
+      c.translate(1150 + i * 123, 1026)
+      c.rotate((rnd() - 0.5) * 0.083)
       c.fillStyle = '#' + v.toString(16).padStart(6, '0')
-      c.fillRect(893 + i * 74, 800, 68, 70)
+      c.fillRect(-54, -45, 108, 90)
+      for (let j = 0; j < 15; j++) c.fillRect(-55 + rnd() * 5, -47 + 6 * j, 105 + rnd() * 6, 6)
+      c.restore()
     })
+    for (let i = 0; i < 64; i++) {
+      c.globalAlpha = (1 - i / 64) ** 2 * 0.18
+      c.fillStyle = '#533820'
+      c.fillRect(959 - i, 0, 1, 1136)
+      c.fillRect(960 + i, 0, 1, 1136)
+    }
+    c.globalAlpha = 1
   })
 }
 
@@ -145,22 +205,33 @@ export async function character(mo, wake) {
     bones.push(b)
     return b
   }
-  const root = bone(body, 0, 0.02, 0),
-    hips = bone(root, 0, 0.34, 0)
-  const chest = bone(hips, 0, mo ? 0.715 : 0.53, 0),
-    head = bone(chest, 0, mo ? 0.833 : 0.6, mo ? -0.018 : 0)
+  const hipY = mo ? 0.473 : 0.335,
+    legZ = mo ? -0.03 : 0.026
+  const root = bone(body, 0, hipY, legZ)
+  const hips = bone(root, 0, hipY, legZ)
+  const spine = bone(hips, 0, mo ? 0.56 : 0.403, 0)
+  const chest = bone(spine, 0, mo ? 0.715 : 0.53, 0)
+  const head = bone(chest, 0, mo ? 0.833 : 0.6, mo ? -0.018 : 0)
   bone(head, 0, 0.945, 0)
   for (const s of [-1, 1]) {
     const arm = bone(chest, s * (mo ? 0.09 : 0.1), mo ? 0.78 : 0.536, mo ? -0.031 : 0.017)
     const elbow = bone(arm, s * (mo ? 0.115 : 0.155), mo ? 0.633 : 0.42, mo ? -0.03 : 0.017)
     bone(elbow, s * (mo ? 0.153 : 0.211), mo ? 0.468 : 0.348, mo ? -0.03 : 0.01)
-    const knee = bone(hips, s * 0.052, mo ? 0.23 : 0.157, 0.021)
-    bone(knee, s * 0.052, 0.032, 0.029)
-    joints.push({ arm, elbow, knee })
+    const kneeY = mo ? 0.264 : 0.172,
+      shoeY = mo ? 0.061 : 0.036
+    const thigh = bone(hips, s * (mo ? 0.055 : 0.052), hipY, legZ)
+    const knee = bone(thigh, s * (mo ? 0.061 : 0.052), kneeY, legZ)
+    const ankle = bone(knee, s * (mo ? 0.066 : 0.052), shoeY, legZ)
+    bone(ankle, ankle.position.x + s * (mo ? 0.073 : 0.052), 0.014, 0.071)
+    joints.push({ arm, elbow, thigh, knee, ankle, upper: hipY - kneeY, lower: kneeY - shoeY })
   }
+  const rig = { mo, root, hips, spine, head, joints, bones }
+  const surface = { paint: { value: 1 }, overlay: { value: 0 } }
   body.updateMatrixWorld(true)
   const pose = bones.map(() => new T.Matrix4())
-  const tex = new T.TextureLoader().load(mo ? 'art/weave.png' : 'art/eyes.webp', wake)
+  const loader = new T.TextureLoader()
+  const path = mo ? 'art/weave.png' : 'art/eyes.webp'
+  const tex = mo && loader.loadAsync ? await loader.loadAsync(path) : loader.load(path, wake)
   tex.colorSpace = T.SRGBColorSpace
   tex.magFilter = T.NearestFilter
   const skins = []
@@ -172,6 +243,9 @@ export async function character(mo, wake) {
     )
     geo.setAttribute('uv', new T.BufferAttribute(uv, 2))
     geo.computeVertexNormals()
+    const fabric = mo
+      ? garment(position)
+      : new Uint8Array(position.length / 3).fill(Number(slot === 3))
     const idx = [],
       weight = []
     function bind(a, b = a, t = 0) {
@@ -183,7 +257,7 @@ export async function character(mo, wake) {
       const x = position[i],
         u = Math.abs(x),
         y = position[i + 1]
-      const { arm, elbow, knee } = joints[+(x > 0)]
+      const { arm, elbow, thigh, knee, ankle } = joints[+(x > 0)]
       // The skirt shares a material with Mo Chi's hands. Only the outer
       // silhouette belongs to the arm, and it narrows above the wrist.
       if (mo && y > 0.44 && y < 0.826 && u > (y < 0.55 ? 0.117 : y < 0.61 ? 0.106 : 0.064)) {
@@ -195,12 +269,19 @@ export async function character(mo, wake) {
       else if (
         !mo &&
         (slot === 2 || slot === 4) &&
-        (y > 0.45 ? u > 0.088 : slot === 4 && u > 0.12 && y > 0.31)
+        (y > 0.45 ? u > 0.088 : slot === 4 && u > 0.14 && y > 0.31)
       ) {
         if (y > 0.461) bind(chest, arm, Math.min((u - 0.082) / 0.034, (0.554 - y) / 0.057))
         else bind(arm, elbow, (0.461 - y) / 0.091)
-      } else if (y < 0.34) bind(knee, hips, (y - 0.14) / 0.2)
-      else bind(hips, chest, (y - 0.34) / 0.17)
+      } else if (fabric[i / 3]) {
+        bind(hips)
+      } else if (y < hipY) {
+        const joint = mo ? 0.264 : 0.172
+        if (y < (mo ? 0.115 : 0.083))
+          bind(knee, ankle, ramp(mo ? 0.111 : 0.074, mo ? 0.055 : 0.042, y))
+        else if (y < joint + 0.043) bind(thigh, knee, ramp(joint + 0.043, joint - 0.041, y))
+        else bind(hips, thigh, ramp(hipY, hipY - 0.077, y))
+      } else bind(hips, chest, ramp(hipY, mo ? 0.654 : 0.512, y))
     }
     const color = mo ? 0xffffff : slot === 7 ? 0xffd163 : slot === 5 ? 0xffffff : palette[slot]
     const material = mat(color, {
@@ -212,25 +293,35 @@ export async function character(mo, wake) {
     skin.castShadow = true
     skin.frustumCulled = false
     body.add(skin)
-    const wire = new T.Mesh(geo, new T.MeshBasicMaterial({ color: 0xadf4e5, wireframe: true }))
+    material.userData.surface = surface
+    material.polygonOffset = true
+    material.polygonOffsetFactor = 1
+    material.polygonOffsetUnits = 1
+    const lines = new T.MeshBasicMaterial({
+      color: 0xadf4e5,
+      wireframe: true,
+      transparent: true,
+      depthWrite: false,
+    })
+    lines.onBeforeCompile = (shader) => {
+      shader.uniforms.ink = surface.paint
+      shader.vertexShader =
+        'varying float atY;\n' +
+        shader.vertexShader.replace(
+          '#include <begin_vertex>',
+          '#include <begin_vertex>\n atY=position.y;',
+        )
+      shader.fragmentShader =
+        'uniform float ink; varying float atY;\n' +
+        shader.fragmentShader.replace(
+          '#include <opaque_fragment>',
+          'diffuseColor.a*=1.-smoothstep(.0,.12,ink*1.13-atY);\n #include <opaque_fragment>',
+        )
+    }
+    const wire = new T.Mesh(geo, lines)
     wire.frustumCulled = false
     skin.add(wire)
-    const clay = mat(0x19383c, {
-      side: T.DoubleSide,
-      polygonOffset: true,
-      polygonOffsetFactor: 1,
-      polygonOffsetUnits: 1,
-    })
-    skins.push({
-      skin,
-      idx,
-      weight,
-      position,
-      material,
-      wire,
-      clay,
-      ghost: mat(0xbbded8, { transparent: true, opacity: 0.56 }),
-    })
+    skins.push({ skin, idx, weight, position, wire, fabric })
   }
   const guide = new T.Group()
   body.add(guide)
@@ -247,7 +338,7 @@ export async function character(mo, wake) {
     transparent: true,
   })
   const axis = new T.Vector3(0, 1, 0)
-  const sticks = bones.slice(1).map((b) => {
+  const sticks = bones.slice(2).map((b) => {
     const joint = mesh(guide, new T.SphereGeometry(0.014, 12, 9), orange, 0, 0, 0)
     joint.renderOrder = 42
     joint.castShadow = false
@@ -262,50 +353,68 @@ export async function character(mo, wake) {
   const p0 = new T.Vector3(),
     p1 = new T.Vector3(),
     bindInverse = bones.map((b) => new T.Matrix4().copy(b.matrixWorld).invert())
-  function update(mode, t, tilt) {
-    if (state !== mode) {
-      state = mode
-      guide.visible = mode === 'rig'
-      for (const e of skins) {
-        e.wire.visible = mode === 'mesh'
-        e.skin.material = e.wire.visible ? e.clay : guide.visible ? e.ghost : e.material
-      }
+  const poses = bones.map((b) => b.quaternion.clone()),
+    origin = new T.Vector3()
+  let lastClip,
+    previousAir = 0,
+    startAir = 0
+  function update(mode, t, tilt, clip = 'wave', phase = stages.indexOf(mode), blend = 1) {
+    const color = ramp(1.12, 1.92, phase)
+    const overlay = ramp(2.38, 2.9, phase) * (1 - ramp(3.14, 3.64, phase))
+    const strength = clip === 'break' ? 1 : ramp(3.39, 3.93, phase)
+    if (state !== phase) {
+      state = phase
+      guide.visible = overlay > 0.001
+      cyan.opacity = orange.opacity = overlay
+      surface.paint.value = color
+      surface.overlay.value = overlay
+      for (const { wire } of skins) wire.visible = color < 0.999
     }
-    const moving = mode === 'animate'
-    const bob = moving ? Math.sin(t * 3) : 0
-    const wave = moving ? 0.5 - 0.5 * Math.cos(t * 1.95) : 0
-    head.rotation.set(
-      (mo ? -0.089 : -0.205) + 0.04 * bob,
-      moving ? 0.27 * Math.sin(t * 1.95) : 0,
-      mode === 'rig' ? tilt : 0.055 + 0.1 * wave,
-    )
-    chest.rotation.z = 0.035 * bob
-    chest.rotation.y = moving ? 0.11 * Math.sin(t * 1.95) : 0
-    joints[1].arm.rotation.z = (mo ? 0.61 : 0.74) * wave
-    joints[1].elbow.rotation.z = wave * (0.94 + 0.29 * Math.sin(t * 9))
-    joints[0].arm.rotation.z = -0.07 * wave
-    // The portfolio's small Three.js build omits skinning. Apply the same
-    // inverse bind matrices on the CPU only when a pose actually changes.
-    const key = mode === 'animate' ? t : mode === 'rig' ? 'rig' + tilt : 'base'
+    const key = [clip, strength ? t : 0, overlay, tilt, strength, blend].join(',')
     if (previous === key) return
     previous = key
+    if (clip !== lastClip) {
+      bones.forEach((b, i) => poses[i].copy(b.quaternion))
+      origin.copy(root.position)
+      startAir = previousAir
+      lastClip = clip
+    }
+    const angle = 0.055 * (1 - overlay) + tilt * overlay
+    let air = poseRig(rig, clip, t, strength, angle)
+    if (blend < 1) {
+      bones.forEach((b, i) => b.quaternion.slerp(poses[i], 1 - blend))
+      root.position.lerp(origin, 1 - blend)
+      air = air * blend + startAir * (1 - blend)
+    }
+    previousAir = air
+    // This Three.js build omits skinning. Apply the inverse bind matrices
+    // on the CPU, then use the lowest deformed point for ground contact.
+    let floor = Infinity
+    // Remove the previous frame's ground correction before computing the
+    // inverse bind matrices. Even a paused pose must be independent of history.
+    body.position.y = 0
     body.updateWorldMatrix(true, true)
     inv.copy(body.matrixWorld).invert()
     for (let i = 0; i < bones.length; i++)
       pose[i].multiplyMatrices(inv, bones[i].matrixWorld).multiply(bindInverse[i])
-    for (const { skin, position, idx, weight } of skins) {
+    for (const { skin, position, idx, weight, fabric } of skins) {
       const geo = skin.geometry,
         attr = geo.attributes.position
       for (let i = 0, j = 0; i < attr.count; i++, j += 4) {
         p0.fromArray(position, 3 * i)
+        if (fabric[i]) drape(p0, rig)
         p1.copy(p0)
         p0.applyMatrix4(pose[idx[j]])
         if (weight[j + 1]) p0.lerp(p1.applyMatrix4(pose[idx[j + 1]]), weight[j + 1])
+        floor = Math.min(floor, p0.y)
         attr.setXYZ(i, p0.x, p0.y, p0.z)
       }
       attr.needsUpdate = true
       geo.computeVertexNormals()
+      // Keep ray tests aligned with posed limbs and the spinning silhouette.
+      geo.boundingSphere = null
     }
+    body.position.y = (air - floor) * body.scale.y
     if (guide.visible) {
       inv.copy(body.matrixWorld).invert()
       for (const { b, stick, joint } of sticks) {
@@ -326,6 +435,6 @@ export async function character(mo, wake) {
     name: mo ? 'Mo Chi' : 'Ayu',
     count: groups.reduce((n, g) => n + g.position.length / 9, 0),
   }
-  data.sheet = studySheet(data)
+  data.sheet = studySheet(data, tex)
   return data
 }

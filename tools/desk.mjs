@@ -3,6 +3,8 @@ import { existsSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { runInNewContext } from 'node:vm'
 import { build } from 'esbuild'
+import { flight, follow, stages } from '../src/desk/journey.mjs'
+import { seconds } from '../src/desk/motion.mjs'
 
 const read = (file) => readFileSync(file, 'utf8')
 const home = read('index.html')
@@ -15,10 +17,48 @@ for (const file of ['index.html', 'boat/index.html', 'work.html']) {
     assert.ok(existsSync(join(dirname(file), path)), file + ' → ' + path)
   }
 }
-for (const stage of ['concept', 'mesh', 'texture', 'rig', 'animate'])
-  assert.ok(home.includes('data-mode="' + stage + '"'))
+assert.deepEqual(stages, ['concept', 'mesh', 'texture', 'rig', 'animate'])
+for (const stage of stages) assert.ok(home.includes('data-mode="' + stage + '"'))
 for (const pin of ['software', 'art', 'games', 'credentials'])
   assert.ok(home.includes('data-pin="' + pin + '"'))
+
+for (const [aspect, tall, scale] of [
+  [1.6, false, 2.16],
+  [0.46, true, 1.83],
+  [2.1, false, 2.16],
+]) {
+  const sample = flight(aspect, tall, {
+    scale: { x: scale },
+    position: { x: tall ? -0.86 : -1.63, y: 0.103, z: tall ? 1.52 : 0.94 },
+    rotation: { y: 0.22 },
+  })
+  const frames = Array.from({ length: 801 }, (_, i) => sample(i / 200))
+  assert.equal(frames[0].x, tall ? -0.86 : -1.63)
+  assert.equal(frames.at(-1).x, 0)
+  for (let i = 800; i > 0; i--) {
+    const frame = frames[i],
+      prev = frames[i - 1]
+    assert.deepEqual(frame, sample(i / 200))
+    assert.ok(frame.height > 0)
+    for (const key in frame)
+      assert.ok(Math.abs(prev[key] - frame[key]) < 0.08, key + ' jump at ' + i)
+  }
+}
+for (const hz of [24, 60, 120]) {
+  const s = { target: 4, position: 0, velocity: 0 }
+  for (let i = 0; i < Math.floor(hz / 6); i++) follow(s, 1000 / hz)
+  assert.ok(s.position > 0 && s.position < 4)
+  const p = s.position
+  s.target = 0.42
+  follow(s, 1000 / hz)
+  assert.ok(Math.abs(s.position - p) < 0.5)
+  for (let i = 0; i < hz * 2; i++) follow(s, 1000 / hz)
+  assert.equal(s.position, 0.42)
+  s.target = 3.77
+  follow(s, 1000 / hz, true)
+  assert.equal(s.position, 4)
+}
+console.log('Reversible camera, interruptions, frame rates and reduced motion checked.')
 
 // Run the shipping geometry and rig against both real models. Only the
 // browser's raster drawing and image downloads are stubbed here.
@@ -89,5 +129,59 @@ for (const mo of [false, true]) {
   }
   update('texture', 0, 0)
   assert.deepEqual(vertices(), base)
-  console.log(model.name, model.count, 'triangles, pose, animation and reset checked.')
+
+  for (const [clip, duration] of Object.entries(seconds)) {
+    let maxStretch = 0,
+      first,
+      previousPose,
+      step = 0,
+      minAir = 2,
+      maxAir = 0
+    const length = (a, i, j) => Math.hypot(a[i] - a[j], a[i + 1] - a[j + 1], a[i + 2] - a[j + 2])
+    for (let k = 0; k <= 24; k++) {
+      update('animate', (duration * k) / 24, 0, clip)
+      const v = vertices()
+      if (!first) first = v
+      let floor = 2
+      for (let i = 0; i < v.length; i += 3) {
+        const j = i % 9 === 6 ? i - 6 : i + 3
+        const stretch = length(v, i, j) - length(base, i, j)
+        if (stretch > maxStretch) {
+          maxStretch = stretch
+        }
+        if (previousPose)
+          step = Math.max(
+            step,
+            Math.abs(previousPose[i] - v[i]),
+            Math.abs(previousPose[i + 1] - v[i + 1]),
+            Math.abs(previousPose[i + 2] - v[i + 2]),
+          )
+        floor = Math.min(floor, v[i + 1] + body.position.y)
+      }
+      minAir = Math.min(minAir, floor)
+      maxAir = Math.max(maxAir, floor)
+      assert.ok(v.every(Number.isFinite))
+      previousPose = v
+    }
+    assert.ok(
+      first.every((n, i) => Math.abs(n - previousPose[i]) < 0.00001),
+      'seam in ' + clip,
+    )
+    // The sweeping hem spans both legs. Keep even the longest new edge
+    // deformation below 14% of model height through the widest scissor pose.
+    assert.ok(
+      maxStretch < (clip === 'break' ? 0.14 : 0.11),
+      model.name + ' ' + clip + ' fabric spike',
+    )
+    assert.ok(
+      step > 0.01 && step < (clip === 'break' ? 0.72 : 0.27),
+      model.name + ' ' + clip + ' movement',
+    )
+    assert.ok(minAir >= -0.00001 && minAir < 0.001)
+    if (clip === 'run') assert.ok(maxAir > 0.025 && maxAir < 0.06)
+    else assert.ok(maxAir < 0.001)
+    update('texture', 0, 0)
+    assert.deepEqual(vertices(), base)
+    console.log(model.name, clip, 'loop, ground contact, joint movement and rest pose checked.')
+  }
 }

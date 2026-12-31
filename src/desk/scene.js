@@ -1,3 +1,4 @@
+import { flight, follow, stages } from './journey.mjs'
 import { T, paint, random } from './kit.js'
 import { makeDesk } from './props.js'
 import { projectPanel } from '../laptop/projection.mjs'
@@ -43,7 +44,32 @@ function daylight(scene, night) {
       const m = o.material
       if (!m?.isMeshStandardMaterial || known.has(m)) return
       known.add(m)
+      const surface = m.userData.surface
+      if (surface) m.customProgramCacheKey = () => 'painted-character'
       m.onBeforeCompile = (shader) => {
+        if (surface) {
+          shader.uniforms.ink = surface.paint
+          shader.uniforms.overlay = surface.overlay
+          shader.vertexShader =
+            'varying float atY;\n' +
+            shader.vertexShader.replace(
+              '#include <begin_vertex>',
+              '#include <begin_vertex>\n atY=position.y;',
+            )
+          shader.fragmentShader =
+            'uniform float ink, overlay; varying float atY;\n' +
+            shader.fragmentShader.replace(
+              '#include <map_fragment>',
+              `
+            #include <map_fragment>
+            float d=ink*1.16-atY;
+            float edge=smoothstep(.005,.042,d)*(1.-smoothstep(.042,.082,d));
+            diffuseColor.rgb=mix(vec3(.008,.046,.054),diffuseColor.rgb,smoothstep(.0,.12,d));
+            diffuseColor.rgb+=vec3(.13,.25,.25)*edge;
+            diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.043,.098,.124)+diffuseColor.rgb*.235,overlay);
+          `,
+            )
+        }
         shader.uniforms.windowLight = { value: pattern }
         shader.uniforms.dusk = night
         shader.vertexShader =
@@ -124,11 +150,28 @@ export function createStudio(canvas, screen, pins, items, events) {
     active = true
   function wake(ms = 130) {
     until = Math.max(until, performance.now() + ms)
-    if (!scheduled && active) scheduled = requestAnimationFrame(draw)
+    if (!scheduled && active) {
+      if (ms && performance.now() - last > 130) last = performance.now() - 8
+      scheduled = requestAnimationFrame(draw)
+    }
   }
   const desk = makeDesk(scene, items, () => wake())
   const align = projectPanel(T, desk.pc.screen, screen)
-  const state = { kind: '', mode: 'texture', tilt: 0, time: 0, night: false, yaw: 0.32 }
+  const state = {
+    kind: '',
+    mode: 'texture',
+    tilt: 0,
+    time: 0,
+    night: false,
+    yaw: 0.22,
+    tour: true,
+    position: 0,
+    velocity: 0,
+    target: 0,
+    clip: 'walk',
+    blend: 1,
+    paused: events.rest(),
+  }
   const pointer = { x: 0, y: 0 },
     ray = new T.Raycaster()
   const home = {
@@ -140,7 +183,7 @@ export function createStudio(canvas, screen, pins, items, events) {
     height: 3.48,
     sx: 0,
     sy: 0,
-    zoom: 0,
+    phase: 2,
     art: 0,
     games: 0,
     software: 0,
@@ -156,9 +199,9 @@ export function createStudio(canvas, screen, pins, items, events) {
     spin = state.yaw,
     hoverX = 0,
     hoverY = 0,
-    turning = false,
+    sample,
     changed = true
-  const targets = ['art', 'games', 'software', 'credentials', 'light', 'turn', 'paper']
+  const targets = ['art', 'games', 'software', 'credentials', 'light', 'turn']
   const anchors = {
     art: [-0.115, 0.014, -0.14],
     games: [0.015, 0.16, -0.095],
@@ -166,9 +209,10 @@ export function createStudio(canvas, screen, pins, items, events) {
     credentials: [0.04, 0.07, -0.17],
   }
   const objects = targets.map((k) => desk[k])
-  function focus(kind, mode, immediate = false) {
+  function focus(kind, tour, immediate = false) {
     state.kind = kind
-    state.mode = mode
+    state.tour = tour
+    if (!tour) state.mode = 'texture'
     const a = w / h
     const height = tall ? Math.max(5.18, 3.66 / a) : Math.max(3.53, 5.67 / a)
     const next = {
@@ -192,29 +236,14 @@ export function createStudio(canvas, screen, pins, items, events) {
         sizeY = s * (art ? 0.54 : pc ? 0.54 : 0.409)
       next.height = Math.max(sizeX / (a * (tall ? 0.965 : 0.621)), sizeY / (tall ? 0.426 : 0.693))
       next.x = obj.position.x
-      next.y = obj.position.y + (pc ? s * 0.046 : 0) + 0.64
+      next.y = obj.userData.base + (pc ? s * 0.046 : 0) + 0.64
       next.z = obj.position.z
-    } else if (mode === 'concept') {
-      Object.assign(next, {
-        x: 0,
-        y: 0.51,
-        z: 0,
-        el: 1.535,
-        az: 0,
-        zoom: 1,
-        height: Math.max(2.07, 2.06 / a),
-        sy: -0.03,
-      })
-    } else if (mode !== 'texture' || turning) {
-      Object.assign(next, {
-        x: 0,
-        y: 1.016,
-        z: 0.175,
-        el: 0.235,
-        zoom: 1,
-        height: Math.max(2.76, 1.95 / a),
-        sy: -0.038,
-      })
+    } else if (tour) {
+      if (!frame || immediate) {
+        state.position = state.target
+        state.velocity = 0
+      }
+      Object.assign(next, sample(state.position), { phase: state.position })
     }
     from = frame || next
     goal = next
@@ -237,24 +266,42 @@ export function createStudio(canvas, screen, pins, items, events) {
     for (const k of ['art', 'software', 'games']) desk[k].userData.base = desk[k].position.y
     cam.aspect = w / h
     cam.updateProjectionMatrix()
-    focus(state.kind, state.mode, true)
+    sample = flight(w / h, tall, desk.art)
+    focus(state.kind, state.tour, true)
   }
   function draw(now) {
     scheduled = 0
     if (!active || document.hidden) return
-    const dt = Math.min(60, Math.max(1, now - last))
+    const dt = Math.min(95, Math.max(1, now - last))
     last = now
     const f = 1 - Math.exp(-dt / 93)
     const t = duration ? Math.min(1, (now - start) / duration) : 1
+    const traveling = state.tour && follow(state, dt, events.rest())
+    if (state.tour) {
+      const p = state.position
+      state.mode = stages[Math.round(p)]
+      Object.assign(goal, sample(p), { phase: p })
+      events.progress(p, state.mode)
+    }
     const k = smooth(t)
     frame = {}
     for (const j in goal) frame[j] = lerp(from[j], goal[j], k)
-    const moving = state.mode === 'animate' && !state.kind && !state.paused
-    const parallax = !events.rest() && !state.kind && state.mode === 'texture' && !turning
+    // A spin needs a full revolution to wrap cleanly. Ease it back to
+    // standing before rewinding the workflow into the rig view.
+    const dancing = state.clip === 'break'
+    const moving = state.tour && frame.phase > (dancing ? 3.49 : 3.39) && !state.paused
+    state.blend = events.rest() ? 1 : Math.min(1, state.blend + dt / 370)
+    const parallax = !events.rest() && !state.kind && !state.tour
     hoverX = lerp(hoverX, parallax ? pointer.x * 0.055 : 0, f * 0.52)
     hoverY = lerp(hoverY, parallax ? pointer.y * 0.032 : 0, f * 0.52)
     spin = events.rest() ? state.yaw : lerp(spin, state.yaw, f)
     if (moving) state.time += dt * 0.001
+    if (dancing && frame.phase <= 3.48) {
+      state.clip = 'walk'
+      state.blend = 0
+      state.time = 0
+      events.playback()
+    }
     const dusk = (night.value = events.rest()
       ? Number(state.night)
       : lerp(night.value, Number(state.night), f * 0.6))
@@ -283,6 +330,8 @@ export function createStudio(canvas, screen, pins, items, events) {
     desk.move({
       ...state,
       yaw: spin,
+      phase: frame.phase,
+      blend: smooth(state.blend),
       progress: dt,
       night: state.night,
       kind: frame.art > 0.08 ? 'art' : state.kind,
@@ -298,12 +347,13 @@ export function createStudio(canvas, screen, pins, items, events) {
       moving ||
       Math.abs(spin - state.yaw) > 0.001 ||
       desk.album.moving ||
-      frame.zoom ||
+      state.blend < 1 ||
+      (frame.phase > 2.38 && traveling) ||
       events.rest()
     )
       shadows.needsUpdate = true
     renderer.render(scene, cam)
-    if (!state.kind && state.mode === 'texture' && !turning) {
+    if (!state.kind && !state.tour) {
       for (const pin of pins) {
         const key = pin.dataset.pin
         const p = desk[key].localToWorld(v(...anchors[key])).project(cam)
@@ -323,6 +373,8 @@ export function createStudio(canvas, screen, pins, items, events) {
     if (
       t < 1 ||
       now < until ||
+      traveling ||
+      state.blend < 1 ||
       desk.album.moving ||
       moving ||
       Math.abs(spin - state.yaw) > 0.0008 ||
@@ -350,7 +402,7 @@ export function createStudio(canvas, screen, pins, items, events) {
   function hover(x, y) {
     pointer.x = (x / w) * 2 - 1
     pointer.y = (y / h) * 2 - 1
-    if (!events.rest()) wake(620)
+    if (!events.rest() && !state.kind && !state.tour) wake(620)
   }
   document.addEventListener('visibilitychange', () => wake())
   window.addEventListener('resize', resize)
@@ -377,12 +429,22 @@ export function createStudio(canvas, screen, pins, items, events) {
         })
         .catch(events.fail)
     },
-    inspect(on) {
-      turning = on
-      focus('', state.mode)
+    seek(value, immediate = false) {
+      state.target = value
+      if (immediate) {
+        state.position = value
+        state.velocity = 0
+      }
+      wake()
     },
-    get inspecting() {
-      return turning
+    play(clip) {
+      if (state.clip !== clip) {
+        state.blend = 0
+        state.clip = clip
+        state.time = 0
+      }
+      state.paused = false
+      wake()
     },
     pause(on) {
       active = !on

@@ -4,11 +4,13 @@ Serve the repository with `python -m http.server 8000` or `npm run preview`. Ope
 
 ## The workdesk
 
-- Select the sketchbook, handheld, laptop or pass to browse artwork, games, software or credentials. The lamp changes the lighting. Escape dismisses the current view.
-- Drag horizontally or use the arrow keys to turn the model. Select the figure for a closer look. Use the arrows beside the name to switch between Ayu and Mo Chi.
-- Concept draws a new study sheet from each mesh. Mesh exposes its triangles. Texture shows the finished surface. Rig lets you tilt the head. Animate plays a pose loop with a pause control. The browser assigns joint weights to the exported geometry. These are interactive studies, independent of the original drawings and Blender rigging.
-- Use `#piece2` or `#piece4` for a character close-up and `#book/piece2` for its printed version. The other works use their existing IDs. `#art`, `#games` and `#software` open each collection.
-- The entry point is `src/desk/main.js`. Scene placement and interaction are separate from the shared sketchbook, handheld and laptop modules. Both scenes read the same portfolio data and use the same meshes. The desk links to the static index if WebGL is unavailable. Reduced motion disables camera travel and starts animation paused.
+- The homepage opens on a spiral sketchbook. Scroll down, swipe up, or use the five stage buttons to follow the drawing into a wireframe, paint in the surfaces, expose the joints and play the character on the turntable. Reverse scroll from anywhere. The camera, material reveal and rig overlay share the same scroll position.
+- **Explore desk** opens the full workspace. Select the sketchbook, handheld, laptop or pass to browse artwork, games, software or credentials. The lamp changes the lighting. **Workflow** returns to your scroll position.
+- Use the arrows beside the name to switch between Ayu and Mo Chi. Drag horizontally or press the left and right arrow keys to turn the model. Rig has a head tilt control. Animate includes Walk, Run, Fight and Wave with a play/pause button. There’s a hidden fifth clip. Reduced motion switches between still stages and waits for a play action.
+- The sketchbook studies come from the two exported meshes. The browser assigns joint weights to the geometry. The in-place cycles are original procedural animations, with no external motion files. The clothing uses an approximation that follows the leg positions.
+- Camera keys and scroll damping live in `src/desk/journey.mjs`. Edit the pose loops in `src/desk/motion.mjs`. The rig, painting and line studies are in `src/desk/character.js`, with hem deformation in `src/desk/cloth.mjs`.
+- Use `#overview` for the full desk, `#piece2` or `#piece4` for a character close-up and `#book/piece2` for a printed version. The other works use their existing IDs. `#art`, `#games` and `#software` open each collection.
+- The entry point is `src/desk/main.js`. Both scenes use the same portfolio data, sketchbook, handheld, laptop and meshes. The desk links to the static index if WebGL is unavailable.
 
 ## Drifting · Under the leaves
 

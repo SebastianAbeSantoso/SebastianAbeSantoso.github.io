@@ -389,10 +389,7 @@ export function makeDesk(scene, works, wake) {
   box(turn, 0, 0.07, 0.756, 0.09, 0.021, 0.008, coral)
   batch(turn, { tint: true })
   const figure = group(turn, 0, 0.203, 0)
-  shade(figure, 0, 0.045, 0.68, 0.44, 0.94, 0.002)
-  const paper = group(scene, 0, 0.5, 0)
-  box(paper, 0, 0, 0, 1.86, 0.018, 1.33, wax)
-  const concept = flat(paper, 0, 0.015, 0, 1.84, 1.29, null)
+  const contact = shade(figure, 0, 0.045, 0.68, 0.44, 0.94, 0.002)
   const studies = new Map()
   let model, selected
   async function choose(mo) {
@@ -404,8 +401,6 @@ export function makeDesk(scene, works, wake) {
     model = next
     model.body.scale.setScalar(1.74)
     figure.add(model.body)
-    concept.material.map = model.sheet
-    concept.material.needsUpdate = true
     wake()
   }
   const software = group(scene)
@@ -434,6 +429,34 @@ export function makeDesk(scene, works, wake) {
   art.add(album.group)
   album.group.rotation.x = -Math.PI / 2
   const cover = group(art)
+  box(cover, 0, -0.013, 0, 0.784, 0.013, 0.475, 0x843623)
+  box(cover, 0, -0.003, 0, 0.768, 0.013, 0.461, 0xd5b887)
+  for (const s of [-1, 1]) {
+    for (let i = 0; i < 3; i++)
+      box(
+        cover,
+        s * 0.193,
+        -0.0045 + i * 0.003,
+        0,
+        0.383,
+        0.001,
+        0.465 - i * 0.002,
+        0xffe5be,
+        0.0002,
+      )
+  }
+  for (let i = 0; i < 3; i++)
+    box(
+      cover,
+      0.385,
+      -0.004 + i * 0.001,
+      -0.14 + i * 0.052,
+      0.042,
+      0.002,
+      0.045,
+      [0xe67540, 0xe8ad36, 0x54877a][i],
+    )
+
   box(cover, 0, 0.004, 0, 0.767, 0.005, 0.457, 0xfff1dc)
   const print = flat(cover, 0, 0.01, 0, 0.754, 0.446, null)
   const page = studySheetPlaceholder()
@@ -477,13 +500,12 @@ export function makeDesk(scene, works, wake) {
     props.visible = !tall
     mobile.visible = tall
   }
-  function move({ mode, time, yaw, tilt, progress, kind }) {
-    turn.visible = mode !== 'concept'
-    paper.visible = !turn.visible
+  function move({ mode, time, yaw, tilt, progress, kind, phase, clip, blend }) {
     figure.rotation.y = yaw
     plate.rotation.z = yaw
     if (model) {
-      model.update(mode, time, tilt)
+      model.update(mode, time, tilt, clip, phase, blend)
+      contact.material.opacity = 0.83 - Math.max(0, model.body.position.y) * 0.68
       if (print.material.map !== model.sheet) {
         print.material.map = model.sheet
         print.material.needsUpdate = true
@@ -504,7 +526,6 @@ export function makeDesk(scene, works, wake) {
     pad,
     album,
     turn,
-    paper,
     software,
     games,
     art,

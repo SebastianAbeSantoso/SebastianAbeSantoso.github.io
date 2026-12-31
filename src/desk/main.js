@@ -1,3 +1,4 @@
+import { clamp, stages } from './journey.mjs'
 import works from '../../data/works.json'
 import { studies } from '../../data/folio.json'
 import { contact, email } from '../index-view.js'
@@ -9,6 +10,9 @@ import { createStudio } from './scene.js'
 const $ = (q) => document.querySelector(q),
   all = (q) => [...document.querySelectorAll(q)]
 const paths = {
+  desk: 'M2 11h20M4 11v9m16-9v9M7 11V4h10v7M4 15h16',
+  down: 'M12 3v17M5 13l7 7 7-7',
+  pause: 'M8 5v14M16 5v14',
   grid: 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
   boat: 'M2 12l4 7h12l4-7H2l10-8 6 8M12 4v12M3 22h18',
   moon: 'M21 13a9 9 0 1 1-10-10 8 8 0 0 0 10 10Z',
@@ -72,10 +76,9 @@ function jump(id) {
   location.hash = id
 }
 function exit() {
-  history.replaceState(null, '', location.pathname + location.search)
+  history.replaceState(null, '', location.pathname + location.search + '#overview')
   route()
-  if (!back.hidden) return
-  $('#modes [aria-pressed=true]').focus({ preventScroll: true })
+  overviewButton.focus({ preventScroll: true })
 }
 back.onclick = exit
 function openPopup(label, child) {
@@ -227,29 +230,90 @@ function display(direction) {
   say(w.title)
   engine.wake(480)
 }
+const modes = all('[data-mode]'),
+  clips = all('[data-clip]')
+const overviewButton = $('#showDesk')
+const player = $('#player')
+let overview = false,
+  lastMode,
+  unlocked = false,
+  taps = 0,
+  lastTap = 0
+const range = () => Math.max(1, document.documentElement.scrollHeight - innerHeight)
+const amount = () => 4 * clamp(scrollY / range())
+function playback() {
+  const { clip, paused } = engine.state
+  $('#motion').innerHTML = icon(paused ? 'play' : 'pause')
+  $('#motion').setAttribute('aria-label', paused ? 'Play motion' : 'Pause motion')
+  $('#motion').title = paused ? 'Play motion' : 'Pause motion'
+  for (const b of clips) {
+    b.hidden = b.dataset.clip === 'break' && !unlocked
+    b.setAttribute('aria-pressed', String(clip === b.dataset.clip))
+  }
+}
+function chooseClip(name) {
+  if (name === 'break') unlocked = true
+  engine.play(name)
+  playback()
+  say(name === 'break' ? 'Breakdance unlocked' : name)
+}
+function progress(position, next) {
+  $('#track').style.setProperty('--travel', position / 4)
+  if (next === lastMode) return
+  taps = 0
+  mode = lastMode = next
+  const end = mode === 'animate'
+  body.classList.toggle('editing', mode === 'rig' || end)
+  body.classList.toggle('drawing', mode === 'concept')
+  $('#pose').hidden = mode !== 'rig'
+  player.hidden = !end
+  const intro = mode === 'concept'
+  $('#hint').innerHTML = intro
+    ? icon('down') + '<span>Scroll to build</span>'
+    : icon('rotate') + '<span>Drag to rotate</span>'
+  for (const b of modes) b.setAttribute('aria-pressed', String(b.dataset.mode === mode))
+  $('#hero small').textContent = overview
+    ? 'Character study'
+    : '0' + (stages.indexOf(mode) + 1) + ' / 05  ·  ' + (end ? 'Motion' : mode)
+}
 function refresh() {
-  const zoom = kind || mode !== 'texture' || engine.inspecting
+  const tour = !kind && !overview
   body.classList.toggle('inspect', !!kind)
-  body.classList.toggle('editing', mode === 'rig' || mode === 'animate')
-  $('.signature').hidden = !!zoom
-  back.hidden = !zoom
-  $('#pins').inert = !!zoom
+  body.classList.toggle('overview', overview)
+  $('.signature').hidden = !!kind
+  back.hidden = !kind
+  overviewButton.hidden = !!kind
+  overviewButton.innerHTML = overview ? icon('pencil') + 'Workflow' : icon('desk') + 'Explore desk'
+  overviewButton.setAttribute('aria-label', overview ? 'Return to workflow' : 'Explore desk')
+  $('#pins').inert = !overview
   detail.hidden = !kind
   studio.hidden = !!kind
-  $('#pose').hidden = mode !== 'rig'
-  $('#motion').hidden = mode !== 'animate'
-  $('#hint').hidden = mode === 'concept'
-  $('#motion').innerHTML = engine.state.paused ? icon('play') + 'Play motion' : 'Pause motion'
   $('h1').textContent = mo ? 'Mo Chi' : 'Ayu'
-  all('[data-mode]').forEach((e) => e.setAttribute('aria-pressed', String(e.dataset.mode === mode)))
-  engine.focus(kind, mode)
+  playback()
+  lastMode = null
+  if (!tour) progress(2, 'texture')
+  if (tour) engine.seek(amount(), true)
+  engine.focus(kind, tour)
+}
+function resume() {
+  if (!overview) return
+  overview = false
+  history.replaceState(null, '', location.pathname + location.search)
+  refresh()
 }
 function setMode(next) {
-  mode = next
-  engine.state.paused = rest()
-  engine.inspect(next === 'texture')
-  refresh()
-  say($('h1').innerText + ' · ' + mode)
+  resume()
+  const top = Math.round((range() * stages.indexOf(next)) / 4)
+  window.scrollTo({ top, behavior: rest() ? 'instant' : 'smooth' })
+  say($('h1').innerText + ' · ' + next)
+}
+function readScroll() {
+  if (kind || popup.open || body.classList.contains('error')) return
+  if (overview) {
+    if (Math.abs(amount() - engine.state.target) < 0.003) return
+    resume()
+  }
+  engine.seek(amount())
 }
 function setCharacter(next) {
   if (mo === next) return
@@ -280,12 +344,14 @@ function route() {
   const viewModel = w?.mount === 'figure' && !book
   const prev = kind
   kind = viewModel ? '' : w?.section || (Object.hasOwn(items, id) ? id : '')
+  overview = !kind && id === 'overview'
   if (!kind) {
-    mode = 'texture'
     if (viewModel) setCharacter(w.id === 'piece4')
-    engine.inspect(!!viewModel || ['ayu', '3d', 'models'].includes(id))
+    if (viewModel || ['ayu', '3d', 'models'].includes(id)) {
+      body.classList.remove('inspect')
+      window.scrollTo({ top: Math.round(range() / 2), behavior: 'instant' })
+    }
   } else {
-    if (engine.inspecting) engine.inspect(false)
     if (w) selected[kind] = items[kind].indexOf(w)
     mode = 'texture'
     shot = 0
@@ -299,7 +365,7 @@ function route() {
 function change(d) {
   if (!kind) {
     setCharacter(!mo)
-    if (location.hash) history.replaceState(null, '', '#' + model[+mo].id)
+    if (!overview && location.hash) history.replaceState(null, '', '#' + model[+mo].id)
     return
   }
   if (kind === 'games') return games.send(d > 0 ? 'next' : 'prev')
@@ -328,8 +394,22 @@ function tap(hit) {
     return
   }
   if (hit === 'light') return lighting()
-  if (mode !== 'texture') return
-  if (hit === 'turn') return engine.inspecting ? exit() : jump(model[+mo].id)
+  if (hit === 'turn') {
+    if (!overview && mode === 'animate') {
+      const now = performance.now()
+      taps = now - lastTap < 600 ? taps + 1 : 1
+      lastTap = now
+      if (taps === 3) {
+        chooseClip('break')
+        taps = 0
+      }
+      return
+    }
+    if (overview) jump(model[+mo].id)
+    else if (mode === 'texture') exit()
+    else setMode('texture')
+    return
+  }
   if (hit && pins.some((p) => p.dataset.pin === hit))
     pins.find((p) => p.dataset.pin === hit).click()
 }
@@ -337,11 +417,19 @@ function bind() {
   all('[data-change]').forEach((b) => (b.onclick = () => change(+b.dataset.change)))
   all('[data-mode]').forEach((b) => (b.onclick = () => setMode(b.dataset.mode)))
   $('#light').onclick = lighting
+  overviewButton.onclick = () => (overview ? resume() : exit())
+  for (const b of clips) b.onclick = () => chooseClip(b.dataset.clip)
   $('#motion').onclick = () => {
     engine.state.paused = !engine.state.paused
-    $('#motion').innerHTML = engine.state.paused ? icon('play') + 'Play motion' : 'Pause motion'
+    playback()
     engine.wake()
   }
+  window.addEventListener('scroll', readScroll, { passive: true })
+  window.addEventListener('resize', () => {
+    if (kind || overview) return
+    window.scrollTo({ top: (engine.state.target * range()) / 4, behavior: 'instant' })
+    engine.seek(amount(), true)
+  })
   $('#angle').oninput = (e) => {
     engine.state.tilt = (Number(e.target.value) * Math.PI) / 180
     engine.wake()
@@ -349,7 +437,7 @@ function bind() {
   $('#reset').onclick = () => {
     $('#angle').value = 0
     engine.state.tilt = 0
-    engine.state.yaw = 0.32
+    engine.state.yaw = 0.22
     engine.wake()
   }
   reduced.onchange = () => {
@@ -372,7 +460,12 @@ function bind() {
     if (!e.isPrimary) return
     if (drag) {
       const dx = e.clientX - drag.x
-      if (!kind && mode !== 'concept') engine.state.yaw = drag.spin + dx * 0.012
+      if (
+        !kind &&
+        mode !== 'concept' &&
+        (e.pointerType !== 'touch' || Math.abs(dx) > Math.abs(e.clientY - drag.y))
+      )
+        engine.state.yaw = drag.spin + dx * 0.012
       if (kind === 'art' && Math.abs(dx) > 7 && !rest())
         engine.desk.album.drag(-dx / Math.min(500, innerWidth * 0.6))
       engine.wake()
@@ -405,10 +498,15 @@ function bind() {
     if (e.key === 'Escape') {
       e.preventDefault()
       if (popup.open) closePopup()
-      else if (!back.hidden) exit()
+      else if (overview) resume()
+      else exit()
       return
     }
     if (popup.open || e.target.matches('input')) return
+    if (!kind && !overview && mode === 'animate' && e.key.toLowerCase() === 'b' && !e.repeat) {
+      chooseClip('break')
+      return
+    }
     if (kind === 'software' && browser.key(e)) return
     if (kind === 'games') return games.key(e)
     if (['ArrowLeft', 'ArrowRight'].includes(e.key)) {
@@ -426,11 +524,14 @@ try {
   engine = createStudio(canvas, screen, pins, items, {
     rest,
     fail,
+    progress,
+    playback,
     expanded: () => expanded,
     ready() {
       body.classList.add('ready')
     },
   })
+  history.scrollRestoration = 'manual'
   engine.choose(false)
   bind()
   route()
