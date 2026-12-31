@@ -4,7 +4,7 @@
   "scripts": {
     "preview": "node tools/preview.mjs",
     "build": "node generate.mjs",
-    "test": "node tools/pack-models.mjs --check && node tools/check.mjs && node tools/state.mjs && node tools/intro.mjs && node tools/performance.mjs && node tools/ripples.mjs && node tools/meter.mjs && node tools/game-console.mjs && node tools/travel.mjs && node tools/sketchbook.mjs && node tools/laptop.mjs"
+    "test": "node tools/pack-models.mjs --check && node tools/check.mjs && node tools/state.mjs && node tools/intro.mjs && node tools/performance.mjs && node tools/ripples.mjs && node tools/meter.mjs && node tools/game-console.mjs && node tools/travel.mjs && node tools/sketchbook.mjs && node tools/laptop.mjs && node tools/desk.mjs"
   },
   "devDependencies": {
     "esbuild": "0.28.2"

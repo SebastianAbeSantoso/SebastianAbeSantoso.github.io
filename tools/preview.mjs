@@ -25,6 +25,9 @@ const types = {
 }
 const files = new Set([
   'index.html',
+  'boat/index.html',
+  'desk.js',
+  'desk.css',
   'work.html',
   'app.js',
   'list.js',
@@ -93,13 +96,18 @@ const server = createServer(async (req, res) => {
     sample()
     return
   }
-  const f = req.url.split('?')[0].slice(1) || 'index.html'
+  const route = req.url.split('?')[0]
+  if (route === '/boat') {
+    res.writeHead(308, { Location: '/boat/' })
+    return res.end()
+  }
+  const f = route === '/boat/' ? 'boat/index.html' : route.slice(1) || 'index.html'
   if (!files.has(f) && !allowed.test(f)) return reject(404)
   try {
     const path = await realpath(join(root, f))
     if (!path.startsWith(root + sep)) return reject(404)
     let data = await readFile(path)
-    if (windows && f === 'index.html')
+    if (windows && f === 'boat/index.html')
       data = data
         .toString()
         .replace(
@@ -115,7 +123,7 @@ const server = createServer(async (req, res) => {
 server.listen(0, host, () => {
   console.log('Open http://' + host + ':' + server.address().port + '/')
   console.log(
-    'Press P for performance. Shift+P toggles the frame cap. Ctrl+C stops the preview.',
+    'Open /boat/ and press P for lake performance. Shift+P toggles the frame cap. Ctrl+C stops the preview.',
   )
   if (windows)
     console.log(

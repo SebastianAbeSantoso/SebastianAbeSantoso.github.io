@@ -118,7 +118,7 @@ export function indexView(asset = (p) => p, inline = false) {
    ${sources.length ? sources.map(sample).join('') : diagram(w)}
    </div>
    ${proof ? `<details class="evidence"><summary>${esc(proof.name)}${closeMark}</summary>${image({}, proof.image, proof.name)}</details>` : ''}
-   <div class="folioLinks">${w.link ? external(sourceLabel, w.link) : ''}<a href="${inline ? '' : 'index.html'}#${w.id}">${w.mount === 'figure' ? 'Rotate model' : 'View on the boat'}${arrow}</a></div></div>`
+   <div class="folioLinks">${w.link ? external(sourceLabel, w.link) : ''}<a href="${inline ? '' : home}#${w.id}">${w.mount === 'figure' ? 'Rotate model' : inline ? 'View on the boat' : 'View on the desk'}${arrow}</a></div></div>`
   }
   function row(id) {
     const w = byId.get(id),
@@ -229,7 +229,7 @@ export function indexView(asset = (p) => p, inline = false) {
     )
     .join('')
   return `<div class="folioBar"><a href="${home}" class="signature">${boat}<span>Sebastian<span class="surname"> Abe Santoso</span></span></a>
-   <nav aria-label="Portfolio"><a href="${home}" class="toBoat">${left} <span><span>Back to the </span>boat</span></a><a class="researchLink" href="#section-other">Posters &amp; research <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v14M4 11l6 6 6-6"/></svg></a><a href="#section-credentials">Credentials</a><a href="#section-contact">Contact <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3l14 14M4 17h13V4"/></svg></a></nav></div>
+   <nav aria-label="Portfolio"><a href="${home}" class="toBoat">${left} <span><span>Back to the </span>${inline ? 'boat' : 'desk'}</span></a><a class="researchLink" href="#section-other">Posters &amp; research <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v14M4 11l6 6 6-6"/></svg></a><a href="#section-credentials">Credentials</a><a href="#section-contact">Contact <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3l14 14M4 17h13V4"/></svg></a></nav></div>
  <div class="indexTools"><div class="folioTitle"><h1>Work <i>index</i></h1></div>
   <div class="folioHead">
    <nav class="folioTabs" aria-label="Work category">${Object.entries(

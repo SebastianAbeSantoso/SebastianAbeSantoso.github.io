@@ -17,6 +17,12 @@ if (portable) {
   process.exit(0)
 }
 await build({
+  entryPoints: ['src/desk/main.js'],
+  bundle: true,
+  minify: true,
+  outfile: 'desk.js',
+})
+await build({
   entryPoints: ['src/list.js'],
   bundle: true,
   minify: true,

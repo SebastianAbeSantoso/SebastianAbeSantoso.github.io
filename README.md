@@ -1,12 +1,18 @@
-# Drifting · Under the leaves
+# Sebastian Abe Santoso · Workdesk
 
-Sebastian Abe Santoso’s fullscreen portfolio. The three category links for Art, Games and Software preview the current selection on hover or keyboard focus. Tap a link to open its object directly. The bow is clear, and the introduction runs when the visitor selects Play intro.
+Serve the repository with `python -m http.server 8000` or `npm run preview`. Open the printed address for the desk, `/boat/` for Drifting and `/work.html` for the shared index. The site includes the built files. Opening a page directly from disk can block texture and mesh downloads. All three pages work under a subdirectory.
 
-## Run
+## The workdesk
 
-The compiled app.js and static work.html are included. Use `python -m http.server 8000` in the extracted folder, then open http://localhost:8000/. To publish on GitHub Pages, put the contents of this folder at the chosen site root. Relative links also work in a subdirectory. Opening index.html as a local file can block WebGL textures. Use the standalone HTML for offline review.
+- Select the sketchbook, handheld, laptop or pass to browse artwork, games, software or credentials. The lamp changes the lighting. Escape dismisses the current view.
+- Drag horizontally or use the arrow keys to turn the model. Select the figure for a closer look. Use the arrows beside the name to switch between Ayu and Mo Chi.
+- Concept draws a new study sheet from each mesh. Mesh exposes its triangles. Texture shows the finished surface. Rig lets you tilt the head. Animate plays a pose loop with a pause control. The browser assigns joint weights to the exported geometry. These are interactive studies, independent of the original drawings and Blender rigging.
+- Use `#piece2` or `#piece4` for a character close-up and `#book/piece2` for its printed version. The other works use their existing IDs. `#art`, `#games` and `#software` open each collection.
+- The entry point is `src/desk/main.js`. Scene placement and interaction are separate from the shared sketchbook, handheld and laptop modules. Both scenes read the same portfolio data and use the same meshes. The desk links to the static index if WebGL is unavailable. Reduced motion disables camera travel and starts animation paused.
 
-The scene uses Three.js r170. Fonts, artwork and scripts are local. The page only opens external sites when a visitor selects an external link. JavaScript is optional on work.html. The interactive page uses WebGL 2 and falls back to a still lake with selectable collections if rendering is unavailable.
+## Drifting · Under the leaves
+
+The original scene lives at `/boat/`. The three category links preview the current selection on hover or keyboard focus. Tap a link to open its object directly. Play intro starts the introduction. The boat falls back to a still lake with selectable collections if WebGL is unavailable. The single-file offline export includes the boat and index.
 
 ## Software laptop
 
@@ -119,13 +125,13 @@ Press **P** on the lake or in a 3D project view. Press it again to hide the moni
 ### System GPU percentage on Windows
 
 1. Extract the whole ZIP. In the extracted folder, run `npm run preview` with Node.js 18 or newer. The preview uses only built-in modules and needs no package installation.
-2. Open the printed `http://127.0.0.1` address and press **P**. Give Windows a few seconds for the first sample. Opening the standalone HTML or the published site directly has no connection to this helper. In that case the System GPU field says “Win preview”.
+2. Open `/boat/` at the printed address and press **P**. Give Windows a few seconds for the first sample. Opening the standalone HTML or the published site directly has no connection to this helper. In that case the System GPU field says “Win preview”.
 3. The preview samples Windows [typeperf](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/typeperf) while the monitor is on. It adds process utilization for each physical GPU engine and reports the busiest engine across all adapters, including other applications. See [Microsoft’s explanation of GPU engines](https://devblogs.microsoft.com/directx/gpus-in-the-task-manager/). The helper binds to loopback and sends only a number or an unavailable status. Stop it with **Ctrl + C**.
 4. If the counter is missing or localized, check Task Manager under Performance → GPU. The reading can vary with the sampling window, other applications and the adapter driving the display. For comparisons, keep browser zoom, viewport, buffer size, light and camera state consistent.
 
 ## Work index
 
-Both versions open on the lake. Choose Work index at the top for the lightweight portfolio. The hosted `work.html` page has no WebGL dependency. The portable Drifting-Index.html embeds both views. Opening it with `#index` goes straight to the index and defers the lake until you request it.
+Both scenes link to the shared work index. The index uses `?from=boat` to return to Drifting when opened from the boat. The hosted `work.html` page has no WebGL dependency. The portable Drifting-Index.html embeds both views. Opening it with `#index` goes straight to the index and defers the lake until you request it.
 
 The Selected gallery leads with Stairs, followed by R*bert and Nyatet. “Show 3 more projects” reveals A Match Made in Dungeon, Ayu and Lola POS in place. This first row uses the first three IDs in `data/folio.json` under `selected`. The Stairs caption sits on the dark steps, so check the crop if changing the lead image. The arrow keys and direct links reach all six picks. Opening one of the additional projects expands the row so you can return to it.
 
@@ -237,11 +243,11 @@ One WebGL canvas shows the wide view and all five close-ups. Choose an object or
 
 Older links and saved selections for figurines still work in Art. The browser saves one selection per collection, separate print and figurine choices, game screenshot numbers, the rotation and mesh preference for each figurine, day or night and the pause setting. The wide view always shows solid figurines. Mesh mode returns when you inspect one. Audio stays opt-in.
 
-Opening the base address starts wide. A collection link such as `#art` resumes the local selection. An explicit work such as `#piece5` opens that item and updates the selection. The address follows the work for sharing or reloading. Preferences live under `abe.drifting.boat.v1` in local storage. If storage is unavailable, the open tab keeps its choices until reload. Local file storage varies by browser and file path. Run the site over HTTP for predictable persistence.
+Opening `/boat/` starts wide. A collection link such as `#art` resumes the local selection. An explicit work such as `#piece5` opens that item and updates the selection. The address follows the work for sharing or reloading. Preferences live under `abe.drifting.boat.v1` in local storage. If storage is unavailable, the open tab keeps its choices until reload. Local file storage varies by browser and file path. Run the site over HTTP for predictable persistence.
 
 ## Edit
 
-Install Node.js and run `npm install`, `npm run build` and `npm test` from this directory. The build generates both binary meshes, app.js, list.js and work.html. Keep the two JSON exports in art for future rebuilds and as a fallback if the host cannot serve a binary file. Tests check vertex and UV fidelity, file references, index coverage, selection persistence, intro restoration, frame pacing, sleep behavior, tap and hold timing, ripple expiry, camera handoffs, reversible sketchbook turns, project navigation and laptop screen alignment. Run `python tools/standalone.py` after the build to create Drifting-Index.html for offline review.
+Install Node.js and run `npm install`, `npm run build` and `npm test` from this directory. The build generates both binary meshes, desk.js, app.js, list.js and work.html. Keep the two JSON exports in art for future rebuilds and as a fallback if the host cannot serve a binary file. Tests check vertex and UV fidelity, file references, index coverage, selection persistence, intro restoration, frame pacing, sleep behavior, tap and hold timing, ripple expiry, camera handoffs, reversible sketchbook turns, project navigation and laptop screen alignment. Run `python tools/standalone.py` after the build to create Drifting-Index.html for offline review.
 
 The browser bundle includes the Three.js r170 exports used by the scene. If you add imports, use the existing `T.Name` or `THREE.Name` notation and run `node tools/vendor.mjs path/to/three.module.js` with a local copy of the r170 ES module. Then rebuild the site and the standalone file. Ordinary edits use the included runtime.
 

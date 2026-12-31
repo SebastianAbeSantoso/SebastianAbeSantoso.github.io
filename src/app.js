@@ -21,7 +21,7 @@ import works from '../data/works.json'
 const $ = (s) => document.querySelector(s),
   $$ = (s) => [...document.querySelectorAll(s)]
 window.__aq?.set(0.6)
-const asset = (p) => window.FILES?.[p] || p
+const asset = (p) => window.FILES?.[p] || (__PORTABLE__ ? p : '../' + p)
 const audio = createAudioEngine(),
   viewer = $('#viewer'),
   zoom = $('#zoom'),
@@ -647,7 +647,7 @@ function route() {
         key === 'index'
           ? ''
           : '#' + (key.startsWith('section-') ? key : 'section-' + key)
-      location.replace('work.html' + suffix)
+      location.replace('../work.html?from=boat' + suffix)
     } else {
       if (!catalog.querySelector('section')) {
         const paper = catalog.querySelector('.paper')

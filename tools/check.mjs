@@ -8,7 +8,7 @@ assert(index.includes('<script src="list.js"></script>'))
 assert(index.includes('<a href="index.html"'))
 assert(index.includes('<a href="#section-art">'))
 assert(fs.existsSync('list.js'))
-assert(!read('index.html').split('<noscript')[0].includes('<a '))
+assert(!read('boat/index.html').split('<noscript')[0].includes('<a '))
 assert.equal(data.length, new Set(data.map((w) => w.id)).size)
 const exists = (p) => assert.ok(fs.existsSync(p), p)
 for (const w of data) {
@@ -111,7 +111,7 @@ assert(
 console.log(
   'Project placements, unique entries and certificate ownership checked.',
 )
-const home = read('index.html')
+const home = read('boat/index.html')
 assert(!/data-to="#models"|>3D<|#section-models/.test(index + home))
 assert.equal(data.filter((w) => w.mount === 'figure').length, 2)
 assert.deepEqual(

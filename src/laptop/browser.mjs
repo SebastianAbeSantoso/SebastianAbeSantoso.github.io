@@ -158,7 +158,8 @@ export function mountProjectBrowser(root, {
       step(dx > 0 ? 1 : -1)
     }
   }
-  panel.onkeydown = key
+  // Do not cancel native Tab or Escape when the browser did not handle the key.
+  panel.onkeydown = event => { key(event) }
   show(ids[0])
   return {
     show, select, key, expanded,
