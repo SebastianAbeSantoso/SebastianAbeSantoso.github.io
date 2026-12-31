@@ -65,6 +65,9 @@ function say(text) {
 }
 function fail(err) {
   if (err) console.warn(err)
+  if (!loading.inert) reveal()
+  $('header').inert = true
+  $('main').inert = true
   body.classList.add('error')
   $('#fallback').hidden = false
   detail.hidden = true
@@ -328,7 +331,8 @@ function route() {
   const id = location.hash.slice(1)
   if (popup.open && !(expanded && items.software.some((p) => p.id === id))) closePopup()
   if (id === 'contact') {
-    contactCard()
+    if (body.classList.contains('ready')) contactCard()
+    else refresh()
     return
   }
   if (id.startsWith('section-') || Object.hasOwn(destinations, id)) {
@@ -494,6 +498,7 @@ function bind() {
   }
   window.onhashchange = route
   document.addEventListener('keydown', (e) => {
+    if (!loading.inert) return
     if (e.defaultPrevented || e.metaKey || e.altKey || e.ctrlKey || e.isComposing) return
     if (e.key === 'Escape') {
       e.preventDefault()
@@ -520,21 +525,66 @@ function bind() {
     }
   })
 }
-try {
+const loading = $('#loading')
+const label = loading.querySelector('[role=status]')
+const meter = loading.querySelector('[role=progressbar]')
+// Five completed steps, from the JS bundle through the first fully drawn frame.
+// No timer-driven progress or minimum wait for visitors with a warm cache.
+function loaded(step) {
+  if (loading.inert) return
+  const percent = step * 20
+  const messages = [
+    'Opening the studio',
+    'Setting up the desk',
+    'Loading the model',
+    'Preparing the sketches',
+    'Rendering the desk',
+    'Ready',
+  ]
+  label.textContent = messages[step]
+  label.nextElementSibling.textContent = percent + '%'
+  meter.setAttribute('aria-valuenow', percent)
+  meter.firstElementChild.style.transform = 'scaleX(' + step / 5 + ')'
+}
+function reveal() {
+  loading.inert = true
+  $('header').inert = false
+  $('main').inert = false
+  if (!rest()) {
+    loading.addEventListener('transitioncancel', () => {
+      if (rest()) loading.remove()
+    })
+    loading.addEventListener('transitionend', (e) => {
+      if (e.target === loading && e.propertyName === 'opacity') loading.remove()
+    })
+  } else loading.remove()
+}
+async function start() {
+  history.scrollRestoration = 'manual'
+  loaded(1)
+  // Give the loader a paint before building procedural meshes and textures.
+  await new Promise(requestAnimationFrame)
   engine = createStudio(canvas, screen, pins, items, {
     rest,
     fail,
     progress,
     playback,
+    loaded,
     expanded: () => expanded,
     ready() {
-      body.classList.add('ready')
+      loaded(5)
+      requestAnimationFrame(() => {
+        if (body.classList.contains('error')) return
+        body.classList.add('ready')
+        reveal()
+        if (location.hash === '#contact') contactCard()
+      })
     },
   })
-  history.scrollRestoration = 'manual'
-  engine.choose(false)
+  loaded(2)
+  mo = location.hash === '#piece4'
+  engine.choose(mo)
   bind()
   route()
-} catch (e) {
-  fail(e)
 }
+start().catch(fail)

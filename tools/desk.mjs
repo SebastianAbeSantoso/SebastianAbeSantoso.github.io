@@ -80,7 +80,7 @@ env.window = {
   THREE: {
     ...env.THREE,
     TextureLoader: class {
-      load() {
+      async loadAsync() {
         return {}
       }
     },
@@ -94,7 +94,9 @@ const bundle = await build({
 })
 runInNewContext(bundle.outputFiles[0].text, env)
 for (const mo of [false, true]) {
-  const model = await env.study.character(mo, noop)
+  let meshesLoaded = 0
+  const model = await env.study.character(mo, noop, () => meshesLoaded++)
+  assert.equal(meshesLoaded, 1, 'a study must report its decoded mesh once')
   const { body, update, sheet } = model
   assert.equal(model.name, mo ? 'Mo Chi' : 'Ayu')
   assert.ok(sheet.image.width > 0 && sheet.image.height > 0)

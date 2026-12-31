@@ -147,6 +147,7 @@ export function createStudio(canvas, screen, pins, items, events) {
   let scheduled = 0,
     until = 0,
     first = true,
+    prepared = false,
     last = 0,
     active = true
   function wake(ms = 130) {
@@ -272,7 +273,7 @@ export function createStudio(canvas, screen, pins, items, events) {
   }
   function draw(now) {
     scheduled = 0
-    if (!active || document.hidden) return
+    if (!active || !prepared || document.hidden) return
     const dt = Math.min(95, Math.max(1, now - last))
     last = now
     const f = 1 - Math.exp(-dt / 93)
@@ -423,8 +424,11 @@ export function createStudio(canvas, screen, pins, items, events) {
     focus,
     choose(mo) {
       desk
-        .choose(mo)
-        .then(() => {
+        .choose(mo, () => events.loaded(3))
+        .then((selected) => {
+          if (!selected) return
+          prepared = true
+          events.loaded(4)
           changed = true
           wake()
         })

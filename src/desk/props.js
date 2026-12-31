@@ -392,9 +392,9 @@ export function makeDesk(scene, works, wake) {
   const contact = shade(figure, 0, 0.045, 0.68, 0.44, 0.94, 0.002)
   const studies = new Map()
   let model, selected
-  async function choose(mo) {
+  async function choose(mo, onMesh) {
     selected = mo
-    if (!studies.has(mo)) studies.set(mo, character(mo, wake))
+    if (!studies.has(mo)) studies.set(mo, character(mo, wake, onMesh))
     const next = await studies.get(mo)
     if (selected !== mo) return
     if (model) model.body.removeFromParent()
@@ -402,6 +402,7 @@ export function makeDesk(scene, works, wake) {
     model.body.scale.setScalar(1.74)
     figure.add(model.body)
     wake()
+    return true
   }
   const software = group(scene)
   const pc = assets.laptop({

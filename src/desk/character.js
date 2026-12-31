@@ -221,8 +221,9 @@ function sleeveLoops(group) {
 
 // Weights are assigned in the bind pose. The small browser rig is independent
 // of the source mesh. Its joints are also the anchors for the rig view.
-export async function character(mo, wake) {
+export async function character(mo, wake, onMesh) {
   const groups = await loadFigure(mo ? 'art/mochi.bin' : 'art/figurine.bin', (s) => s)
+  onMesh?.()
   if (!mo) sleeveLoops(groups.find((g) => g.slot === 4))
   if (mo)
     for (const { position: v } of groups)
@@ -284,7 +285,7 @@ export async function character(mo, wake) {
   const pose = bones.map(() => new T.Matrix4())
   const loader = new T.TextureLoader()
   const path = mo ? 'art/weave.png' : 'art/eyes.webp'
-  const tex = mo && loader.loadAsync ? await loader.loadAsync(path) : loader.load(path, wake)
+  const tex = loader.loadAsync ? await loader.loadAsync(path) : loader.load(path, wake)
   tex.colorSpace = T.SRGBColorSpace
   tex.magFilter = T.NearestFilter
   const skins = []

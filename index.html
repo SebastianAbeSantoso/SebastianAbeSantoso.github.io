@@ -9,17 +9,80 @@
       content="Explore Sebastian Abe Santoso’s art, games and software on an interactive 3D workdesk. Turn a character model, flip through the sketchbook and browse projects."
     />
     <meta name="theme-color" content="#332520" />
-    <link rel="preload" href="art/figurine.bin" as="fetch" crossorigin />
+    <link rel="preload" href="src/desk/runner.webp" as="image" />
+    <link
+      rel="preload"
+      href="fonts/instrument-serif-latin-400-normal.woff2"
+      as="font"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="fonts/instrument-serif-latin-400-italic.woff2"
+      as="font"
+      crossorigin
+    />
+    <script>
+      // Begin the selected study's two requests while the desk code loads.
+      const study = location.hash === '#piece4'
+        ? { fetch: 'mochi.bin', image: 'weave.png' }
+        : { fetch: 'figurine.bin', image: 'eyes.webp' }
+      for (const [type, file] of Object.entries(study)) {
+        const hint = document.createElement('link')
+        hint.rel = 'preload'
+        hint.href = 'art/' + file
+        hint.as = type
+        hint.crossOrigin = 'anonymous'
+        document.head.append(hint)
+      }
+    </script>
     <link rel="stylesheet" href="src/laptop/browser.css" />
     <link rel="stylesheet" href="desk.css" />
+    <link rel="preload" href="desk.js" as="script" />
   </head>
   <body>
+    <section id="loading" aria-label="Opening the workdesk">
+      <div class="mast">
+        <span>
+          <svg viewBox="0 0 40 40" aria-hidden="true">
+            <path d="M20 1v38M1 20h38M6.5 6.5l27 27m-27 0 27-27" />
+            <circle cx="20" cy="20" r="4" />
+          </svg>
+          Sebastian Abe Santoso
+        </span>
+        <a href="work.html">Work index<i data-i="out"></i></a>
+      </div>
+      <div class="proof">
+        <div class="flipbook" aria-hidden="true">
+          <svg viewBox="0 0 320 172">
+            <circle cx="160" cy="89" r="75" fill="#ffac6e" />
+            <path d="M16 15h288M16 127h288M0 164h320" />
+            <path
+              class="register"
+              d="M24 9v12m-6-6h12m266-6v12m-6-6h12M24 158v12m-6-6h12m266-6v12m-6-6h12"
+            />
+            <ellipse cx="160" cy="164" rx="51" ry="3.5" fill="#754324" fill-opacity=".21" />
+          </svg>
+          <div>
+            <img src="src/desk/runner.webp" alt="" width="2160" height="228" fetchpriority="high" />
+          </div>
+        </div>
+        <p>Abe’s <em>workdesk</em></p>
+        <div class="rule" role="progressbar" aria-label="Workdesk progress" aria-valuenow="0">
+          <span></span>
+        </div>
+        <div class="caption">
+          <span role="status">Opening the studio</span>
+          <span aria-hidden="true">0%</span>
+        </div>
+      </div>
+    </section>
     <canvas
       id="desk"
       aria-label="Abe's workdesk. Use the labeled objects or the work index to browse."
     ></canvas>
     <div class="light" aria-hidden="true"></div>
-    <header>
+    <header inert>
       <a class="signature" href="./" aria-label="Sebastian Abe Santoso, workdesk">
         <svg viewBox="0 0 40 40" aria-hidden="true">
           <g stroke="#ff934c" stroke-width="6">
@@ -42,7 +105,7 @@
         <a href="#contact" id="contact" aria-label="Contact">Contact<i data-i="out"></i></a>
       </nav>
     </header>
-    <main>
+    <main inert>
       <div id="pins" aria-label="On the desk">
         <a href="#software" data-pin="software"><i data-i="code"></i>Software</a>
         <a href="#art" data-pin="art"><i data-i="book"></i>Sketchbook</a>
@@ -112,8 +175,37 @@
       <p>The 3D view is unavailable on this device.</p>
       <a href="work.html">Browse the portfolio</a>
     </section>
-    <noscript><a href="work.html">Browse the portfolio</a></noscript>
+    <noscript>
+      <style>
+        #loading,
+        header,
+        main {
+          display: none;
+        }
+      </style>
+      <a href="work.html">Browse the portfolio</a>
+    </noscript>
     <script src="vendor/three/three.r170.min.js"></script>
-    <script src="desk.js"></script>
+    <script>
+      // Avoid starting the desk without the renderer. The index still
+      // works if either script fails to download or the bundle throws.
+      function openFallback() {
+        const sheet = document.getElementById('loading')
+        if (!sheet || sheet.inert) return
+        document.body.classList.add('error')
+        sheet.inert = true
+        sheet.hidden = true
+        document.getElementById('fallback').hidden = false
+      }
+      if (window.THREE) {
+        const entry = document.createElement('script')
+        entry.src = 'desk.js'
+        entry.onerror = openFallback
+        window.addEventListener('error', (event) => {
+          if (event.filename === entry.src) openFallback()
+        })
+        document.body.append(entry)
+      } else openFallback()
+    </script>
   </body>
 </html>

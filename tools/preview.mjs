@@ -28,6 +28,7 @@ const files = new Set([
   'boat/index.html',
   'desk.js',
   'desk.css',
+  'src/desk/runner.webp',
   'work.html',
   'app.js',
   'list.js',

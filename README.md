@@ -4,6 +4,7 @@ Serve the repository with `python -m http.server 8000` or `npm run preview`. Ope
 
 ## The workdesk
 
+- The loading page uses a 12-frame flipbook of Ayu running, rendered from the same rig. Each 20% step marks a completed part of startup (scripts, desk, mesh, textured study, first render). The work index is accessible throughout startup. Reduced motion keeps the runner still.
 - The homepage opens on a spiral sketchbook. Scroll down, swipe up, or use the five stage buttons to follow the drawing into a wireframe, paint in the surfaces, expose the joints and play the character on the turntable. Reverse scroll from anywhere. The camera, material reveal and rig overlay share the same scroll position.
 - **Explore desk** opens the full workspace. Select the sketchbook, handheld, laptop or pass to browse artwork, games, software or credentials. The lamp changes the lighting. **Workflow** returns to your scroll position.
 - Use the arrows beside the name to switch between Ayu and Mo Chi. Drag horizontally or press the left and right arrow keys to turn the model. Rig has a head tilt control. Animate includes Walk, Run, Fight and Wave with a play/pause button. There’s a hidden fifth clip. Reduced motion switches between still stages and waits for a play action.
